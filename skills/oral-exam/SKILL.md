@@ -68,15 +68,18 @@ All paths below are relative to the folder that contains this SKILL.md (call it 
 
 Before Step 0, list `packs/`. If the workspace's files match a pack's `expected_files` (for example `grades.sh users.sh perms.sh`, or `part1.c part2.c part3.c`), or the student names the exercise, read that pack and use it to aim your questions. Every question must still quote the student's actual code; adapt the seeds to their implementation and skip seeds that don't apply. With a pack, the official assignment text is optional (it wins over the pack when present).
 
-## Updating the exercise list
+## Updating the skill (and the exercise list)
 
-When the student says "update exercises" / "עדכן תרגילים", or no pack matches and they name an exercise you don't have:
+When the student says "update the skill" / "עדכן את הסקיל" / "update exercises" / "עדכן תרגילים", when `session` prints `a newer version of this skill exists`, or when no pack matches and they name an exercise you don't have, run:
 
-1. Fetch `https://raw.githubusercontent.com/Royc4515/oral-exam-simulator/main/skills/oral-exam/packs/index.json`.
-2. For every entry with a `file` whose `id` is missing from `packs/`, or whose `updated` date is newer than the local copy's, download `<same base URL>/<file>` into `packs/` (ask before writing files if your environment requires it).
-3. Report in one line what was added or updated, then continue.
+```bash
+python3 SKILL_DIR/scripts/oral_exam.py update
+```
+(or `node SKILL_DIR/scripts/oral_exam.mjs update`). It downloads the latest version of the whole skill from GitHub (these instructions, the exam page, the helpers and the exercise packs), verifies every file against the published SHA-256 checksums, and only then replaces this copy; on any failure nothing changes. After `updated ... -> ...`, read this SKILL.md again before continuing, since the instructions may have changed. `version` shows the installed version and whether a newer one exists. Do not run `update` in the middle of an exam.
 
-If the network is blocked, tell the student to run `npx skills update` or to ask you to reinstall the skill from https://github.com/Royc4515/oral-exam-simulator.
+The exam page also offers an "Update now" button when GitHub has a newer version; it runs the same update through the local server.
+
+If the network is blocked, tell the student to ask you to reinstall the skill from https://github.com/Royc4515/oral-exam-simulator (copy `skills/oral-exam` again), or to run `npx skills update`.
 
 ## Step 0 - Gather the material (do this yourself, using the workspace)
 

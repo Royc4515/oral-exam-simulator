@@ -18,7 +18,11 @@ What it does:
 6. Writes skills/oral-exam/packs/index.json: the list the web app's update button and the
    skill's "update exercises" command fetch from GitHub. Bump a pack's "updated" date
    (YYYY-MM-DD) whenever you change it, so existing installs pick the change up.
+7. Writes skills/oral-exam/manifest.json: a version derived from the content and a SHA-256 for
+   every skill file. The skill's `update` command and the exam page's update button compare it
+   with the copy on GitHub, so any change to the skill reaches installed copies.
 """
+import hashlib
 import json
 import re
 from datetime import date
@@ -28,7 +32,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXERCISES = ROOT / "exercises"
 INDEX = ROOT / "index.html"
-SKILL_PACKS = ROOT / "skills" / "oral-exam" / "packs"
+SKILL_DIR = ROOT / "skills" / "oral-exam"
+SKILL_PACKS = SKILL_DIR / "packs"
+MANIFEST = SKILL_DIR / "manifest.json"
 PROMPTS = ROOT / "prompts"
 CHAT_PROMPT = ROOT / "examiner-prompt.md"
 
@@ -198,7 +204,24 @@ def outputs(packs):
             "Paste everything below the line into a new chat, then attach the code you submitted.\n\n"
             "---\n\n" + body.strip() + "\n\n" + pack_text(p) + "\n"
         )
+    out[MANIFEST] = manifest(out)
     return out
+
+
+def manifest(out):
+    """Checksums of every file the skill ships, as they will be after this build."""
+    paths = {p for p in SKILL_DIR.rglob("*") if p.is_file()} | {p for p in out if SKILL_DIR in p.parents}
+    files = {}
+    for p in sorted(paths):
+        rel = p.relative_to(SKILL_DIR).as_posix()
+        # don't touch / caches and the manifest itself are not part of the shipped skill
+        if p == MANIFEST or "__pycache__" in p.parts or p.suffix == ".pyc":
+            continue
+        data = out[p].encode("utf-8") if p in out else p.read_bytes()
+        files[rel] = hashlib.sha256(data).hexdigest()
+    version = hashlib.sha256("\n".join(f"{k} {v}" for k, v in files.items()).encode()).hexdigest()[:12]
+    return json.dumps({"name": "oral-exam", "version": version, "repo": "Royc4515/oral-exam-simulator",
+                       "files": files}, indent=2) + "\n"
 
 
 def main():

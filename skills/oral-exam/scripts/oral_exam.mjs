@@ -4,6 +4,8 @@
 //        [--pack biu-os-5787-ex2] [--mode exam|drill] [--lang he|en] [--duration 20] [--oral-weight 75] [--open]
 //   node oral_exam.mjs wait [--timeout 110]
 //   node oral_exam.mjs grade --grade .oral-exam/grade.json
+//   node oral_exam.mjs update      replace this installed skill with the latest from GitHub
+//   node oral_exam.mjs version     installed version, and whether a newer one exists
 // `session` validates the agent's questions against the real files, copies the exam page to
 // .oral-exam/exam.html and writes .oral-exam/session.js with the code embedded. It also starts a local
 // server (127.0.0.1 only, random token) so the page's finish button hands the answers to the agent:
@@ -28,6 +30,60 @@ const readJson = f => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } c
 const unwrapJs = f => { const t = fs.readFileSync(f, "utf8"); return JSON.parse(t.slice(t.indexOf("=") + 1).trim().replace(/;$/, "")); };
 const sessionId = () => { const f = path.join(OUT, "session.js"); if (!fs.existsSync(f)) die("no .oral-exam/session.js: run 'session' first"); return unwrapJs(f).id; };
 const writeAtomic = (f, text) => { fs.writeFileSync(f + ".tmp", text); fs.renameSync(f + ".tmp", f); };
+const REMOTE = "https://raw.githubusercontent.com/Royc4515/oral-exam-simulator/main/skills/oral-exam/";
+class UpdateError extends Error {}
+const localManifest = () => readJson(path.join(SKILL, "manifest.json")) || {};
+async function fetchBuf(url, ms) {
+  const r = await fetch(url, { headers: { "User-Agent": "oral-exam-skill" }, signal: AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return Buffer.from(await r.arrayBuffer());
+}
+async function remoteManifest(ms) {
+  const m = JSON.parse((await fetchBuf(REMOTE + "manifest.json", ms)).toString("utf8"));
+  if (!m || typeof m.version !== "string" || !m.files || typeof m.files !== "object" || !Object.keys(m.files).length) throw new UpdateError("the published manifest is malformed");
+  return m;
+}
+// a manifest path must stay inside the skill folder
+function safeRel(rel) {
+  const parts = String(rel).split("/");
+  if (path.isAbsolute(rel) || parts.some(x => x === "" || x === ".." || x.includes(":") || x.includes("\\"))) throw new UpdateError(`unsafe path in manifest: ${rel}`);
+  return path.join(SKILL, ...parts);
+}
+async function newerVersion(ms = 3000) {
+  try { const v = (await remoteManifest(ms)).version; return v !== localManifest().version ? v : null; } catch { return null; }
+}
+/** Download every file of the latest skill, verify checksums, then replace this copy. Nothing is
+ *  written unless every file downloaded and matched. */
+async function doUpdate(ms = 20000) {
+  if (fs.existsSync(path.join(SKILL, "..", "..", "scripts", "build.py"))) throw new UpdateError("this is the skill's source repository; use git pull instead");
+  const old = localManifest();
+  let neu;
+  try { neu = await remoteManifest(ms); } catch (e) { throw e instanceof UpdateError ? e : new UpdateError(`cannot reach GitHub (${e.message})`); }
+  if (neu.version === old.version) return { changed: false, from: old.version, to: neu.version };
+  const blobs = [];
+  for (const [rel, digest] of Object.entries(neu.files)) {
+    const target = safeRel(rel);
+    let data;
+    try { data = await fetchBuf(REMOTE + rel.split("/").map(encodeURIComponent).join("/"), ms); } catch (e) { throw new UpdateError(`download failed for ${rel} (${e.message})`); }
+    // don't touch / raw.githubusercontent caches for ~5 minutes; a mismatch is usually a half-published push
+    if (crypto.createHash("sha256").update(data).digest("hex") !== digest) throw new UpdateError(`checksum mismatch for ${rel}; try again in a few minutes`);
+    blobs.push([target, data]);
+  }
+  for (const [target, data] of blobs) { fs.mkdirSync(path.dirname(target), { recursive: true }); writeAtomic(target, data); }
+  for (const rel of Object.keys(old.files || {})) if (!(rel in neu.files)) { try { fs.rmSync(safeRel(rel), { force: true }); } catch {} }
+  fs.writeFileSync(path.join(SKILL, "manifest.json"), JSON.stringify(neu, null, 2) + "\n");
+  return { changed: true, from: old.version, to: neu.version };
+}
+async function update() {
+  try {
+    const r = await doUpdate();
+    console.log(r.changed ? `oral-exam skill updated ${r.from || "(unknown)"} -> ${r.to}. Re-read SKILL.md: the instructions may have changed.` : `oral-exam skill is up to date (${r.to})`);
+  } catch (e) { die(`update failed, nothing was changed: ${e.message}`); }
+}
+async function version() {
+  const here = localManifest().version || "(unknown)", newer = await newerVersion(8000);
+  console.log(`installed: ${here}` + (newer ? ` | newer version available: ${newer} (run \`update\`)` : " | up to date (or GitHub unreachable)"));
+}
 
 const die = msg => { console.error("error: " + msg); process.exit(1); };
 // don't touch / '<' escaped so a "</script>" inside student code can't end the page's script tag
@@ -119,6 +175,7 @@ async function session(a) {
   const ses = {
     version: 1, id: `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`,
     mode: a.mode === "drill" ? "drill" : "exam", lang: a.lang === "en" ? "en" : "he", pack_id: a.pack || "", parts: spec.parts || [],
+    skill_version: localManifest().version || "",
     settings: { duration: parseInt(a.duration || 20), oralWeight: parseInt(a.oralWeight ?? 75) },
     code: Object.entries(files).map(([p, t]) => ({ path: p, text: t })), questions, pool,
   };
@@ -130,6 +187,8 @@ async function session(a) {
   console.log(`exam page: ${url || page}` + (opened ? " (opened in the browser)" : " (open it in a browser)"));
   if (url) console.log("answers come back automatically: now run `wait` (repeat it while it prints `still waiting`)");
   else if (ses.mode === "exam") console.log("no local server (blocked here or --no-serve): the student copies the answers into the chat");
+  const newer = await newerVersion();
+  if (newer) console.log(`note: a newer version of this skill exists (${newer}); the page offers an update button, or run \`update\` after the exam`);
 }
 
 function grade(a) {
@@ -162,6 +221,11 @@ function serve(a) {
       const f = path.join(OUT, "grade.js"); let g = null;
       try { g = fs.existsSync(f) ? unwrapJs(f) : null; } catch {}
       return g && g.session_id === sid ? reply(200, JSON.stringify(g), "application/json; charset=utf-8") : reply(204);
+    }
+    if (req.method === "POST" && u.pathname === "/update") {
+      doUpdate().then(r => reply(200, JSON.stringify({ ok: true, ...r }), "application/json"))
+        .catch(e => reply(200, JSON.stringify({ ok: false, error: e.message }), "application/json"));
+      return;
     }
     if (req.method === "POST" && u.pathname === "/answers") {
       if (!String(req.headers["content-type"] || "").startsWith("application/json")) return reply(415);
@@ -208,6 +272,6 @@ async function wait(a) {
 }
 
 const a = parseArgs(process.argv.slice(2));
-const cmds = { session, grade, wait, serve };
+const cmds = { session, grade, wait, serve, update, version };
 if (cmds[a.cmd]) await cmds[a.cmd](a);
-else die("usage: oral_exam.mjs session|wait|grade ...");
+else die("usage: oral_exam.mjs session|wait|grade|update|version ...");

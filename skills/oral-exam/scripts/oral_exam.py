@@ -5,6 +5,8 @@
       [--pack biu-os-5787-ex2] [--mode exam|drill] [--lang he|en] [--duration 20] [--oral-weight 75] [--open]
   python3 oral_exam.py wait [--timeout 110]
   python3 oral_exam.py grade --grade .oral-exam/grade.json
+  python3 oral_exam.py update        # replace this installed skill with the latest from GitHub
+  python3 oral_exam.py version       # installed version, and whether a newer one exists
 
 `session` validates the agent's questions against the real files (every referenced line must exist),
 copies the exam page to .oral-exam/exam.html and writes .oral-exam/session.js with the code embedded,
@@ -15,6 +17,7 @@ itself. With --no-serve, or when a sandbox blocks the server, the page opens as 
 copies the answers into the chat instead.
 """
 import argparse
+import hashlib
 import json
 import os
 import secrets
@@ -25,7 +28,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from pathlib import PurePosixPath
+from urllib.parse import parse_qs, quote, urlsplit
+from urllib.request import Request, urlopen
 
 SKILL = Path(__file__).resolve().parent.parent
 PAGE = SKILL / "assets" / "exam.html"
@@ -35,6 +40,7 @@ SERVER = OUT / "server.json"
 ANSWERS = OUT / "answers.json"
 SERVER_TTL = 4 * 3600          # a forgotten server stops by itself
 MAX_BODY = 2_000_000
+REMOTE = "https://raw.githubusercontent.com/Royc4515/oral-exam-simulator/main/skills/oral-exam/"
 
 
 def die(msg):
@@ -139,6 +145,100 @@ def start_server():
     return None
 
 
+class UpdateError(Exception):
+    pass
+
+
+def fetch(url, timeout):
+    with urlopen(Request(url, headers={"User-Agent": "oral-exam-skill"}), timeout=timeout) as r:
+        return r.read()
+
+
+def local_manifest():
+    return read_json(SKILL / "manifest.json") or {}
+
+
+def remote_manifest(timeout):
+    m = json.loads(fetch(REMOTE + "manifest.json", timeout))
+    if not (isinstance(m, dict) and isinstance(m.get("version"), str) and isinstance(m.get("files"), dict) and m["files"]):
+        raise UpdateError("the published manifest is malformed")
+    return m
+
+
+def safe_rel(rel):
+    """A manifest path must stay inside the skill folder."""
+    p = PurePosixPath(rel)
+    if p.is_absolute() or not p.parts or any(x in ("..", "") or ":" in x or "\\" in x for x in p.parts):
+        raise UpdateError(f"unsafe path in manifest: {rel!r}")
+    return p
+
+
+def newer_version(timeout=3):
+    """The published version when it differs from this copy; None when equal or unreachable."""
+    try:
+        v = remote_manifest(timeout)["version"]
+        return v if v != local_manifest().get("version") else None
+    except Exception:
+        return None
+
+
+def do_update(timeout=20):
+    """Download every file of the latest skill, verify its checksum, then replace this copy.
+    Nothing is written unless every file downloaded and matched. Returns (changed, old, new)."""
+    if (SKILL.parent.parent / "scripts" / "build.py").exists():
+        raise UpdateError("this is the skill's source repository; use git pull instead")
+    old = local_manifest()
+    try:
+        new = remote_manifest(timeout)
+    except UpdateError:
+        raise
+    except Exception as e:
+        raise UpdateError(f"cannot reach GitHub ({e})")
+    if new["version"] == old.get("version"):
+        return False, old.get("version"), new["version"]
+    blobs = {}
+    for rel, digest in new["files"].items():
+        safe_rel(rel)
+        try:
+            data = fetch(REMOTE + quote(rel), timeout)
+        except Exception as e:
+            raise UpdateError(f"download failed for {rel} ({e})")
+        if hashlib.sha256(data).hexdigest() != digest:
+            # don't touch / raw.githubusercontent caches for ~5 minutes; a mismatch is usually a half-published push
+            raise UpdateError(f"checksum mismatch for {rel}; try again in a few minutes")
+        blobs[rel] = data
+    for rel, data in blobs.items():
+        target = SKILL / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(target.name + ".tmp")
+        tmp.write_bytes(data)
+        os.replace(tmp, target)
+    for rel in set(old.get("files", {})) - set(new["files"]):
+        try:
+            (SKILL / safe_rel(rel)).unlink(missing_ok=True)
+        except UpdateError:
+            pass
+    (SKILL / "manifest.json").write_text(json.dumps(new, indent=2) + "\n", encoding="utf-8")
+    return True, old.get("version"), new["version"]
+
+
+def cmd_update(a):
+    try:
+        changed, old, new = do_update()
+    except UpdateError as e:
+        die(f"update failed, nothing was changed: {e}")
+    if changed:
+        print(f"oral-exam skill updated {old or '(unknown)'} -> {new}. Re-read SKILL.md: the instructions may have changed.")
+    else:
+        print(f"oral-exam skill is up to date ({new})")
+
+
+def cmd_version(a):
+    here = local_manifest().get("version", "(unknown)")
+    newer = newer_version(timeout=8)
+    print(f"installed: {here}" + (f" | newer version available: {newer} (run `update`)" if newer else " | up to date (or GitHub unreachable)"))
+
+
 def cmd_session(a):
     if not PAGE.exists():
         die(f"exam page not found at {PAGE} (reinstall the skill)")
@@ -168,6 +268,7 @@ def cmd_session(a):
     session = {
         "version": 1, "id": time.strftime("%Y%m%d-%H%M%S"), "mode": a.mode, "lang": a.lang,
         "pack_id": a.pack or "", "parts": spec.get("parts") or [],
+        "skill_version": local_manifest().get("version", ""),
         "settings": {"duration": a.duration, "oralWeight": a.oral_weight},
         "code": [{"path": p, "text": t} for p, t in files.items()],
         "questions": questions, "pool": pool,
@@ -182,6 +283,9 @@ def cmd_session(a):
         print("answers come back automatically: now run `wait` (repeat it while it prints `still waiting`)")
     elif a.mode == "exam":
         print("no local server (blocked here or --no-serve): the student copies the answers into the chat")
+    newer = newer_version()
+    if newer:
+        print(f"note: a newer version of this skill exists ({newer}); the page offers an update button, or run `update` after the exam")
 
 
 def cmd_grade(a):
@@ -235,6 +339,8 @@ def cmd_serve(a):
             if path in static:
                 f = OUT / path.lstrip("/")
                 return self.reply(200, f.read_bytes(), static[path]) if f.exists() else self.reply(404)
+            if path == "/update":
+                return self.reply(405)
             if path == "/grade":
                 g = unwrap_js(OUT / "grade.js") if (OUT / "grade.js").exists() else None
                 if not g or g.get("session_id") != sid:
@@ -244,6 +350,13 @@ def cmd_serve(a):
 
         def do_POST(self):
             path = self.allowed()
+            if path == "/update":
+                try:
+                    changed, old, new = do_update()
+                    body = {"ok": True, "changed": changed, "from": old, "to": new}
+                except UpdateError as e:
+                    body = {"ok": False, "error": str(e)}
+                return self.reply(200, json.dumps(body).encode(), "application/json")
             if path != "/answers":
                 return self.reply(403 if path is None else 404)
             if not self.headers.get("Content-Type", "").startswith("application/json"):
@@ -317,11 +430,13 @@ def main():
     g.add_argument("--grade", required=True)
     w = sub.add_parser("wait")
     w.add_argument("--timeout", type=int, default=110, help="seconds; keep it under your shell tool's limit")
+    sub.add_parser("update", help="replace this installed skill with the latest from GitHub")
+    sub.add_parser("version", help="installed version and whether a newer one exists")
     v = sub.add_parser("serve", help="internal: started by `session`")
     v.add_argument("--token", required=True)
     v.add_argument("--port", type=int, default=0)
     a = ap.parse_args()
-    {"session": cmd_session, "grade": cmd_grade, "wait": cmd_wait, "serve": cmd_serve}[a.cmd](a)
+    {"session": cmd_session, "grade": cmd_grade, "wait": cmd_wait, "serve": cmd_serve, "update": cmd_update, "version": cmd_version}[a.cmd](a)
 
 
 if __name__ == "__main__":

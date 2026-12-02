@@ -45,7 +45,7 @@
 - דפוסי שאלות מבחינות אמיתיות
 - תבניות שאלה, שה-AI מתאים לקוד שלכם
 
-**תרגיל חדש נוסף?** באתר הרשימה מתעדכנת לבד. בעותק שהורדתם לוחצים 🔄 עדכן. בסוכן כותבים "עדכן תרגילים" או מריצים `npx skills update`.
+**תרגיל חדש נוסף?** באתר הרשימה מתעדכנת לבד. בעותק שהורדתם לוחצים 🔄 עדכן. בסוכן כותבים "עדכן את הסקיל oral-exam": הוא מוריד את הגרסה העדכנית של כל הסקיל (תרגילים, מסך הבחינה והוראות), בודק כל קובץ מול חתימה ורק אז מחליף. כשיש גרסה חדשה, גם מסך הבחינה של הסוכן מציג כפתור "עדכן עכשיו".
 
 רוצים להוסיף תרגיל, או לשפר חבילה אחרי שנבחנתם? ראו [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -144,7 +144,7 @@ For a ready exercise, pick it from the list and upload **only your code**. The p
 - question patterns from real exams
 - question templates that the AI adapts to your code
 
-**New exercise added?** The website updates by itself. In a downloaded copy, click 🔄 Update. In an agent, say "update exercises" or run `npx skills update`.
+**New exercise added?** The website updates by itself. In a downloaded copy, click 🔄 Update. In an agent, say "update the oral-exam skill": it downloads the latest version of the whole skill (exercises, exam screen, instructions), checks every file against its checksum, and only then replaces it. When a new version exists, the agent's exam screen also shows an "Update now" button.
 
 Want to add an exercise, or improve a pack after your exam? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
