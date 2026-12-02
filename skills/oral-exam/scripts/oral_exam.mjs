@@ -142,7 +142,8 @@ async function startServer() {
     child.on("exit", () => { exited = true; }); child.on("error", () => { exited = true; });
     child.unref();
   } catch { return null; }
-  for (let i = 0; i < 50 && !exited; i++) {
+  // don't touch / 15s: a cold start behind antivirus on Windows can take several seconds
+  for (let i = 0; i < 150 && !exited; i++) {
     const info = readJson(SERVER);
     if (info && info.token === token) return `http://127.0.0.1:${info.port}/exam.html?t=${token}`;
     await sleep(100);
@@ -173,7 +174,7 @@ async function session(a) {
   fs.writeFileSync(path.join(OUT, "grade.js"), "window.ORAL_GRADE = null;\n");
   const d = new Date(), pad = n => String(n).padStart(2, "0");
   const ses = {
-    version: 1, id: `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`,
+    version: 1, id: `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${crypto.randomBytes(2).toString("hex")}`,
     mode: a.mode === "drill" ? "drill" : "exam", lang: a.lang === "en" ? "en" : "he", pack_id: a.pack || "", parts: spec.parts || [],
     skill_version: localManifest().version || "",
     settings: { duration: parseInt(a.duration || 20), oralWeight: parseInt(a.oralWeight ?? 75) },

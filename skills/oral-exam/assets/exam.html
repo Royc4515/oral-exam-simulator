@@ -160,6 +160,7 @@ ul.tight{margin:4px 0;padding-inline-start:20px} ul.tight li{margin:2px 0}
 .modal{background:var(--panel);border-radius:14px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .skillbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:10px 16px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-size:14px;animation:rise .35s ease both}
 body:has(#scr-exam.on) .skillbar{display:none!important}
+.skillbar{flex-wrap:nowrap}.skillbar>span{flex:0 1 auto;min-width:0}.skillbar .btn{flex:none}.skillbar .x{flex:none;background:none;border:0;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:6px}
 .ho-auto{text-align:center;padding:18px 0 6px}.ho-manual>summary{cursor:pointer;color:var(--muted);font-size:14px}.ho-manual[open]>summary{margin-bottom:2px}
 .spinner{width:42px;height:42px;border:4px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -251,6 +252,11 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
 </style>
 </head>
 <body>
+<div id="skillBar" class="skillbar" style="display:none" role="status" aria-live="polite">
+  <span id="skillBarMsg"></span>
+  <button class="btn small primary" id="skillBarBtn" type="button"></button>
+  <button class="x" id="skillBarX" type="button" aria-label="סגור">✕</button>
+</div>
 
 <!-- ═════════════ SETUP ═════════════ -->
 <section class="screen on" id="scr-setup" data-via="">
@@ -494,11 +500,6 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
   </div>
 </section>
 
-<div id="skillBar" class="skillbar" style="display:none" role="status" aria-live="polite">
-  <span id="skillBarMsg"></span>
-  <button class="btn small primary" id="skillBarBtn" type="button"></button>
-  <button class="x" id="skillBarX" type="button" aria-label="סגור">✕</button>
-</div>
 <!-- ═════════════ HANDOFF TO THE AGENT ═════════════ -->
 <section class="screen" id="scr-handoff">
 <div class="wrap" style="max-width:760px">
@@ -1730,7 +1731,7 @@ async function checkSkillUpdate() {
   try { const r = await fetch(SKILL_MANIFEST_URL, { cache: "no-store" }); if (!r.ok) return; remote = (await r.json()).version; } catch { return; }
   if (!remote || remote === mine) return;
   const bar = $("#skillBar"), msg = $("#skillBarMsg"), btn = $("#skillBarBtn");
-  msg.textContent = pk({ he: "יש גרסה חדשה של הסקיל oral-exam.", en: "A newer version of the oral-exam skill is available." });
+  msg.textContent = pk({ he: "יש גרסה חדשה של סקיל הבחינה.", en: "A newer version of the exam skill is available." });
   btn.textContent = AGENT.served ? pk({ he: "עדכן עכשיו", en: "Update now" }) : pk({ he: "העתק בקשת עדכון לסוכן", en: "Copy the update request" });
   btn.disabled = false; bar.style.display = "";
   $("#skillBarX").onclick = () => { bar.style.display = "none"; store.set("skillBarHidden", mine); };

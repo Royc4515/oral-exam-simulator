@@ -1,15 +1,15 @@
 {
   "name": "oral-exam",
-  "version": "6d5d32b85cf5",
+  "version": "effc0d02ef41",
   "repo": "Royc4515/oral-exam-simulator",
   "files": {
     "SKILL.md": "70a3a9df38c5320f61348d695e5b6d38a72a2ce3c7264d9a585974600c1823fb",
-    "assets/exam.html": "9cf31b6c26292ffc00092b78d03a4ec6e3c723cd9ca2a6ad764c86a2e76b5c22",
+    "assets/exam.html": "303950eacf902eb37ed3be9670ad5eb8cf5fc5a0c12f483ef63d6d8ee7bfc554",
     "packs/biu-os-5787-ex1.json": "0ef5eb7324ccf221122244a9b1455fc1647ecc1c226c69dd3c1d8a753b5e4913",
     "packs/biu-os-5787-ex2.json": "631a9f5de5d3b69b4035cd5f261b93c092a4d60b24edbebdb7977dcd6f224f45",
     "packs/biu-os-5787-ex3.json": "8b8900483889baf5d12d4a917fa5af5e46479a6af347341d6d7a806f75248630",
     "packs/index.json": "6a07298f80d05659c8d144d487b87d34fb8cf16ec5f9d99be270e68f3c8f7854",
-    "scripts/oral_exam.mjs": "bf92fe9fd7ada40a666431f8aef7fbecb54f6a1a7141ff1c8da14261a6ace1fa",
-    "scripts/oral_exam.py": "2aa0daadbd045085257ced0de9e38dd3fd5e4eab5786144b7eb6f728d96a2bc6"
+    "scripts/oral_exam.mjs": "0b9fd120d4dc55c4cf1b505df21acd4634537d47d28a85a772babfd410710733",
+    "scripts/oral_exam.py": "94e8d9464a75c8bada246ca74f474d664c2282a8cbb814e5108d325e26b14cff"
   }
 }

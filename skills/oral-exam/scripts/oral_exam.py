@@ -135,7 +135,8 @@ def start_server():
         proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "serve", "--token", token], **kw)
     except Exception:
         return None
-    for _ in range(50):
+    # don't touch / 15s: a cold Python start behind antivirus on Windows can take several seconds
+    for _ in range(150):
         info = read_json(SERVER)
         if info and info.get("token") == token:
             return f"http://127.0.0.1:{info['port']}/exam.html?t={token}"
@@ -266,7 +267,7 @@ def cmd_session(a):
     # placeholder, so the page doesn't log a missing-file error before grading; also clears an old grade
     (OUT / "grade.js").write_text("window.ORAL_GRADE = null;\n", encoding="utf-8")
     session = {
-        "version": 1, "id": time.strftime("%Y%m%d-%H%M%S"), "mode": a.mode, "lang": a.lang,
+        "version": 1, "id": time.strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(2), "mode": a.mode, "lang": a.lang,
         "pack_id": a.pack or "", "parts": spec.get("parts") or [],
         "skill_version": local_manifest().get("version", ""),
         "settings": {"duration": a.duration, "oralWeight": a.oral_weight},
