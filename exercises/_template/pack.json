@@ -1,0 +1,28 @@
+{
+  "id": "university-course-term-exN",
+  "updated": "2026-12-02",
+  "status": "ready",
+  "course": { "he": "שם הקורס (קוד), מוסד", "en": "Course name (code), Institution" },
+  "term": { "he": "סמסטר", "en": "Term" },
+  "title": { "he": "תרגיל N: נושא", "en": "Exercise N: topic" },
+  "language": "c | bash | java | python ...",
+  "expected_files": ["file1.c", "file2.c"],
+  "optional_files": ["REPORT.md"],
+  "official_assignment": { "he": "איפה נמצאות ההוראות הרשמיות", "en": "Where the official instructions live" },
+  "exam_format": { "questions": 3, "minutes": 20, "oral_weight": 75, "notes": "What is known about the oral exam for this exercise." },
+  "global_rules": "Rules that apply to every part (allowed/forbidden APIs, output format, error handling, cleanup). Write it in your own words; do not paste the course's text.",
+  "parts": [
+    {
+      "id": "P1",
+      "files": ["file1.c"],
+      "title": { "he": "file1.c: מה החלק עושה", "en": "file1.c: what this part does" },
+      "spec": "The requirements of this part in your own words: interface, behavior, output, errors.",
+      "focus": ["a concept or mechanism the examiner is likely to probe", "another one"],
+      "edge_cases": ["an edge case the spec calls out", "another one"]
+    }
+  ],
+  "known_patterns": ["An anonymized description of a question that was really asked, and what a full answer had to contain."],
+  "seed_questions": [
+    { "part": "P1", "type": "MUTATION", "template": "A question template the AI adapts to the student's code. Types: TRACE, MECHANISM, MUTATION, DELETION, WHY, DESIGN." }
+  ]
+}

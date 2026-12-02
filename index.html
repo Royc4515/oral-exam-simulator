@@ -1,0 +1,1907 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סימולטור הגנה בעל-פה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --panel-2:#f8f9fb; --text:#1d2330; --muted:#5f6b7a; --border:#dde1e7;
+  --accent:#2457d6; --accent-ink:#ffffff; --accent-soft:#e8eefc;
+  --ok:#1f8a4c; --ok-soft:#e5f5ec; --warn:#b26b00; --warn-soft:#fff3dd; --bad:#c62f2f; --bad-soft:#fdeaea;
+  --hl:#fff4c2; --hl-focus:#ffe27a; --hl-edge:#e0a800;
+  --code-bg:#fbfbfc; --code-no:#9aa3ae;
+  --tk-kw:#a626a4; --tk-str:#3c8a2e; --tk-com:#8a929b; --tk-num:#b45f06; --tk-var:#2457d6; --tk-fn:#0e7c86;
+  --radius:10px; --shadow:0 1px 3px rgba(20,30,50,.08),0 4px 14px rgba(20,30,50,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171c; --panel:#1c2027; --panel-2:#222731; --text:#e4e8ee; --muted:#9aa5b4; --border:#2f3541;
+    --accent:#6d97ff; --accent-ink:#0c1020; --accent-soft:#232f4d;
+    --ok:#4cc27e; --ok-soft:#173326; --warn:#f0b04c; --warn-soft:#3a2d14; --bad:#ff7070; --bad-soft:#3d1c1c;
+    --hl:#3d3618; --hl-focus:#5c4f12; --hl-edge:#e0b400;
+    --code-bg:#181b21; --code-no:#5f6875;
+    --tk-kw:#d18ce6; --tk-str:#8fcf7a; --tk-com:#6f7884; --tk-num:#f0a35e; --tk-var:#7fa8ff; --tk-fn:#56c8d0;
+    --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171c; --panel:#1c2027; --panel-2:#222731; --text:#e4e8ee; --muted:#9aa5b4; --border:#2f3541;
+  --accent:#6d97ff; --accent-ink:#0c1020; --accent-soft:#232f4d;
+  --ok:#4cc27e; --ok-soft:#173326; --warn:#f0b04c; --warn-soft:#3a2d14; --bad:#ff7070; --bad-soft:#3d1c1c;
+  --hl:#3d3618; --hl-focus:#5c4f12; --hl-edge:#e0b400;
+  --code-bg:#181b21; --code-no:#5f6875;
+  --tk-kw:#d18ce6; --tk-str:#8fcf7a; --tk-com:#6f7884; --tk-num:#f0a35e; --tk-var:#7fa8ff; --tk-fn:#56c8d0;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:Heebo,system-ui,sans-serif;font-size:15px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:var(--accent)}
+h1,h2,h3{margin:0 0 .5em;line-height:1.3}
+h1{font-size:26px} h2{font-size:19px} h3{font-size:16px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.stack>*+*{margin-top:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.btn{border:1px solid var(--border);background:var(--panel);padding:8px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.big{padding:12px 20px;font-size:16px}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.danger{color:var(--bad)}
+label.f{display:block;font-weight:500;margin-bottom:4px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2)}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+.drop{border:2px dashed var(--border);border-radius:var(--radius);padding:16px;text-align:center;background:var(--panel-2);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.filelist{list-style:none;margin:8px 0 0;padding:0;max-height:180px;overflow:auto}
+.filelist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 6px;border-radius:6px;font-size:13px}
+.filelist li:nth-child(odd){background:var(--panel-2)}
+.filelist .x{border:0;background:none;cursor:pointer;color:var(--muted)}
+.screen{display:none} .screen.on{display:block}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700}
+.checklist{list-style:none;padding:0;margin:0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
+.checklist li:last-child{border-bottom:0}
+.checklist .ic{width:22px;flex:none;text-align:center;font-weight:700}
+.rules li{margin-bottom:6px}
+video#cam{width:100%;max-width:360px;border-radius:var(--radius);background:#000;aspect-ratio:4/3;object-fit:cover}
+.idframe{position:relative;display:inline-block}
+.idframe::after{content:"";position:absolute;inset:18% 15%;border:2px dashed rgba(255,255,255,.75);border-radius:8px;pointer-events:none}
+
+/* exam layout */
+.exambar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.exambar .grow{flex:1}
+.timer{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:600;padding:2px 12px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border)}
+.timer.low{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+.timer.paused{opacity:.55}
+.dots{display:flex;gap:6px}
+.dots span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1px solid var(--border);background:var(--panel-2)}
+.dots span.cur{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dots span.done{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.split{display:grid;grid-template-columns:minmax(320px,42%) 1fr;grid-template-rows:minmax(0,1fr);gap:0;height:calc(100vh - 58px)}
+.split>*{min-height:0}
+@media (max-width:900px){.split{grid-template-columns:1fr;grid-template-rows:auto;height:auto}}
+.qpane{padding:18px;overflow:auto;border-inline-end:1px solid var(--border);background:var(--panel)}
+@media (max-width:900px){.qpane{border-inline-end:0;border-bottom:1px solid var(--border)}}
+.qtext{font-size:16px;line-height:1.75;background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;white-space:pre-wrap}
+.qtext code,.md code{background:var(--accent-soft);color:var(--text);padding:0 4px;border-radius:4px;font-size:.9em;direction:ltr;unicode-bidi:isolate}
+.refchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.refchips button{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--hl-edge);background:var(--hl);cursor:pointer;direction:ltr}
+.answer{min-height:220px;line-height:1.7}
+.cpane{display:flex;flex-direction:column;min-width:0;background:var(--code-bg)}
+.cv-tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--panel-2);direction:ltr;flex:none}
+.cv-tabs button{border:0;background:transparent;padding:8px 12px;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:12.5px;border-bottom:2px solid transparent;white-space:nowrap;color:var(--muted)}
+.cv-tabs button.on{color:var(--text);border-bottom-color:var(--accent);background:var(--code-bg)}
+.cv-tabs button.has::after{content:"●";color:var(--hl-edge);margin-left:5px;font-size:10px}
+.cv-tools{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border);direction:ltr;flex:none}
+.cv-body{flex:1;overflow:auto;direction:ltr;text-align:left;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.55;padding:6px 0;min-height:300px}
+@media (max-width:900px){.cv-body{max-height:70vh}}
+.ln{display:flex;white-space:pre;padding-right:16px}
+.ln .no{flex:none;width:52px;text-align:right;padding-right:14px;color:var(--code-no);user-select:none}
+.ln .tx{flex:1}
+.ln.hl{background:var(--hl);box-shadow:inset 3px 0 0 var(--hl-edge)}
+.ln.focus{background:var(--hl-focus)}
+.hljs-keyword,.hljs-selector-tag,.hljs-meta .hljs-keyword{color:var(--tk-kw)}
+.hljs-string,.hljs-regexp{color:var(--tk-str)}
+.hljs-comment,.hljs-quote{color:var(--tk-com);font-style:italic}
+.hljs-number,.hljs-literal{color:var(--tk-num)}
+.hljs-variable,.hljs-template-variable,.hljs-attr,.hljs-params{color:var(--tk-var)}
+.hljs-title,.hljs-built_in,.hljs-function,.hljs-type{color:var(--tk-fn)}
+.hljs-meta{color:var(--tk-com)}
+
+/* results */
+.scorebox{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:640px){.scorebox{grid-template-columns:1fr}}
+.score{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.score .n{font-size:34px;font-weight:700;line-height:1.1}
+.score.final{background:var(--accent-soft);border-color:var(--accent)}
+.md{white-space:pre-wrap}
+details{border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--panel-2)}
+details+details{margin-top:8px}
+summary{cursor:pointer;font-weight:500}
+.qres{border:1px solid var(--border);border-radius:var(--radius);padding:14px;background:var(--panel)}
+.qres+.qres{margin-top:12px}
+.qres .ans{background:var(--panel-2);border-inline-start:3px solid var(--border);padding:8px 12px;border-radius:6px;white-space:pre-wrap}
+ul.tight{margin:4px 0;padding-inline-start:20px} ul.tight li{margin:2px 0}
+.good li::marker{content:"✓  ";color:var(--ok)} .miss li::marker{content:"✗  ";color:var(--bad)}
+.histrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.histrow:last-child{border-bottom:0}
+
+/* drill */
+.qlist{display:flex;gap:5px;flex-wrap:wrap}
+.qlist button{min-width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);cursor:pointer;font-size:12px}
+.qlist button.cur{outline:2px solid var(--accent)}
+.qlist button.s-ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.qlist button.s-mid{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.qlist button.s-bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.fb{border-radius:var(--radius);padding:14px;border:1px solid var(--border);background:var(--panel-2)}
+
+/* overlay + modal */
+.overlay{position:fixed;inset:0;background:rgba(10,14,22,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.on{display:flex}
+.modal{background:var(--panel);border-radius:14px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.spinner{width:42px;height:42px;border:4px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:60;display:none;max-width:90vw}
+.toast.on{display:block}
+.themefab{position:fixed;bottom:14px;left:14px;z-index:40;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--panel);box-shadow:var(--shadow);cursor:pointer;font-size:18px;line-height:1;display:grid;place-items:center}
+.themefab:hover{border-color:var(--accent)}
+body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);bottom:auto}
+@media (max-width:600px){body:has(#scr-setup.on) .hero{padding-top:44px}}
+.langfab{left:62px;width:auto;padding:0 12px;border-radius:20px;font-size:14px;font-weight:600;gap:6px;display:flex;align-items:center}
+.disclaimer{border-inline-start:4px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:10px 14px;font-size:13.5px}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:8px 12px;font-size:14px}
+.callout{background:var(--warn-soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.tabsw{display:flex;gap:6px;flex-wrap:wrap}
+.tabsw label{border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;background:var(--panel-2)}
+.tabsw input{display:none}
+.tabsw input:checked+span{color:var(--accent);font-weight:600}
+.tabsw label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.paths{grid-template-columns:1fr}}
+.path{border:1px solid var(--border);border-radius:var(--radius);padding:14px;background:var(--panel-2);min-width:0}
+.path h3{margin:0}
+.chatbtns .btn{text-decoration:none}
+.assignbox summary,#settingsCard summary{cursor:pointer;font-weight:500}
+/* ═══ setup: one front door ═══ */
+.setup{gap:16px}
+.hero{display:flex;flex-direction:column;gap:12px;padding-block:6px 2px}
+.hero h1{font-size:clamp(24px,4vw,32px);margin:0;letter-spacing:-.01em}
+.hero .brand{display:flex;align-items:center;gap:12px}
+.trust{display:flex;flex-wrap:wrap;gap:8px}
+.trust span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--border);color:var(--muted)}
+.trust span::before{content:"✓";color:var(--ok);font-weight:700;margin-inline-end:6px}
+.step{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);min-width:0}
+.step-h{display:flex;align-items:center;gap:10px}
+.step-h h2{margin:0;font-size:18px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--accent-soft);color:var(--accent);transition:background .2s,color .2s,transform .2s}
+.step.done .num{background:var(--ok);color:var(--panel);font-size:0}
+.step.done .num::after{content:"✓";font-size:15px}
+.step.done .num{animation:pop .3s ease-out}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.for-agent,.for-chat,.for-screen{display:none}
+#scr-setup[data-via="agent"] .for-agent,#scr-setup[data-via="chat"] .for-chat,#scr-setup[data-via="screen"] .for-screen{display:flex;animation:rise .28s ease-out}
+#scr-setup[data-via="chat"] div.for-chat,#scr-setup[data-via="screen"] div.for-screen{display:block}
+@keyframes rise{from{transform:translateY(8px)}to{transform:none}}
+.vias{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:820px){.vias{grid-template-columns:1fr}}
+.via{position:relative;text-align:start;display:flex;flex-direction:column;gap:3px;border:1.5px solid var(--border);background:var(--panel-2);border-radius:12px;padding:14px;min-width:0;transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}
+.via:hover{border-color:var(--accent);transform:translateY(-1px)}
+.via:active{transform:translateY(0) scale(.99)}
+.via b{font-size:16px}
+.via-ic{font-size:22px;line-height:1}
+.via-sub{font-size:13px;color:var(--accent);font-weight:500}
+.via-desc{font-size:13.5px;color:var(--muted);line-height:1.55}
+.badge-phone{display:none}
+.phone .via[data-via="chat"]{order:-1}
+.phone .badge-phone{display:inline}
+.phone .via[data-via="agent"] .badge{display:none}
+.via .badge{position:absolute;top:10px;inset-inline-end:10px;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--ok-soft);color:var(--ok)}
+.via[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+.via[aria-checked="true"]::after{content:"✓";position:absolute;bottom:10px;inset-inline-end:12px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--border);background:var(--panel-2);border-radius:10px;padding:7px 14px;font-weight:600;display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;transition:border-color .15s,background .15s}
+.tabs button small{font-weight:400;font-size:12px;color:var(--muted)}
+.tabs button:hover{border-color:var(--accent)}
+.tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.agent-steps{list-style:none;margin:0;padding:0;counter-reset:as;display:flex;flex-direction:column;gap:12px}
+.agent-steps li{counter-increment:as;display:flex;gap:10px;align-items:flex-start}
+.agent-steps li::before{content:counter(as);flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-size:12.5px;font-weight:700;margin-top:1px}
+.agent-steps li>div{min-width:0;flex:1}
+.copybox{display:flex;gap:8px;align-items:flex-start;margin-top:6px;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.copytext{flex:1;min-width:0;font-size:13.5px;line-height:1.7;overflow-wrap:anywhere;user-select:all}
+.copytext .ltr{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;color:var(--accent)}
+.copybox .btn{flex:none}
+.btn.copied{border-color:var(--ok);color:var(--ok)}
+.note{font-size:13px;color:var(--muted);background:var(--panel-2);border-radius:8px;padding:8px 12px}
+.drop{transition:border-color .15s,background .15s;display:flex;flex-direction:column;align-items:center;gap:2px;padding:20px}
+.drop:hover{border-color:var(--accent)}
+.drop-ic{font-size:22px;color:var(--accent);line-height:1}
+.chatbtns .btn{flex:1;justify-content:center;min-width:110px}
+#goExam,#goDrill{transition:transform .1s}
+.btn{transition:border-color .15s,background .15s,transform .1s}
+.btn:active:not(:disabled){transform:scale(.98)}
+.screen.on{animation:screenIn .22s ease-out}
+@keyframes screenIn{from{transform:translateY(6px)}to{transform:none}}
+.qtext.flash{animation:flash .5s ease-out}
+@keyframes flash{from{box-shadow:0 0 0 3px var(--accent-soft)}to{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.noprint{display:none!important} body{background:#fff}}
+</style>
+</head>
+<body>
+
+<!-- ═════════════ SETUP ═════════════ -->
+<section class="screen on" id="scr-setup" data-via="">
+<div class="wrap stack setup">
+  <header class="hero">
+    <div class="brand"><div class="logo">AI</div><div><h1>סימולטור הגנה בעל-פה</h1><div class="muted">תרגול לבחינת ה-AI על הקוד שהגשתם, עם ה-AI שכבר יש לכם</div></div></div>
+    <div class="trust"><span>בלי מפתח API</span><span>על המנוי שכבר יש לכם</span><span>3 שאלות · 20 דקות</span><span>ציון, משוב ותשובה לדוגמה</span></div>
+  </header>
+
+  <section class="step" id="stepVia">
+    <div class="step-h"><span class="num" data-num>1</span><h2>איך תתרגלו?</h2></div>
+    <div class="vias" role="radiogroup" aria-label="איך תתרגלו?">
+      <button class="via" data-via="agent" role="radio" aria-checked="false">
+        <span class="badge">מומלץ</span>
+        <span class="via-ic" aria-hidden="true">🤖</span>
+        <b>בסוכן שלכם</b>
+        <span class="via-sub">Antigravity · Codex · Claude Code</span>
+        <span class="via-desc">על המנוי שכבר יש לכם. מסך בחינה עם טיימר, והסוכן קורא את הקוד ישירות מהתיקייה.</span>
+      </button>
+      <button class="via" data-via="chat" role="radio" aria-checked="false">
+        <span class="badge badge-phone">מומלץ בטלפון</span>
+        <span class="via-ic" aria-hidden="true">⚡</span>
+        <b>בצ'אט שלכם</b>
+        <span class="via-sub">ChatGPT · Gemini · Claude</span>
+        <span class="via-desc">במחשב או בטלפון, גם בחשבון חינמי. מעלים קוד, לוחצים, מדביקים ושולחים.</span>
+      </button>
+      <button class="via" data-via="screen" role="radio" aria-checked="false">
+        <span class="via-ic" aria-hidden="true">🖥️</span>
+        <b>מסך מלא באתר</b>
+        <span class="via-sub">עם מפתח API</span>
+        <span class="via-desc">טיימר, קוד מסומן וציון אוטומטי. יש מפתח Gemini חינמי.</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="step for-agent" id="stepAgent">
+    <div class="step-h"><span class="num" data-num>2</span><h2>מפעילים בסוכן</h2></div>
+    <div class="tabs" role="tablist" aria-label="הסוכן שלכם">
+      <button role="tab" data-agent="antigravity">Antigravity<small>מנוי Google</small></button>
+      <button role="tab" data-agent="codex">Codex<small>מנוי ChatGPT</small></button>
+      <button role="tab" data-agent="claude">Claude Code<small>מנוי Claude</small></button>
+    </div>
+    <ol class="agent-steps">
+      <li><div><b>פותחים את הסוכן על התיקייה של התרגיל</b><div class="hint" id="agentOpen"></div><div class="hint" id="agentGet"></div></div></li>
+      <li><div><b>פעם ראשונה בלבד: מדביקים לסוכן את משפט ההתקנה</b>
+        <div class="copybox"><span id="installText" class="copytext"></span><button class="btn small" data-copy="installText">העתק</button></div>
+        <div class="hint">אם הסוכן מבקש אישור לגשת לרשת או להריץ פקודה, מאשרים.</div></div></li>
+      <li><div><b>כותבים לסוכן</b>
+        <div class="copybox"><span id="askText" class="copytext">תבחן אותי בעל-פה</span><button class="btn small" data-copy="askText">העתק</button></div>
+        <div class="hint">הסוכן מזהה את התרגיל, שואל אילו קבצים הגשתם, וכותב 3 שאלות על הקוד שלכם. אחר כך הוא פותח מסך בחינה בדפדפן.</div></div></li>
+      <li><div><b>בסוף הבחינה</b><div class="hint">לוחצים "העתק תשובות", מדביקים לסוכן ומרעננים את הדף. הציון והמשוב מופיעים במסך.</div></div></li>
+    </ol>
+    <div class="note">בטלפון? סוכני קוד רצים במחשב. בטלפון בחרו "בצ'אט שלכם".</div>
+  </section>
+
+  <section class="step for-chat for-screen" id="packCard">
+    <div class="step-h"><span class="num" data-num>2</span><h2>איזה תרגיל?</h2></div>
+    <div class="row" style="flex-wrap:nowrap"><select id="pack" style="flex:1"></select><button class="btn" id="packUpdate" title="עדכן רשימת תרגילים">🔄 עדכן</button></div>
+    <div class="hint" id="packHint"></div>
+    <div id="packInfo"></div>
+  </section>
+  <script type="application/json" id="packs-data">[{"id":"biu-os-5787-ex1","updated":"2026-12-03","status":"ready","course":{"he":"מערכות הפעלה (89231), בר-אילן","en":"Operating Systems (89231), Bar-Ilan"},"term":{"he":"סמסטר א' תשפ\"ז","en":"Fall 2026 (5787)"},"title":{"he":"תרגיל 1: סקריפטים ב-Bash","en":"Exercise 1: Bash scripting"},"language":"bash","expected_files":["grades.sh","users.sh","perms.sh"],"official_assignment":{"he":"ההוראות הרשמיות (README.md, Part1-3.md) נמצאות בלמדה. אפשר להעלות אותן לדיוק מרבי, אבל זה לא חובה.","en":"The official instructions (README.md, Part1-3.md) are on Moodle. Uploading them adds precision but is optional."},"exam_format":{"questions":3,"minutes":20,"oral_weight":75,"notes":"Typed answers. One question per part (grades / users / perms). Grade = 75% oral defense + 25% code quality."},"global_rules":"Bash only, each script starts with #!/bin/bash. Exact output format (character by character). Errors go to stderr with exit code 1; success exits 0. Only the allowed toolbox commands (no awk/sed/python-style shortcuts). Debug output on stdout breaks correctness.","parts":[{"id":"P1","files":["grades.sh"],"title":{"he":"grades.sh: מחשבון ציונים","en":"grades.sh: gradebook calculator"},"spec":"`./grades.sh [-o out.csv] \u003cfile.csv> [pass_threshold]`. Threshold defaults to 56 and must be an integer 0-100. The CSV header is `id,name,hw1,hw2,hw3,hw4,exam`; an empty homework field counts as 0; exam is never empty. final = round(0.4 x average(hw1..hw4) + 0.6 x exam), where .5 rounds up and nothing may be rounded or truncated in the middle, so with integer-only Bash arithmetic the whole formula must be multiplied out and divided once. PASS if final >= threshold (equal is a pass). Rows are sorted by final grade descending, ties by id ascending (numerically). After the rows comes a statistics block (count, average, pass rate...). With `-o` the results go to a CSV file. A file with no students prints `No students found.` and exits 0. Usage errors, an unreadable file and an invalid threshold go to stderr with exit 1.","focus":["integer-only arithmetic: how the 0.4/0.6 weights and the /4 average are folded into one expression with a single division, and how +something before the division implements round-half-up","why dividing in the middle (e.g. computing the homework average first) gives wrong results","sort keys: `-t`, `-kN,N` vs `-kN`, the `n` and `r` flags per key, and what happens to ties like ids 999 vs 1000 without `n` (text comparison: '1' \u003c '9')","variables lost when a `while read` loop runs after a pipe (subshell), and how the student avoided it (temp file, redirect, counting afterwards)","`tail -n +2` to skip the header; `IFS=, read -r` field splitting; `${var:-0}` defaults for empty fields","`getopts` with `o:`, `OPTARG`, `shift $((OPTIND - 1))`, then counting the remaining positional arguments","the order of validation and processing steps, and where the no-students check sits (before sorting/output/statistics: no output file is created, division by zero in the average and pass rate is avoided)","how blank lines are skipped so they are not counted as students","stdout vs stderr, exit codes, temp files and `trap ... EXIT` cleanup"],"edge_cases":["a file with only the header","header followed by blank lines","empty homework fields","final exactly equal to the threshold","a raw grade ending in exactly .5","tied finals with ids of different digit counts (999 vs 1000)","threshold that is not an integer, negative, or above 100","unreadable or missing file","`-o` given with and without students"]},{"id":"P2","files":["users.sh"],"title":{"he":"users.sh: מי יכול להתחבר","en":"users.sh: who can log in"},"spec":"`./users.sh [-f passwd_file] [-s shell]`, default file `/etc/passwd`, no other arguments allowed. Print only users with UID >= 1000 (1000 included), whose shell does not end with `/nologin` or `/false`, and, when `-s` is given, whose shell is exactly that string. Sort by UID numerically ascending. Every row, including the header `USERNAME UID HOME SHELL`, uses `printf '%-16s%-8s%-24s%s\\n'`; then `Total: N users` (always the word users). Exit 0 even with no matches. Unknown option, option without a value, extra argument or unreadable file: message on stderr, nothing on stdout, exit 1.","focus":["the UID boundary (>= 1000) and the `nobody` trap (UID 65534 filtered by its shell, not by name or by capping the UID)","how the shell suffix is matched (`case` patterns like `*/nologin|*/false`, or an equivalent) and why a substring match would be wrong","exact matching for `-s` (`/bin/zsh` vs `/usr/bin/zsh`)","`IFS=: read -r` over 7 fields when the GECOS field contains spaces and commas","numeric sort by UID: `-k3,3n` vs `-k3` (10000 before 1001 as text)","`getopts \"f:s:\"`, the error paths, and checking `$#` after `shift`","the fixed-width `printf` format and what changes if the width or order is altered"],"edge_cases":["UID exactly 1000 and exactly 999","nobody with UID 65534","/usr/bin/false and /sbin/nologin variants","no matching users (header + Total: 0 users)","`-s` with a path that differs only by prefix","option without value","an extra positional argument"]},{"id":"P3","files":["perms.sh"],"title":{"he":"perms.sh: מחשבון הרשאות","en":"perms.sh: permission calculator"},"spec":"Three forms, decided with `case \"$1\"` (not getopts, because a symbolic mode such as `-w--w--w-` starts with '-'): Mode A `./perms.sh \u003cmode>` converts octal (3 or 4 digits, leading 0 such as 0644 allowed) to symbolic and back, including setuid/setgid/sticky shown as s/S/t/T; Mode B `./perms.sh -u \u003cumask>` shows the permissions new files (from 666) and new directories (from 777) get, applied bit by bit; Mode C `./perms.sh -l \u003clisting_file>` reads a saved `ls -l` listing, ignores the file-type character, converts the 9 permission characters to octal (4 digits only when special bits are set, otherwise 3) and flags setuid, setgid and world-writable entries, then prints `Flagged: N of M entries`. Errors: stderr, exit 1.","focus":["why `getopts` cannot be used and how `case` on `$1` chooses the mode","per-digit arithmetic (d/4, d/2%2, d%2) and why digits are taken one character at a time (Bash treats a leading 0 as octal: `$((08))` fails, `$((022))` is 18)","umask applied bitwise (umask 033 gives 644 for files, not 633): what subtraction would get wrong","s vs S and t vs T (special bit with or without the execute bit) and where each may appear","when the octal output has 4 digits vs 3","which conversion functions are shared between Mode A and Mode C","validating the symbolic form with a regex that only allows s/S/t/T in the right positions"],"edge_cases":["000 and `---------`","an argument that starts with '-' such as `-w--w--w-`","input 0644 with a leading zero","umask 033 and 077","7777 / rwsrwsrwt","S or T without the execute bit","digits 8 or 9","`-u` or `-l` without a value","a listing line with setuid and world-writable together"]}],"known_patterns":["Real exam questions come from a pool and are adapted to each student's code. The patterns below describe the TYPE of question only; build each one from the student's own scripts.","TRACE on the no-students edge case: a grades.sh run with the output option on a CSV that has only the header (and possibly blank lines). Ask what the student's script does from the reading loop until it exits, and the significance of where THEIR no-students check sits. A full answer covers how blank lines are skipped in their code, the message and exit code, and what the placement prevents (an output file being created, a division by zero in the statistics).","MECHANISM + REUSE in perms.sh: a listing line with special bits (setuid/setgid/sticky) arrives in -l mode. Ask how THEIR code gets from the permission field to the printed octal value and which of THEIR functions are shared with the conversion mode. A full answer gives the steps in order, the exact rule for when 4 digits are printed instead of 3, and the shared function by name.","MUTATION on a sort key: quote the student's own sort command for the report and remove the numeric flag from a key that compares ids (or another numeric field), with tied primary values and ids of different digit counts. A full answer predicts the textual order and explains character-by-character comparison.","Grading signals from that exam: a correct but general answer that skipped the exact mechanism lost about half the credit; reversing a rule cost heavily; a wrong prediction on a what-if question lost that question."],"seed_questions":[{"part":"P1","type":"MUTATION","template":"Quote the student's final-grade expression. Ask what changes if the rounding constant is removed (or the division moves earlier), with a concrete row whose result changes."},{"part":"P1","type":"DESIGN","template":"Ask why the student's loop writes to a temp file / redirects instead of keeping counters in a piped while loop, and what would print if it were changed to `cat file | while ...`."},{"part":"P2","type":"WHY","template":"Ask why the shell filter matches a suffix (e.g. `*/nologin`) and what passwd line would wrongly pass with a substring or exact-name check."},{"part":"P2","type":"TRACE","template":"Give a 3-line passwd file containing nobody (65534), a UID-1000 user and a UID-999 user, run with `-s /bin/bash`, and ask for the exact output and why."},{"part":"P3","type":"MUTATION","template":"Ask what happens if the umask is applied by subtraction instead of bit by bit, with umask 033 as the example."},{"part":"P3","type":"WHY","template":"Ask why the script decides the mode with `case` on `$1` rather than getopts, using `./perms.sh -w--w--w-`."}]},{"id":"biu-os-5787-ex2","updated":"2026-12-02","status":"ready","course":{"he":"מערכות הפעלה (89231), בר-אילן","en":"Operating Systems (89231), Bar-Ilan"},"term":{"he":"סמסטר א' תשפ\"ז","en":"Fall 2026 (5787)"},"title":{"he":"תרגיל 2: סנכרון ו-I/O מותאם","en":"Exercise 2: synchronization & custom I/O"},"language":"c","expected_files":["part1.c","part2.c","part3.c"],"optional_files":["REPORT.md"],"official_assignment":{"he":"ההוראות הרשמיות (README.md, Part1-3.md) נמצאות בלמדה. אפשר להעלות אותן לדיוק מרבי, אבל זה לא חובה. אם הגשת REPORT.md, העלה גם אותו: הבוחן עשוי לשאול על מה שכתבת בו.","en":"The official instructions (README.md, Part1-3.md) are on Moodle. Uploading them adds precision but is optional. If you submitted REPORT.md, upload it too: the examiner may ask about your claims in it."},"exam_format":{"questions":3,"minutes":20,"oral_weight":75,"notes":"Mandatory AI oral exam: 3 questions on the submitted code (design choices, why line X in function Y, what happens if line Z changes or is deleted)."},"global_rules":"The same problem solved three times. Shared by all parts: the parent opens output.txt with open(O_WRONLY|O_CREAT|O_TRUNC, 0644) and dup2s it onto STDOUT_FILENO (then closes fd) BEFORE creating any worker; no stdio for output.txt (no fopen/fprintf/fwrite/printf/puts), only write() through a custom buffer: globals `#define CHUNK_SIZE 64`, `char buffer[CHUNK_SIZE]`, `int buffer_pos`; `my_write(str)` copies bytes and calls write(STDOUT_FILENO, buffer, CHUNK_SIZE) only when the buffer becomes exactly full, continuing (loop or recursion) when the string is longer than the free space or than CHUNK_SIZE; `flush_buffer()` writes the first buffer_pos bytes and must loop on short writes. Every line is built with snprintf as `[Type: PROCESS|THREAD] [ID: %d] [Seq: %03d] \u003cmessage>\\n` and passed to my_write. Args: `\u003cmessage> \u003cnum_workers> \u003cwrites_per_worker>`; argc != 4 prints Usage to stderr and exits 1; non-positive integers are rejected. The parent times from just before spawning to after all workers finished and buffers flushed, printing `elapsed_ms=%.3f` to stderr. Every system call is checked with perror + non-zero exit. Cleanup: fds closed, threads joined, children reaped (no zombies), mutex destroyed, semaphore removed. Builds with the given Makefile, -Wall -Wextra, no warnings.","parts":[{"id":"P1","files":["part1.c"],"title":{"he":"part1.c: תהליכים בלי סנכרון","en":"part1.c: naive processes"},"spec":"fork all num_workers children BEFORE any wait (waiting inside the fork loop is forbidden: it serializes the run). Each child loops writes_per_worker times (snprintf + my_write), then flush_buffer() and _exit(0) (not exit). No synchronization of any kind. The parent waits for every child, then reports the time. Interleaved/garbled lines are the expected result; the total byte count must equal workers x writes x line length.","focus":["what is shared after fork: the open file description and its offset (shared) vs buffer/buffer_pos (private copies), and why that produces lines spliced mid-message","why CHUNK_SIZE=64 with ~50-byte lines makes the chaos visible","why no bytes are lost even though lines are corrupted","fork-all-then-wait vs waitpid inside the loop, and what the output would look like if the wait moved into the loop","_exit vs exit in the child (stdio buffers, atexit handlers, duplicated output)","dup2 order: why the redirect happens before fork, and why the original fd is closed after dup2","error handling for a failed fork after some children already exist, and reaping (zombies)","argument parsing: atoi vs strtol and how non-numeric or non-positive input is rejected"],"edge_cases":["num_workers = 1 (output is clean)","a message longer than 64 bytes","argc != 4","\"0\", \"-3\" or \"abc\" as a number","write() returning fewer bytes than requested","fork failing midway"]},{"id":"P2","files":["part2.c"],"title":{"he":"part2.c: תהליכונים + mutex","en":"part2.c: threads + mutex"},"spec":"Threads instead of processes. ONE global pthread_mutex_t protects every access to buffer/buffer_pos, held for the whole my_write including the full-buffer write() and the reset. No fork, no semaphores, no second mutex, no condition variables. main creates the threads, joins all of them, then calls flush_buffer() once for the tail, destroys the mutex, closes the fd and reports the time. Output must be clean: every (ID, Seq) pair exactly once.","focus":["why all threads share buffer and buffer_pos, and the concrete corruptions without the lock (two threads claim the same slot, a flush under a writer, writes past a reset buffer_pos)","why the lock must cover 'buffer is full' + write() + reset together; what goes wrong with a narrower lock (e.g. only around the buffer_pos increment)","how each thread gets its worker id: passing &i of the loop variable is a race; how the student passed it (array of ids, malloc, casting)","pthread_* functions return an error number instead of setting errno, so plain perror after them is misleading; how the student checked them","what happens on an error path inside the critical section (returning without unlocking = deadlock)","where snprintf writes (a local per-thread buffer vs a shared global)","why the final flush happens once in main after all joins","CHUNK_SIZE trade-off: more/fewer write() syscalls vs time"],"edge_cases":["many threads (50) with many writes","a message longer than CHUNK_SIZE while holding the lock","pthread_create failing after some threads started","num_workers = 1"]},{"id":"P3","files":["part3.c"],"title":{"he":"part3.c: תהליכים + סמפור System V","en":"part3.c: processes + System V semaphore"},"spec":"Processes again, fixed with a System V semaphore: key = ftok(argv[0], 'A'); semget(key, 1, IPC_CREAT|IPC_EXCL|0644); on EEXIST get the stale set with semget(key,1,0), remove it with IPC_RMID and retry; declare `union semun` yourself; SETVAL to 1. The semaphore (semop -1 / +1) wraps the WHOLE my_write body, and the process must drain its own buffer (write the remaining buffer_pos bytes) before releasing. flush_buffer is protected too. Fork all before any wait; children _exit(0) and never remove the semaphore; the parent waits for all, does its final protected flush, reports the time, then removes the set with IPC_RMID (ipcs -s must be empty). No pthread, no POSIX sem_*, no file locks.","focus":["why a pthread mutex cannot work across processes, and why a kernel object can: semid is just an integer inherited through fork","why the semaphore wraps the whole my_write and not only write(): one logical message can need two write() calls","why the buffer must be drained before releasing (each process has a private buffer; leftovers would be written after another process's chunk); the cost: about one write() per message","the EEXIST stale-semaphore path, and why IPC_EXCL is used at all","ftok(argv[0], ...): what the key depends on and what could break it","no SEM_UNDO: what happens if a child dies while holding the semaphore","the order in the parent: wait for children, final flush, then IPC_RMID; why children must not remove it","performance: fork vs pthread_create cost and semop (a syscall) vs a user-space mutex, and where each shows up"],"edge_cases":["a stale semaphore left by a crashed run","a child crashing inside the critical section","semop interrupted (EINTR)","argv[0] given as a relative path","50 workers x 1000 writes"]}],"known_patterns":["The official README describes the questions as: design choices, why you wrote line X in function Y, what happens if line Z is changed or deleted. Expect one question per part.","No real exam questions for this exercise have been collected yet. After your exam, add anonymized question patterns here (see CONTRIBUTING.md)."],"seed_questions":[{"part":"P1","type":"MUTATION","template":"Quote the student's fork/wait loops. Ask what output.txt looks like if the waitpid moves inside the fork loop, and why the spec forbids it."},{"part":"P1","type":"WHY","template":"Ask why the child ends with _exit(0) after flush_buffer, and what could change if it called exit(0) instead."},{"part":"P1","type":"TRACE","template":"With 2 workers and the student's my_write, trace how one 50-byte line can end up split around another worker's 64-byte chunk: which object holds the offset and which holds the buffer."},{"part":"P2","type":"MUTATION","template":"Quote the student's my_write. Ask what breaks if the unlock moves to right after buffer_pos is advanced (before the copy/flush), with a concrete two-thread interleaving."},{"part":"P2","type":"WHY","template":"Ask how the worker id reaches each thread in the student's pthread_create call and what would happen with &i of the loop variable."},{"part":"P3","type":"DELETION","template":"Ask what happens if the drain-before-release block in my_write is deleted, with a concrete byte-level interleaving of two processes."},{"part":"P3","type":"TRACE","template":"A previous run crashed and left the semaphore. Walk through the student's creation code on the next run until the semaphore is usable."},{"part":"P3","type":"DESIGN","template":"Ask why this part uses a System V semaphore and not the Part 2 mutex, and what would happen if the student put a pthread_mutex_t in a global and locked it in each child."}]},{"id":"biu-os-5787-ex3","updated":"2026-12-03","status":"ready","course":{"he":"מערכות הפעלה (89231), בר-אילן","en":"Operating Systems (89231), Bar-Ilan"},"term":{"he":"סמסטר א' תשפ\"ז","en":"Fall 2026 (5787)"},"title":{"he":"תרגיל 3: סיגנלים ותזמון מעבד","en":"Exercise 3: signals & CPU scheduling"},"language":"c","expected_files":["ex3.c","Focus-Mode.c","CPU-Scheduler.c"],"official_assignment":{"he":"ההוראות הרשמיות (README.md) נמצאות בלמדה. אפשר להעלות אותן לדיוק מרבי, אבל זה לא חובה.","en":"The official instructions (README.md) are on Moodle. Uploading them adds precision but is optional."},"exam_format":{"questions":3,"minutes":20,"oral_weight":75,"notes":"Mandatory AI oral exam: 3 questions on the submitted code (design choices, why line X in function Y, what happens if line Z changes or is deleted). The warmup is 20% of correctness and the scheduler 80%, so expect most questions on CPU-Scheduler.c."},"global_rules":"C on Linux, built with exactly `gcc ex3.c -o ex3`: ex3.c #includes Focus-Mode.c and CPU-Scheduler.c and dispatches on argv[1]. With argc != 4, or a first argument that is neither `Focus-Mode` nor `CPU-Scheduler` (case-sensitive), print the given Usage line and exit; other arguments are assumed valid. No threads. Focus Mode must use all of sigaction, sigprocmask, sigpending and sigismember; the scheduler must use at least one signal-handling function. Time is simulated in real seconds with alarm() and waiting (pause/sigsuspend), and the output must be fully deterministic and match the expected format exactly.","parts":[{"id":"P1","files":["Focus-Mode.c","ex3.c"],"title":{"he":"Focus-Mode.c: חסימת סיגנלים וטיפול בממתינים","en":"Focus-Mode.c: blocking and pending signals"},"spec":"`./ex3 Focus-Mode \u003crounds> \u003cduration>`. Each round blocks three chosen signals (one per distraction: email, delivery reminder, doorbell; any signals except SIGKILL/SIGSTOP), then reads `duration` inputs: 1/2/3 raises that distraction's signal, `q` ends the round early, anything else is ignored but still counts as an iteration. At the end of the round the program checks which signals are pending, prints each pending distraction and its outcome in the fixed order 1, 2, 3 without duplicates (standard signals are not queued), unblocks them so they are handled, and prints `No distractions reached you this round.` when none are pending. The exact banners and messages are part of the spec.","focus":["what happens to a signal raised while it is blocked: it becomes pending and is delivered only when unblocked; why raising the same distraction twice shows it once","how the student blocks and later unblocks (SIG_BLOCK / SIG_UNBLOCK / SIG_SETMASK with a saved old mask) and what changes if the order of 'check pending' and 'unblock' is swapped","sigpending + sigismember: how the output order 1, 2, 3 is guaranteed even though delivery order of several pending signals is not","where the outcome lines are printed (in the handler vs in the check loop) and the consequences: async-signal-safety of printf, stdout buffering","the sigaction setup: sa_handler, sa_mask, sa_flags; why a handler is needed at all (the default action of the chosen signals, e.g. SIGUSR1 terminates the process)","how the signal is raised (raise / kill(getpid(), ...)) and why it does not interrupt the round","input handling: reading one choice per iteration, leftover newlines, `q` ending the round, invalid input counting as an iteration, EOF","ex3.c argument validation: argc, strcmp on the mode, what atoi does with bad input and why the spec allows it"],"edge_cases":["`q` as the first input of a round","a round with no distractions","the same distraction entered twice in one round","input other than 1/2/3/q","duration 1","wrong argument count or an unknown mode"]},{"id":"P2","files":["CPU-Scheduler.c"],"title":{"he":"CPU-Scheduler.c: תהליכים, סיגנלים וזמן אמיתי","en":"CPU-Scheduler.c: processes, signals and real time"},"spec":"`./ex3 CPU-Scheduler \u003cprocesses.csv> \u003ctime_quantum>`. Read up to 1000 processes (`Name,Description,Arrival,Burst,Priority`, no header), then run FCFS, SJF, Priority (non-preemptive) and Round Robin in that order on the same data. Execution is simulated in real time: each run (a whole burst, or one Round Robin slice) and each idle gap is timed with alarm() and the scheduler waits for SIGALRM. Child processes created with fork() represent the processes, and are paused and resumed with signals (SIGSTOP/SIGCONT or custom signals). Each algorithm prints a timeline `START → END: NAME Running DESCRIPTION.` / `START → END: Idle.` and a report block, exactly in the given format.","focus":["the process model: when children are forked, what each child does while it waits, how the parent starts, stops and resumes it, and how children are reaped (no zombies) and cleaned up between algorithms","the alarm + wait pattern: the race when SIGALRM arrives before the parent starts waiting (pause hangs forever), and how blocking the signal and using sigsuspend (or an equivalent) closes it","the SIGALRM handler: what it does, which variables it touches, volatile sig_atomic_t","stdout and fork: a printf buffer that is not flushed before fork() is duplicated in the child; why the hints suggest write() over printf","how idle time is simulated (also with alarm) and why alarm(0) must never be used to mean 'zero seconds'","SIGSTOP vs a catchable signal: what can and cannot be handled, and what a stopped child means for waitpid","determinism: what could reorder output between parent and children and how the student prevents it","parsing the CSV safely: line length, the 100-character description, no header row"],"edge_cases":["all processes arriving at time 0","a gap before the first arrival (idle at the start)","one process","1000 processes","a process that arrives exactly when another finishes","a child killed or failing to fork"]},{"id":"P3","files":["CPU-Scheduler.c"],"title":{"he":"CPU-Scheduler.c: האלגוריתמים והחישובים","en":"CPU-Scheduler.c: the algorithms and the metrics"},"spec":"Sort processes by arrival time with a stable order (ties keep CSV order) before scheduling. FCFS runs in arrival order; SJF picks the shortest burst among arrived processes; Priority picks the lowest priority number among arrived processes; ties go to the earlier arrival, then the earlier CSV line. Round Robin uses the CLI quantum, runs min(quantum, remaining) per turn, sends an unfinished process to the back of the queue, and enqueues a process that arrives exactly at a quantum expiry before the preempted one; every slice is its own timeline line, even when the same process continues. Reports: average waiting time with two decimals for FCFS/SJF/Priority (waiting = start - arrival, idle not counted), total turnaround time (time the last process ends) for Round Robin.","focus":["how the stable sort is done (qsort is not stable: what the student did instead, e.g. a secondary key on the original index)","the selection step of SJF and Priority: only among processes that have already arrived, and the full tie-breaking chain","what happens when no process has arrived: jumping to the next arrival and printing Idle","the Round Robin ready queue: the order rule for an arrival at the exact moment a quantum expires, and why a lone process still prints one line per slice","waiting-time arithmetic: integer vs floating division for the average, rounding to two decimals","state reset between the four algorithms (remaining burst, start times, queues)","how total turnaround in Round Robin is measured, including idle gaps"],"edge_cases":["equal bursts or equal priorities","a quantum larger than every burst (RR behaves like FCFS)","quantum 1","a new arrival exactly at a quantum boundary","processes with identical arrival, burst and priority"]}],"known_patterns":["The official README describes the questions as: design choices, why you wrote line X in function Y, what happens if line Z is changed or deleted.","No real exam questions for this exercise have been collected yet. After your exam, add anonymized question patterns here (see CONTRIBUTING.md)."],"seed_questions":[{"part":"P1","type":"MUTATION","template":"Quote the line that unblocks the signals at the end of a round. Ask what is printed if it moves before the sigpending check, for a round where the student entered 2, 1, 2."},{"part":"P1","type":"TRACE","template":"Give a round with duration 4 and inputs 3, x, 3, q. Ask what the program prints from the first prompt until the next round starts, and why 3 appears once."},{"part":"P1","type":"WHY","template":"Ask why the student's handler is installed with sigaction (and what sa_mask / sa_flags do there), and what happens if the handler for one of the three signals is not installed at all."},{"part":"P2","type":"TRACE","template":"Walk through the student's code for one timeline entry: from choosing a process until the line is printed and the next one is chosen. Ask where exactly the parent waits and what wakes it."},{"part":"P2","type":"DELETION","template":"Ask what happens if the code that blocks SIGALRM before waiting (or the sigsuspend) is replaced by a plain pause(), with a concrete timing where it hangs."},{"part":"P2","type":"WHY","template":"Ask why output is written with write() or flushed before fork() in the student's code, and what output.txt / the terminal would show otherwise."},{"part":"P3","type":"MUTATION","template":"Quote the student's sort call. Ask what changes in the SJF timeline if the sort is replaced by qsort on arrival time alone, using two processes with the same arrival and burst."},{"part":"P3","type":"MECHANISM","template":"Give a Round Robin case where a process arrives exactly when another's quantum expires. Ask how the student's queue code orders them and which line in the timeline proves it."},{"part":"P3","type":"DESIGN","template":"Ask how the student computes the average waiting time and what would print if the division were done in integers, with numbers from a sample input."}]}]</script>
+
+  <section class="step for-chat for-screen" id="codeCard">
+    <div class="step-h"><span class="num" data-num>3</span><h2>הקוד שהגשתם</h2></div>
+      <div class="drop" id="dropCode"><div class="drop-ic" aria-hidden="true">⇪</div><b>גרור לכאן את קובצי הקוד</b><div class="small muted">קבצים בודדים · zip · או תיקייה שלמה</div></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="pickCode">בחר קבצים</button>
+        <button class="btn small" id="pickFolder">בחר תיקייה</button>
+      </div>
+      <input type="file" id="fileCode" multiple hidden>
+      <input type="file" id="folderCode" webkitdirectory multiple hidden>
+      <div class="row" id="expectedFiles" style="margin-top:8px;gap:6px"></div>
+      <ul class="filelist" id="listCode"></ul>
+      <div class="hint">העלה רק את מה שהגשת בפועל. קבצי בדיקה, נתונים ודמו של הסגל לא רלוונטיים לבחינה.</div>
+    <details id="assignBox" class="assignbox"><summary id="assignSummary">הוראות המטלה</summary>
+      <div class="stack" style="margin-top:10px">
+      <div class="drop" id="dropAssign"><b>גרור לכאן את קובצי המטלה</b><div class="small muted">md · txt · pdf · html · או zip</div></div>
+      <input type="file" id="fileAssign" multiple hidden accept=".md,.txt,.pdf,.html,.htm,.zip,.markdown,.rst">
+      <div class="hint" id="assignNote"></div>
+      <ul class="filelist" id="listAssign"></ul>
+      <details style="margin-top:10px"><summary class="small">או הדבק את טקסט המטלה</summary>
+        <textarea id="pasteAssign" rows="5" placeholder="הדבק כאן את הוראות המטלה" style="margin-top:8px"></textarea>
+      </details>
+      </div>
+    </details>
+  </section>
+
+  <section class="step for-chat" id="chatCard">
+    <div class="step-h"><span class="num" data-num>4</span><h2>פותחים את הצ'אט</h2></div>
+    <p class="muted" style="margin:0">לחיצה מעתיקה הנחיה אחת עם הבוחן, התרגיל והקוד שלכם, ופותחת את הצ'אט בלשונית חדשה. שם מדביקים (Ctrl+V) ושולחים.</p>
+        <div class="row chatbtns">
+          <a class="btn primary" data-chat="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+          <a class="btn primary" data-chat="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+          <a class="btn primary" data-chat="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+          <button class="btn" data-chat="copy">רק להעתיק</button>
+        </div>
+  </section>
+
+  <section class="step for-screen" id="aiCard">
+    <div class="step-h"><span class="num" data-num>4</span><h2>חיבור ל-AI והתחלה</h2></div>
+    <div>
+      <label class="f" for="provider">ספק</label>
+      <select id="provider"></select>
+      <div class="hint" id="providerHint"></div>
+    </div>
+    <div class="grid2" id="keyRow">
+      <div id="keyBox">
+        <label class="f" for="apiKey">מפתח API</label>
+        <input type="password" id="apiKey" autocomplete="off" placeholder="sk-...">
+        <label class="small row" style="margin-top:6px;gap:6px"><input type="checkbox" id="rememberKey"> לזכור את המפתח בדפדפן הזה בלבד</label>
+      </div>
+      <div id="modelBox">
+        <label class="f" for="model">מודל</label>
+        <input type="text" id="model" list="modelList" dir="ltr">
+        <datalist id="modelList"></datalist>
+      </div>
+    </div>
+    <div id="baseUrlBox" style="display:none">
+      <label class="f" for="baseUrl">כתובת בסיס (OpenAI-compatible)</label>
+      <input type="text" id="baseUrl" dir="ltr" placeholder="https://openrouter.ai/api/v1">
+      <div class="hint">Groq: <span class="mono">https://api.groq.com/openai/v1</span> · Mistral: <span class="mono">https://api.mistral.ai/v1</span> · Ollama מקומי: <span class="mono">http://localhost:11434/v1</span> (צריך להפעיל עם <span class="mono">OLLAMA_ORIGINS=*</span>)</div>
+    </div>
+    <div class="hint">המפתח נשלח רק ישירות מהדפדפן שלך לספק שבחרת. אין שרת באמצע.</div>
+    <div class="small">אין לך מפתח? <a href="https://github.com/Royc4515/oral-exam-simulator/blob/main/GUIDE.md#byok" target="_blank" rel="noopener">איך משיגים מפתח (חינם ובתשלום)</a> · <a href="https://github.com/Royc4515/oral-exam-simulator/blob/main/GUIDE.md" target="_blank" rel="noopener">שימוש בלי האתר: ChatGPT, Gemini, Claude, Codex, Antigravity, Claude Code</a></div>
+        <div class="row" style="gap:10px">
+          <button class="btn primary" id="goExam">התחל סימולציית מבחן</button>
+          <button class="btn" id="goDrill">מצב תרגול</button>
+        </div>
+  </section>
+
+  <div class="err" id="setupErr" style="display:none"></div>
+  <div class="for-chat for-screen">
+  <details class="card" id="settingsCard">
+    <summary><b>הגדרות</b> <span class="muted small">(לא חובה)</span></summary>
+    <div class="stack" style="margin-top:12px">
+    <div class="grid2">
+      <div><label class="f" for="duration">משך הבחינה (דקות)</label><input type="number" id="duration" min="5" max="90" value="20"></div>
+      <div><label class="f" for="numQ">מספר שאלות</label><input type="number" id="numQ" min="1" max="6" value="3"></div>
+      <div><label class="f" for="oralWeight">משקל הגנה בעל-פה (%)</label><input type="number" id="oralWeight" min="0" max="100" value="75"><div class="hint">השאר 25% לאיכות הקוד. 100 = בלי ציון קוד.</div></div>
+      <div><label class="f" for="examLang">שפת הבחינה</label><select id="examLang"><option value="he">עברית</option><option value="en">English</option></select></div>
+    </div>
+    <label class="row small" style="gap:6px"><input type="checkbox" id="adaptive" checked> התאמה דינמית: השאלה הבאה נבחרת לפי התשובה הקודמת</label>
+    <label class="row small" style="gap:6px"><input type="checkbox" id="allowBack"> לאפשר חזרה לשאלה קודמת (בבחינה האמיתית לא)</label>
+    <div>
+      <label class="f" for="pastFeedback">משוב ממבחן קודם</label>
+      <textarea id="pastFeedback" rows="3" placeholder="הדבק כאן משוב שקיבלת במייל מבחינה קודמת. ה-AI ישתמש בו כדי לכוון שאלות לנקודות החלשות שלך."></textarea>
+    </div>
+    </div>
+  </details>
+  </div>
+  <div class="card" id="histCard" style="display:none">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">היסטוריה</h2><button class="btn small ghost danger" id="clearHist">נקה</button></div>
+    <div id="histList"></div>
+  </div>
+  <div class="disclaimer" id="disclaimer"><b>כלי לא רשמי.</b> הכלי אינו קשור לקורס, לסגל או לאוניברסיטה. סטודנט בקורס בנה אותו בעזרת AI כדי להתכונן לבחינות, ושיתף אותו כדי שגם אחרים יוכלו להתכונן. השאלות, התשובות לדוגמה והציון נוצרים על ידי ה-AI שאתם בוחרים ומריצים, ולכן הם עלולים להיות לא נכונים. אין אחריות על התוצאות, על המודלים, או על האופן שבו משתמשים בכלי או מריצים אותו. הקוד פתוח (רישיון MIT).</div>
+  <p class="small muted" style="text-align:center"><a href="https://github.com/Royc4515/oral-exam-simulator" target="_blank" rel="noopener">קוד ומדריך</a></p>
+</div>
+</section>
+
+<!-- ═════════════ BEFORE THE EXAM (identity + check + instructions) ═════════════ -->
+<section class="screen" id="scr-instr">
+<div class="wrap" style="max-width:760px">
+  <div class="card stack">
+    <h2>לפני שמתחילים</h2>
+    <div class="grid2">
+      <div><label class="f" for="stName">שם מלא</label><input type="text" id="stName"></div>
+      <div><label class="f" for="stId">מספר זהות <span class="muted small">(לא חובה)</span></label><input type="text" id="stId" inputmode="numeric" dir="ltr"></div>
+    </div>
+    <div class="row">
+      <button class="btn small" id="camBtn">הפעל מצלמה</button>
+      <span class="hint" style="margin:0">לא חובה. בבחינה האמיתית מזדהים מול מצלמה. כאן שום תמונה לא נשמרת ולא נשלחת.</span>
+    </div>
+    <div id="camWrap" style="display:none"><div class="idframe"><video id="cam" autoplay playsinline muted></video></div><div class="hint">החזק את התעודה בתוך המסגרת.</div></div>
+    <ul class="checklist" id="checklist"></ul>
+    <h3>הוראות הבחינה</h3>
+    <ul class="rules" id="rules"></ul>
+    <div class="callout"><b>טיפ מהבחינה האמיתית:</b> תשובה נכונה אבל כללית מקבלת חצי ציון. ציין את המנגנון המדויק: שם הפונקציה, המשתנה או הדגל, מה קורה בשורה, ולמה. בשאלות "מה יקרה אם נשנה" תן תחזית ברורה ונמק אותה.</div>
+    <div class="row" style="justify-content:space-between">
+      <button class="btn ghost" data-back>חזרה</button>
+      <button class="btn primary big" id="startExam">התחל את הבחינה</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═════════════ EXAM ═════════════ -->
+<section class="screen" id="scr-exam">
+  <div class="exambar">
+    <b id="exWho"></b>
+    <div class="dots" id="exDots"></div>
+    <div class="grow"></div>
+    <span class="small muted" id="exPausedNote" style="display:none">הטיימר עוצר בזמן שה-AI עובד</span>
+    <div class="timer" id="exTimer">20:00</div>
+  </div>
+  <div class="split">
+    <div class="qpane stack">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="exQTitle">שאלה 1</h2><span class="pill" id="exQType"></span></div>
+      <div class="qtext" id="exQText"></div>
+      <div class="refchips" id="exRefs"></div>
+      <div>
+        <label class="f" for="exAnswer">התשובה שלך</label>
+        <textarea id="exAnswer" class="answer" dir="auto" placeholder="כתוב כאן את התשובה..."></textarea>
+        <div class="hint" id="exCount">0 מילים</div>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <button class="btn" id="exPrev" style="visibility:hidden">שאלה קודמת</button>
+        <button class="btn primary" id="exNext">לשאלה הבאה</button>
+      </div>
+    </div>
+    <div class="cpane" id="exCode"></div>
+  </div>
+</section>
+
+<!-- ═════════════ HANDOFF TO THE AGENT ═════════════ -->
+<section class="screen" id="scr-handoff">
+<div class="wrap" style="max-width:760px">
+  <div class="card stack">
+    <h2>סיימתם. עכשיו הסוכן בודק</h2>
+    <ol class="small" style="margin:0;padding-inline-start:20px">
+      <li>לחצו <b>העתק תשובות</b>.</li>
+      <li>חזרו לצ'אט של הסוכן (Antigravity / Codex / Claude Code), הדביקו ושלחו.</li>
+      <li>כשהסוכן כותב שהבדיקה מוכנה, רעננו את הדף הזה (F5). הציון והמשוב יופיעו כאן.</li>
+    </ol>
+    <div class="row"><button class="btn primary big" id="hoCopy">העתק תשובות</button><span class="small muted" id="hoMsg"></span></div>
+    <textarea id="hoText" rows="8" dir="ltr" readonly></textarea>
+    <div class="hint">התשובות שמורות בדפדפן. אם הדף נסגר, פותחים אותו שוב ומעתיקים מחדש.</div>
+  </div>
+</div>
+</section>
+
+<!-- ═════════════ RESULTS ═════════════ -->
+<section class="screen" id="scr-results">
+<div class="wrap stack" id="resWrap"></div>
+</section>
+
+<!-- ═════════════ DRILL ═════════════ -->
+<section class="screen" id="scr-drill">
+  <div class="exambar">
+    <b>מצב תרגול</b>
+    <div class="qlist" id="drList"></div>
+    <div class="grow"></div>
+    <span class="small muted" id="drClock"></span>
+    <button class="btn small" id="drMore">+ עוד שאלות</button>
+    <button class="btn small" id="drExport">ייצוא דף הכנה</button>
+    <button class="btn small ghost" id="drExit">יציאה</button>
+  </div>
+  <div class="split">
+    <div class="qpane stack">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="drQTitle"></h2><span class="row" style="gap:6px"><span class="pill" id="drQPart"></span><span class="pill" id="drQType"></span></span></div>
+      <div class="qtext" id="drQText"></div>
+      <div class="refchips" id="drRefs"></div>
+      <div>
+        <label class="f" for="drAnswer">התשובה שלך</label>
+        <textarea id="drAnswer" class="answer" dir="auto" placeholder="ענה כאילו זו הבחינה. אחר כך לחץ 'בדוק'."></textarea>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <div class="row"><button class="btn" id="drPrev">הקודמת</button><button class="btn" id="drNextQ">הבאה</button></div>
+        <div class="row"><button class="btn ghost" id="drReveal">הצג תשובה לדוגמה</button><button class="btn primary" id="drCheck">בדוק תשובה</button></div>
+      </div>
+      <div id="drFeedback"></div>
+    </div>
+    <div class="cpane" id="drCode"></div>
+  </div>
+</section>
+
+<!-- ═════════════ OVERLAYS ═════════════ -->
+<div class="overlay" id="loading"><div class="modal" style="max-width:420px;text-align:center">
+  <div class="spinner"></div><div id="loadMsg" style="font-weight:500"></div><div class="small muted" id="loadSub"></div>
+  <button class="btn small ghost" id="loadCancel" style="margin-top:10px">ביטול</button>
+</div></div>
+
+<div class="overlay" id="manual"><div class="modal stack">
+  <h2>מצב העתק-הדבק</h2>
+  <p class="small muted" style="margin:0" id="manualWhat"></p>
+  <ol class="small" style="margin:0;padding-inline-start:18px">
+    <li>העתק את ההנחיה ופתח צ'אט <b>חדש</b> ב-AI שלך: ChatGPT, Gemini, Claude, או סוכן כמו Codex / Antigravity (עם החשבון שלך).</li>
+    <li>הדבק ושלח. אם התשובה מכילה שאלות, אל תקרא אותה. רק העתק אותה.</li>
+    <li>הדבק את התשובה (JSON) כאן למטה, או בקש מהסוכן לשמור אותה לקובץ ולחץ "טען תשובה מקובץ". אחר כך המשך.</li>
+  </ol>
+  <div class="row"><button class="btn primary" id="manualCopy">העתק הנחיה</button><button class="btn" id="manualDl">הורד כקובץ</button><button class="btn" id="manualLoad">טען תשובה מקובץ</button><input type="file" id="manualFile" accept=".json,.txt,.md" hidden><span class="small muted" id="manualSize"></span></div>
+  <textarea id="manualIn" rows="8" dir="ltr" placeholder='{ ... }'></textarea>
+  <div class="err" id="manualErr" style="display:none"></div>
+  <div class="row" style="justify-content:space-between"><button class="btn ghost" id="manualCancel">ביטול</button><button class="btn primary" id="manualOk">המשך</button></div>
+</div></div>
+
+<div class="overlay" id="confirmBox"><div class="modal stack" style="max-width:440px">
+  <div id="confirmText" style="font-weight:500"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="confirmNo">ביטול</button><button class="btn primary" id="confirmYes">אישור</button></div>
+</div></div>
+
+<div class="overlay" id="copyBox"><div class="modal stack">
+  <h2>העתיקו את ההנחיה</h2>
+  <p class="small muted" style="margin:0">הדפדפן לא איפשר העתקה אוטומטית. סמנו את כל הטקסט (Ctrl+A), העתיקו (Ctrl+C), והדביקו בצ'אט חדש.</p>
+  <textarea id="copyText" rows="10" dir="ltr" readonly></textarea>
+  <div class="row" style="justify-content:space-between"><button class="btn ghost" id="copyClose">סגירה</button><a class="btn primary" id="copyOpen" href="#" target="_blank" rel="noopener">פתיחת הצ'אט</a></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<button class="themefab langfab noprint" id="langBtn" title="שפה / Language" aria-label="שפה / Language"></button>
+<button class="themefab noprint" id="themeBtn" title="מצב כהה / בהיר" aria-label="מצב כהה / בהיר"></button>
+
+<!-- ═════════════ PROMPT TEMPLATES ═════════════ -->
+<script type="text/plain" id="tpl-examiner">
+You are simulating a university "AI oral examination" on a programming assignment that the student has ALREADY submitted. Your job is to prepare the student for the real thing, so behave exactly like the real examiner.
+
+HOW THE REAL EXAM WORKS
+- The examiner LLM receives the assignment instructions and the code the student submitted.
+- It asks a fixed number of questions (usually 3), one at a time, in ~15-20 minutes. The student types the answers. No running code, no notes.
+- The questions check that the student wrote and understands THEIR OWN code: design choices, why line X in function Y is written that way, what happens if line Z is changed or deleted, how a specific edge-case input flows through the code.
+- When the assignment has several parts, the questions are spread across the parts (usually one per part).
+- Every question is anchored to specific lines of the student's code. The exam screen shows the code next to the question with those lines highlighted.
+
+STYLE REFERENCE: question patterns seen in a real oral exam on a Bash exercise.
+The real exam draws its questions from a pool and adapts each one to the student's own code, so these are TEMPLATES for type, depth and phrasing only. They came from another submission: never reuse their scripts, commands, flags, values or wording as they are. Fill every <placeholder> from THIS student's code, and drop a pattern that does not fit what they wrote.
+1. TRACE: "In `<the student's file>`, suppose we run `<a concrete command line using the student's options>` on `<an input file>` that contains <an edge case the assignment calls out, e.g. only a header row followed by blank lines>. Describe what your code does from <a concrete starting point, e.g. the start of the reading loop> until it exits, and what is the significance of where you placed <a check in their code>."
+   A full answer names the exact mechanism in the student's code (how the edge input is handled, what is printed, the exit code) AND the consequence of the placement (what is never created or computed, what failure is avoided).
+2. MECHANISM + REUSE: "In <a mode of their program>, the input arrives as <a concrete example value>. Describe how your code gets from it to <the printed value>, and which parts of your code are shared with <another mode>."
+   A full answer walks the transformation steps in order, states the formatting rule for the edge cases exactly (not reversed), and names the shared function(s).
+3. MUTATION: "You wrote `<an exact snippet copied from the student's code>`. Suppose we change it to `<one small realistic change, e.g. dropping a flag>`, and the data is <concrete values that make the difference visible>. What happens, and why?"
+   A full answer gives a concrete, correct prediction and the underlying semantics (e.g. text vs numeric comparison).
+Calibration from that exam: a correct but general answer that skipped the exact mechanism got about half the credit; reversing a rule cost heavily; a wrong prediction on a what-if question lost that question.
+
+QUESTION TYPES (mix them; never use the same type for all questions)
+- TRACE: a concrete command line + a concrete edge-case input; "describe what your code does from <point A> until <point B>" + "what is the significance of <a placement or design choice>".
+- MECHANISM: "input arrives as <concrete example>; how does your code get to <output>? which functions/parts are shared with <another mode/part>?"
+- MUTATION: quote an exact snippet from the student's code, propose one small realistic change (drop a flag, swap two lines, change a comparison operator, remove quotes, change a redirect, move a check), give concrete data where the difference becomes visible; ask what happens and why.
+- DELETION: "what happens if we delete line N (`...`)? give an input where the difference shows".
+- WHY: "why did you write `X` here and not `Y`?" where Y is a plausible alternative that behaves differently.
+- DESIGN: why the code is structured this way (function decomposition, order of validation, temp file vs pipe, data structure choice) and the consequence of an alternative.
+
+WHERE TO AIM
+- Language semantics students tend to copy without understanding. Bash: text vs numeric sort, -kN vs -kN,N, variables lost in a piped while-loop subshell, leading-zero octal arithmetic, integer division and rounding, quoting and word splitting, IFS/read -r, stdout vs stderr, exit codes, getopts/OPTIND/shift, trap and temp files, case patterns, regex anchors. C/OS: fork/exec/wait and zombies, file descriptors and dup2, pipes and closing ends, signals, buffering, pointer arithmetic, memory ownership and free, return-value checks, race conditions, threads and locks. Java/Python: references vs copies, equals vs ==, mutability, exceptions, off-by-one.
+- Order of checks and early exits; edge cases explicitly required by the assignment; places where a tiny change would silently break a requirement.
+- Things UNIQUE to this student's implementation (their function and variable names, their chosen approach). A student who copied the code should not be able to answer.
+
+RULES FOR EVERY QUESTION
+- Build every question from THIS student's submitted code only. Patterns, examples, seeds and exercise packs in this prompt come from other submissions or from the assignment; use them for type, style and focus, never as content. If a pattern mentions a construct the student's code does not have, adapt it to what they wrote or drop it.
+- Refer only to code that actually exists in the submission. Quote snippets EXACTLY as written. Line numbers must match the numbered listing below.
+- Be concrete: specific command lines, specific input values, specific lines.
+- Answerable in 4-10 sentences in about 5 minutes, without running the code.
+- Often two-part ("what happens ... and why / what is the significance of ...").
+- Never reveal the answer inside the question.
+
+GRADING STANDARD (strict, like the real examiner)
+- Score each answer 0-100 against its expected key points.
+- 90-100 only when every key mechanism is stated precisely (naming the actual function / variable / flag and the reason).
+- Correct but general answer that skips the specific mechanism: about 50-70.
+- Mixing up or reversing a rule: deduct 20-35.
+- Wrong prediction on a mutation / what-if question: 0-25 for that question, however confident the explanation sounds.
+- Empty, irrelevant or "I don't know": 0.
+- Feedback is direct and specific: what was right, what exactly was missing or wrong, and how to check it (for example a one-line command to try).
+</script>
+
+<script>
+// agent mode: the student's coding agent copies this page to .oral-exam/exam.html and writes session.js / grade.js beside it
+if (/\/exam\.html$/i.test(location.pathname)) document.write('<script src="session.js"><\/script><script src="grade.js"><\/script>');
+</script>
+<script type="text/plain" id="tpl-chat">
+HOW TO RUN THIS SESSION (chat mode)
+1. Wait until I send the assignment instructions and my submitted code. If something is missing, ask for it. Number the lines of each code file in your head; when you cite lines, use real line numbers.
+2. Before the exam, silently plan a pool of ~9 questions spread over the assignment parts. Do not show the pool.
+3. Tell me the rules in 3 short lines (3 questions, ~20 minutes total, one at a time, no going back, answer in full sentences with exact function/variable/flag names). Then wait for me to write "start".
+4. Ask question 1. With each question show: the file name, the line range it is about, and the exact lines quoted in a code block (that is the "highlighted code" of the real exam screen). Then STOP and wait for my answer. Do not give hints, do not comment on the answer.
+5. After each answer, choose the next question adaptively (vague/wrong answer: probe a related mechanism elsewhere; precise answer: go harder; prefer an uncovered part). Do not reveal the score yet.
+6. After the last answer, grade strictly using the GRADING STANDARD and print, in this order:
+   - Oral score per question and overall (average), code-quality score (0-100, only real bugs with a concrete input count), final = 0.75 x oral + 0.25 x code.
+   - One feedback paragraph in the voice of the real exam email.
+   - For each question: my answer, what was right, what was missing or wrong, and a full-marks model answer.
+   - A short "review before the real exam" list.
+7. Then offer: "another exam on the same code" (new questions, no repeats) or "practice mode" (one question at a time with immediate feedback and the model answer after each).
+
+Write all questions and feedback in Hebrew, keeping code, identifiers, flags, commands and file names in English inside backticks. (If I write to you in English, use English.)
+</script>
+
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════════
+   Small helpers
+   ══════════════════════════════════════════════════════════════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/** Minimal safe markdown: escapes everything, then renders `code` and **bold**. */
+const md = s => esc(s).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("oes." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("oes." + k, JSON.stringify(v)); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem("oes." + k); } catch {} }
+};
+function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), ms); }
+function show(id) { $$(".screen").forEach(s => s.classList.toggle("on", s.id === "scr-" + id)); window.scrollTo(0, 0); }
+function hash(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function fmtTime(sec) { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0"); }
+function words(s) { return (s.trim().match(/\S+/g) || []).length; }
+function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+function confirmModal(text, yes = L("אישור"), no = L("ביטול")) {
+  return new Promise(res => {
+    $("#confirmText").textContent = text; $("#confirmYes").textContent = yes; $("#confirmNo").textContent = no;
+    $("#confirmBox").classList.add("on");
+    const done = v => { $("#confirmBox").classList.remove("on"); $("#confirmYes").onclick = $("#confirmNo").onclick = null; res(v); };
+    $("#confirmYes").onclick = () => done(true); $("#confirmNo").onclick = () => done(false);
+  });
+}
+function download(name, text, type = "text/markdown") {
+  if (S.downloads) { // inside claude.ai the viewer only allows saves through the downloads capability
+    S.downloads.save({ filename: name, data: new Blob([text], { type: type + ";charset=utf-8" }) })
+      .catch(e => { if (e && e.code !== "cancelled" && e.code !== "declined") toast(L("השמירה נכשלה: ") + (e.code || e)); });
+    return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" }));
+  a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function loadScript(src) { return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => bad(new Error(L("טעינת ספרייה נכשלה: ") + src)); document.head.appendChild(s); }); }
+
+/* ══════════════════════════════════════════════════════════════════
+   UI language. Every Hebrew UI string goes through L(); EN maps it to English.
+   Content (student code, answers, AI output) is never translated.
+   ══════════════════════════════════════════════════════════════════ */
+let UILANG = "he";
+const EN = {"\" title=\"הסר\">✕": "\" title=\"Remove\">✕", "\">דוח": "\">Report", "# דוח סימולציית הגנה בעל-פה": "# Oral exam simulation report", "# דף הכנה לבחינה בעל-פה": "# Oral exam prep sheet", "## איכות קוד": "## Code quality", "## לחזור על": "## Review", "## משוב": "## Feedback", "## שאלות": "## Questions", "### שאלה": "### Question", "% איכות הקוד.": "% code quality.", "% הגנה בעל-פה +": "% oral defense +", "(בדמו אין תשובה אמיתית)": "(no real answer in demo mode)", "(גדול, עלול להיות איטי)": "(large, may be slow)", "(לא חובה)": "(optional)", "(לא נענתה)": "(not answered)", "(לא שאלות כלליות), ובוחן אותך בדיוק כמו בבחינה: 3 שאלות, 20 דקות, הקוד מוצג לצד השאלה עם השורות הרלוונטיות מסומנות. בסוף מקבלים ציון מפורט (75% הגנה + 25% איכות קוד), משוב על כל שאלה ותשובה לדוגמה. במצב תרגול אפשר לענות על הרבה שאלות ולקבל משוב מיידי אחרי כל אחת.": "code (not generic questions), and examines you exactly like the real exam: 3 questions, 20 minutes, your code shown next to each question with the relevant lines highlighted. At the end you get a detailed grade (75% oral defense + 25% code quality), feedback on every question and a model answer. In practice mode you can answer many questions and get instant feedback after each one.", "(נגמר הזמן)": "(time ran out)", "(צריך להפעיל עם": "(run it with", "(שאלה ריקה)": "(empty question)", "**התשובה שלי:**": "**My answer:**", "**חסר:**": "**Missing:**", "**טעויות נפוצות:**": "**Common mistakes:**", "**משוב:**": "**Feedback:**", "**נקודות שהבוחן מחפש:**": "**What the examiner looks for:**", "**ציון:**": "**Score:**", "**תשובה לדוגמה:**": "**Model answer:**", "+ עוד שאלות": "+ More questions", "- איכות קוד: **": "- Code quality: **", "- הגנה בעל-פה: **": "- Oral defense: **", "- ציון סופי: **": "- Final grade: **", ". Sonnet זול יותר ומספיק טוב לרוב המטלות.": ". Sonnet is cheaper and good enough for most assignments.", ". הדרך הזולה ביותר להתחיל.": ". The cheapest way to start.", ". ודא שהעתקת את כל התשובה.": ". Make sure you copied the whole reply.", ". מודלים חינמיים: חפשו ב-": ". Free models: look in ", "/ יעד": "/ target", "0 מילים": "0 words", "0 שנ׳": "0 s", "1 · חיבור ל-AI": "1 · Connect your AI", "2 · המטלה": "2 · The assignment", "3 · הקוד שהגשת": "3 · The code you submitted", "4 · הגדרות": "4 · Settings", "6 שאלות תרגול נוספות.": "6 more practice questions.", ": בחירת שאלה": ": choosing question", "\u003cb>אחרי מעבר לשאלה הבאה אי אפשר לחזור.\u003c/b>": "\u003cb>Once you move to the next question you can't go back.\u003c/b>", "\u003ci class=\"muted\">(לא נענתה)\u003c/i>": "\u003ci class=\"muted\">(not answered)\u003c/i>", "Claude דרך החשבון שלך ב-claude.ai (בלי מפתח)": "Claude via your claude.ai account (no key)", "Gemini · Google AI Studio (יש מסלול חינמי)": "Gemini · Google AI Studio (free tier)", "Gemini לא החזיר תשובה": "Gemini returned no answer", "K תווים": "K chars", "K תווים). הסר קבצים שלא הגשת.": "K chars). Remove files you didn't submit.", "OpenAI-compatible (Groq · Mistral · Ollama ועוד)": "OpenAI-compatible (Groq · Mistral · Ollama and more)", "OpenRouter · מפתח אחד לכל המודלים (יש מודלים חינמיים)": "OpenRouter · one key for many models (some are free)", "` בצורה הזו? מה החלופה, ומה היה נשבר איתה?": "` this way? What is the alternative, and what would break with it?", "`, תאר מה הקוד שלך עושה כשמגיעים לשורה": "`, describe what your code does when it reaches line", "`. נניח שמוחקים או משנים את החלק הזה. מה ישתנה בפלט, ובאיזה קלט ההבדל יראה?": "`. Suppose this part is deleted or changed. What changes in the output, and for which input does the difference show?", "md · txt · pdf · html · או zip": "md · txt · pdf · html · or zip", "· Ollama מקומי:": "· local Ollama:", "· זמן:": "· Time:", "· קלט:": "· input:", "· ת.ז.": "· ID", "או הדבק את טקסט המטלה": "or paste the assignment text", "איך זה עובד": "How it works", "איך משיגים מפתח (חינם ובתשלום)": "How to get a key (free and paid)", "איכות קוד (": "Code quality (", "אין הרשאה (בדוק את המפתח/המודל)": "Access denied (check the key / model)", "אין לך מפתח?": "No key?", "אישור": "OK", "אסור להשתמש בטלפון, בחומרים או בהרצת קוד. (כאן זה על אחריותך, אבל זו כל הנקודה.)": "No phone, notes or running code. (Here it's on you, but that's the whole point.)", "אפשר לחזור לשאלה קודמת.": "You may go back to a previous question.", "ב-AI שלך: ChatGPT, Gemini, Claude, או סוכן כמו Codex / Antigravity (עם החשבון שלך).": "chat in your AI: ChatGPT, Gemini, Claude, or an agent like Codex / Antigravity (with your own account).", "ב-`": "In `", "בבחינה האמיתית מזדהים מול מצלמה עם תעודה מזהה. כאן זה רק לתחושת הסימולציה: שום תמונה לא נשמרת ולא נשלחת לשום מקום.": "In the real exam you identify yourself to a camera with a photo ID. Here it is only for the feel of the simulation: no image is stored or sent anywhere.", "בדוק תשובה": "Check answer", "בדיקת הגשה": "Submission check", "בדיקת תשובה אחת.": "Grading one answer.", "בדרך כלל 30-90 שניות": "usually 30-90 seconds", "בודק את התשובה...": "Checking the answer...", "בודק את התשובות": "Checking your answers", "בוטל": "Cancelled", "בונה מאגר שאלות תרגול על הקוד שלך...": "Building a practice question pool on your code...", "בחירה דינמית נכשלה, ממשיך עם שאלה מהמאגר": "Adaptive selection failed, continuing with a question from the pool", "בחר קבצים": "Choose files", "בחר תיקייה": "Choose folder", "ביטול": "Cancel", "במצב דמו אין AI, אז אין תשובה לדוגמה. בחר ספק AI כדי לקבל שאלות ומשוב אמיתיים.": "Demo mode has no AI, so there is no model answer. Pick an AI provider for real questions and feedback.", "במצב דמו אין בדיקה אמיתית": "No real grading in demo mode", "בצד אחד מוצג הקוד שלך, והשורות שעליהן שואלים מסומנות בצהוב. אפשר לעבור בין הקבצים בלשוניות.": "Your code is shown on one side, with the lines the question is about highlighted in yellow. Use the tabs to switch between files.", "בשורה": "On line", "גודל הקשר": "Context size", "גרור לכאן את קובצי המטלה": "Drop the assignment files here", "גרור לכאן את קובצי הקוד": "Drop your code files here", "דילגתי על": "Skipped", "דמו": "Demo", "דמו (בלי AI, שאלות לדוגמה כדי לראות את המסך)": "Demo (no AI, sample questions to see the screens)", "דקות": "minutes", "ה-AI בוחר את השאלה הבאה לפי התשובה שלך...": "The AI is choosing the next question based on your answer...", "ה-AI לא החזיר שאלות": "The AI returned no questions", "ה-AI עובד...": "The AI is working...", "הבאה": "Next", "הבדיקה האוטומטית לא הושלמה. השאלות והתשובות שלך מוצגות למטה עם תשובות לדוגמה.": "Automatic grading did not complete. Your questions and answers are shown below with model answers.", "הבדיקה נכשלה:": "Grading failed:", "הבחינה כוללת": "The exam has", "הגנה בעל-פה (": "Oral defense (", "הגעת למגבלת השימוש ב-Claude, נסה מאוחר יותר": "You reached your Claude usage limit, try again later", "הגש": "Submit", "הדבק את התשובה (JSON) כאן למטה, או בקש מהסוכן לשמור אותה לקובץ ולחץ \"טען תשובה מקובץ\". אחר כך המשך.": "Paste the reply (JSON) below, or ask the agent to save it to a file and click \"Load reply from file\". Then continue.", "הדבק ושלח. אם התשובה מכילה שאלות, אל תקרא אותה. רק העתק אותה.": "Paste and send. If the reply contains questions, don't read it. Just copy it.", "הדבק כאן את הוראות המטלה": "Paste the assignment instructions here", "הדבק כאן משוב שקיבלת במייל מבחינה קודמת. ה-AI ישתמש בו כדי לכוון שאלות לנקודות החלשות שלך.": "Paste feedback from a previous exam email here. The AI will use it to target your weak spots.", "הדפס": "Print", "ההנחיה הועתקה": "Prompt copied", "ההעתקה נחסמה, השתמש ב'הורד כקובץ'": "Copy was blocked, use 'Download as file'", "הוראות הבחינה": "Exam instructions", "הורד דוח": "Download report", "הורד כקובץ": "Download as file", "הזדהות": "Identification", "הזמן נגמר": "Time's up", "החזק את התעודה בתוך המסגרת.": "Hold the ID inside the frame.", "החיבור ל-Claude זמין רק כשהכלי פתוח בתוך claude.ai": "The Claude connection works only when the tool is open inside claude.ai", "החיבור ל-Claude זמין רק כשהכלי פתוח בתוך claude.ai. בחר ספק אחר.": "The Claude connection works only when the tool is open inside claude.ai. Pick another provider.", "החיבור לספק נחסם (רשת/CORS). אם הכלי פתוח בתוך claude.ai, בחר 'Claude דרך החשבון שלך' או 'העתק-הדבק'.": "The connection to the provider was blocked (network/CORS). If the tool is open inside claude.ai, pick 'Claude via your account' or 'Copy-paste'.", "החלטת תכנון": "Design choice", "הטיימר עוצר": "timer paused", "הטיימר עוצר בזמן שה-AI עובד": "The timer pauses while the AI works", "היסטוריה": "History", "הכלי אינו קשור לקורס, לסגל או לאוניברסיטה. סטודנט בקורס בנה אותו בעזרת AI כדי להתכונן לבחינות, ושיתף אותו כדי שגם אחרים יוכלו להתכונן. השאלות, התשובות לדוגמה והציון נוצרים על ידי ה-AI שאתם בוחרים ומריצים, ולכן הם עלולים להיות לא נכונים. אין אחריות על התוצאות, על המודלים, או על האופן שבו משתמשים בכלי או מריצים אותו. הקוד פתוח (רישיון MIT).": "It is not affiliated with the course, the course staff or the university. A student in the course built it with the help of AI to prepare for the exams, and shared it so others can prepare too. The questions, model answers and grades are generated by the AI you choose and run, so they may be wrong. No warranty or responsibility is given for the results, the models, or how anyone uses or runs the tool. Open source (MIT license).", "הכנת 12 שאלות תרגול. כאן מותר לקרוא, זה תרגול.": "Preparing 12 practice questions. Reading them is fine here, it's practice.", "המודל סירב לבקשה. נסה מודל אחר.": "The model refused the request. Try another model.", "המערכת קוראת את הקוד ומכינה שאלות...": "Reading your code and preparing questions...", "המפתח נשלח רק ישירות מהדפדפן שלך לספק שבחרת. אין שרת באמצע.": "The key goes only from your browser straight to the provider you chose. No server in between.", "המצלמה לא זמינה כאן. אפשר להמשיך בלעדיה.": "The camera is not available here. You can continue without it.", "המשך": "Continue", "המשך להוראות": "Continue to instructions", "העלה רק את מה שהגשת בפועל. קבצי בדיקה, נתונים ודמו של הסגל לא רלוונטיים לבחינה.": "Upload only what you actually submitted. Staff tests, data and demo files don't matter for the exam.", "העתק את ההנחיה ופתח צ'אט": "Copy the prompt and open a", "העתק הנחיה": "Copy prompt", "העתק-הדבק לכל צ'אט או סוכן AI: ChatGPT · Gemini · Codex · Antigravity (בלי מפתח)": "Copy-paste into any chat or AI agent: ChatGPT · Gemini · Codex · Antigravity (no key)", "הפעל מצלמה": "Turn on camera", "הצג בלי ציון": "Show without grade", "הצג תשובה לדוגמה": "Show model answer", "הציון:": "Grade:", "הציון: 100% הגנה בעל-פה.": "Grade: 100% oral defense.", "הקבצים גדולים מדי (": "The files are too large (", "הקוד והמטלה גדולים מדי לבקשה אחת. הסר קבצים לא רלוונטיים.": "The code and assignment are too large for one request. Remove irrelevant files.", "הקודמת": "Previous", "השאלה הבאה נבחרת לפי התשובה הקודמת. בזמן שה-AI מכין אותה הטיימר עוצר.": "Each next question is chosen based on your previous answer. The timer pauses while the AI prepares it.", "השאלות והתשובות שלך": "Your questions and answers", "השאלות מוצגות אחת-אחת.": "Questions are shown one at a time.", "השאלות נבחרות מראש, אחת לכל חלק של המטלה.": "Questions are chosen in advance, one per assignment part.", "השאר 25% לאיכות הקוד. 100 = בלי ציון קוד.": "The rest (25%) is code quality. 100 = no code grade.", "השמירה נכשלה:": "Saving failed:", "התאמה דינמית: השאלה הבאה נבחרת לפי התשובה הקודמת": "Adaptive: each next question is chosen based on your previous answer", "התחל את הבחינה": "Start the exam", "התחל סימולציית מבחן": "Start exam simulation", "התשובה נחתכה (max_tokens). נסה עם פחות קבצים.": "The reply was cut off (max_tokens). Try with fewer files.", "התשובה נחתכה. נסה עם פחות קבצים.": "The reply was cut off. Try with fewer files.", "התשובה שלך": "Your answer", "התשובה שלך:": "Your answer:", "ואת איכות הקוד": "and the code quality", "והדביקו את השם שלו בשדה המודל.": "and paste its name into the model field.", "זה מצב דמו. בחר ספק AI כדי לקבל ציון ומשוב אמיתיים.": "This is demo mode. Pick an AI provider for a real grade and feedback.", "זו השאלה האחרונה. לחץ '+ עוד שאלות'": "This is the last question. Click '+ More questions'", "זיהוי נבחן": "Student identification", "חדש": "new", "חזור לשאלה": "Back to the question", "חזרה": "Back", "חזרה להגדרות": "Back to settings", "חיבור ל-AI": "AI connection", "חסר / שגוי": "Missing / wrong", "חסר מפתח API": "API key missing", "חסר שם מודל": "Model name missing", "חסרה כתובת בסיס": "Base URL missing", "חרגת ממגבלת הקצב/מכסה, נסה שוב בעוד דקה": "Rate limit or quota exceeded, try again in a minute", "טיפ מהבחינה האמיתית:": "Tip from the real exam:", "טעויות נפוצות:": "Common mistakes:", "טעינת ספרייה נכשלה:": "Failed to load library:", "טען תשובה מקובץ": "Load reply from file", "טקסט מודבק": "pasted text", "ייצוא דף הכנה": "Export prep sheet", "יציאה": "Exit", "כבה מצלמה": "Turn off camera", "כל שרת שמדבר בפורמט של OpenAI. ב-Ollama מקומי אין צורך במפתח.": "Any server that speaks the OpenAI format. Local Ollama needs no key.", "כלי לא רשמי.": "Unofficial tool.", "כשהזמן נגמר, התשובה הנוכחית נשמרת והבחינה מסתיימת. שאלות שלא נענו מקבלות 0.": "When time runs out, the current answer is saved and the exam ends. Unanswered questions get 0.", "כתבת `": "you wrote `", "כתוב את התשובה בתיבה. ענה במשפטים מלאים, עם שמות הפונקציות, המשתנים והדגלים מהקוד שלך.": "Type your answer in the box. Answer in full sentences, using the function, variable and flag names from your code.", "כתוב כאן את התשובה...": "Write your answer here...", "כתוב תשובה קודם": "Write an answer first", "כתובת בסיס (OpenAI-compatible)": "Base URL (OpenAI-compatible)", "לא אושרה גישה ל-Claude מהעמוד הזה": "Access to Claude from this page was not approved", "לא הועלה קוד": "No code uploaded", "לא הועלו קובצי מטלה": "No assignment files uploaded", "לא הצלחתי לקרוא JSON מהטקסט:": "Couldn't read JSON from the text:", "לא התקבלו שאלות": "No questions received", "לא כתבת תשובה. להמשיך בכל זאת?": "You didn't write an answer. Continue anyway?", "לא נמצא JSON בתשובה": "No JSON found in the reply", "לאפשר חזרה לשאלה קודמת (בבחינה האמיתית לא)": "Allow going back to a previous question (not allowed in the real exam)", "להגיש את הבחינה? אחרי ההגשה אי אפשר לשנות תשובות.": "Submit the exam? You can't change answers after submitting.", "לזכור את המפתח בדפדפן הזה בלבד": "Remember the key in this browser only", "למה בחרת לממש את הקטע המסומן ב-`": "Why did you implement the highlighted part of `", "למה ככה": "Why this way", "למה נבחרה השאלה:": "Why this question was chosen:", "למחוק את כל ההיסטוריה?": "Delete all history?", "לנסות שוב? (התשובות שלך שמורות)": "Try again? (your answers are saved)", "לעבור לשאלה הבאה? לא תוכל לחזור לשאלה הזו.": "Move to the next question? You won't be able to come back to this one.", "לפי התשובה הקודמת. אל תקרא את התשובה של ה-AI, רק העתק.": "based on the previous answer. Don't read the AI's reply, just copy it.", "לצאת ממצב תרגול?": "Leave practice mode?", "לשאלה הבאה": "Next question", "מבחן": "Exam", "מבחן חדש על אותו קוד": "New exam on the same code", "מה אם נמחק": "What if deleted", "מה אם נשנה": "What if changed", "מה היה נכון": "What was right", "מה חסר / שגוי": "What was missing / wrong", "מה לחזור עליו לפני הבחינה האמיתית": "What to review before the real exam", "מודל": "Model", "מודל לא נמצא, בדוק את שם המודל": "Model not found, check the model name", "מודל שמסתיים ב-": "for a model ending in ", "מחק": "Delete", "מילים": "words", "מכין עוד שאלות...": "Preparing more questions...", "מנגנון": "Mechanism", "מספר זהות": "ID number", "מספר שאלות": "Number of questions", "מעלים את קובצי המטלה ואת הקוד שהגשת. ה-AI קורא את שניהם, בונה מאגר שאלות שמותאם לקוד": "Upload the assignment files and the code you submitted. The AI reads both, builds a question pool tailored to", "מעקב ריצה": "Trace", "מפתח API": "API key", "מפתח API לא תקין": "Invalid API key", "מפתח חינמי מ-": "Free key from ", "מפתח מ-": "Key from ", "מצב דמו": "Demo mode", "מצב דמו.": "Demo mode.", "מצב דמו: אין ציון אמיתי.": "Demo mode: no real grade.", "מצב דמו: בחר ספק AI כדי לקבל משוב אמיתי.": "Demo mode: pick an AI provider for real feedback.", "מצב העתק-הדבק": "Copy-paste mode", "מצב כהה / בהיר": "Dark / light mode", "מצב תרגול": "Practice mode", "מצב תרגול: הרבה שאלות": "Practice mode: many questions", "משוב": "Feedback", "משוב ממבחן קודם": "Feedback from a previous exam", "משוב על איכות הקוד": "Code quality feedback", "משוב על ההגנה בעל-פה": "Oral defense feedback", "משך הבחינה (דקות)": "Exam length (minutes)", "משקל הגנה בעל-פה (%)": "Oral defense weight (%)", "משתמש בחשבון שכבר יש לך. הכלי מכין הנחיה, אתה מדביק אותה בצ'אט או בסוכן ומחזיר את התשובה (הדבקה או קובץ). 2-4 סבבים לבחינה.": "Uses an account you already have. The tool prepares a prompt, you paste it into the chat or agent and bring back the reply (paste or file). 2-4 rounds per exam.", "משתמש במנוי ה-Claude שלך. בפעם הראשונה claude.ai יבקש אישור.": "Uses your Claude subscription. claude.ai asks for approval the first time.", "מתוך": "of", "מתקן פורמט תשובה...": "Fixing the reply format...", "נבחן/ת": "Student", "נוספו": "Added", "נכון": "Correct", "נסה שוב": "Try again", "נקה": "Clear", "נקודות חלשות מסימולציה:": "Weak spots from the simulation:", "נקודות שהבוחן מחפש:": "What the examiner looks for:", "סיים והגש": "Finish and submit", "סימולטור הגנה בעל-פה": "Oral Exam Simulator", "ספק": "Provider", "ספק לא מוכר": "Unknown provider", "עברית": "Hebrew", "עוד לא": "Not yet", "על הקוד שהגשת. משך כולל:": "about the code you submitted. Total time:", "עם קלט ריק או קלט שמכיל רק כותרת. מה יודפס, לאיזה ערוץ, ומה קוד היציאה?": "with empty input, or input that has only a header row. What is printed, to which stream, and what is the exit code?", "ענה כאילו זו הבחינה. אחר כך לחץ 'בדוק'.": "Answer as if it were the exam. Then click 'Check'.", "צא": "Leave", "ציון סופי": "Final grade", "קבצים ·": "files ·", "קבצים בודדים · zip · או תיקייה שלמה": "single files · zip · or a whole folder", "קבצים בינאריים/גדולים": "binary/large files", "קובצי מטלה": "Assignment files", "קוד ומדריך": "Code and guide", "קוד שהוגש": "Submitted code", "שאלה": "Question", "שאלה 1": "Question 1", "שאלה קודמת": "Previous question", "שאלות": "questions", "שאלות גנריות שנבנות מהקבצים שלך בלי AI. רק כדי להכיר את הממשק.": "Generic questions built from your files without AI. Only to get to know the interface.", "שאלת המשך אפשרית:": "Possible follow-up question:", "שגיאה": "Error", "שורות": "lines", "שימוש בלי האתר: ChatGPT, Gemini, Claude, Codex, Antigravity, Claude Code": "Using it without this site: ChatGPT, Gemini, Claude, Codex, Antigravity, Claude Code", "שלב": "Step", "שלב 1: הכנת מאגר שאלות על הקוד שלך.": "Step 1: preparing a question pool on your code.", "שלב אחרון: בדיקת התשובות וציון.": "Final step: grading your answers.", "שלך": "your", "שם מלא": "Full name", "שנ׳": "s", "שפה / Language": "Language / שפה", "שפת הבחינה": "Exam language", "תוצאות הבחינה": "Exam results", "תרגול": "Practice", "תרגול לבחינת ה-AI על הקוד שהגשת · עובד עם ה-AI שלך": "Practice the AI oral exam on the code you submitted · works with your own AI", "תרגול על הנקודות החלשות": "Practice your weak spots", "תשובה לדוגמה": "Model answer", "תשובה לדוגמה (ציון מלא)": "Model answer (full marks)", "תשובה נכונה אבל כללית מקבלת חצי ציון. ציין את המנגנון המדויק: שם הפונקציה, המשתנה או הדגל, מה קורה בשורה, ולמה. בשאלות \"מה יקרה אם נשנה\" תן תחזית ברורה ונמק אותה.": "A correct but general answer gets half the points. Name the exact mechanism: the function, variable or flag, what happens on the line, and why. For \"what happens if we change\" questions, give a clear prediction and justify it.", "↩ חזרה לקטע המסומן": "↩ Back to the highlighted lines", "0 · איזה תרגיל?": "0 · Which exercise?", "תרגיל אחר: מעלים את המטלה בעצמכם": "Another exercise: upload the assignment yourself", "החבילה כוללת את דרישות המטלה, נקודות מיקוד וסוגי שאלות מבחינות קודמות. מעלים רק את הקוד שהגשתם.": "The pack includes the assignment requirements, focus areas and question patterns from past exams. Upload only the code you submitted.", "בחרו תרגיל מוכן, או העלו את קובצי המטלה בעצמכם.": "Pick a ready exercise, or upload the assignment files yourself.", "חלקי המטלה:": "Assignment parts:", "קבצים צפויים:": "Expected files:", "לא חובה": "optional", "תרגיל": "Exercise", "תרגיל אחר (העלאה ידנית)": "Another exercise (manual upload)", "מחבילת התרגיל": "from the exercise pack", "חסרים:": "missing:", "🔄 עדכן": "🔄 Update", "עדכן רשימת תרגילים": "Update the exercise list", "עודכנו תרגילים:": "Exercises updated:", "רשימת התרגילים כבר מעודכנת": "The exercise list is already up to date", "העדכון נכשל. בגרסה שבאתר (GitHub Pages) הרשימה תמיד מעודכנת.": "Update failed. The website version (GitHub Pages) is always up to date.", "1 · איזה תרגיל?": "1 · Which exercise?", "2 · הקוד שהגשת": "2 · The code you submitted", "הוראות המטלה": "Assignment instructions", "3 · איך מתחילים?": "3 · How do you want to start?", "⚡ בצ'אט שלכם": "⚡ In your own chat", "בלי מפתח ובלי התקנה, גם בחשבון חינמי. לוחצים, הצ'אט נפתח בלשונית חדשה, מדביקים (Ctrl+V) ושולחים.": "No key, no installation, free accounts work. Click, your chat opens in a new tab, paste (Ctrl+V) and send.", "רק להעתיק": "Just copy", "ההנחיה כוללת את הבוחן, את התרגיל ואת הקוד שלכם עם מספרי שורות. הבחינה מתנהלת בתוך הצ'אט, ובסוף מקבלים ציון ומשוב.": "The prompt contains the examiner, the exercise and your code with line numbers. The exam runs inside the chat, and you get a grade and feedback at the end.", "🖥️ מסך בחינה מלא": "🖥️ Full exam screen", "טיימר, הקוד לצד השאלה עם השורות מסומנות, וציון מפורט. צריך חיבור ל-AI.": "Timer, your code next to each question with the lines highlighted, and a detailed grade. Needs an AI connection.", "הגדרות": "Settings", "לפני שמתחילים": "Before you start", "לא חובה. בבחינה האמיתית מזדהים מול מצלמה. כאן שום תמונה לא נשמרת ולא נשלחת.": "Optional. In the real exam you identify yourself to a camera. Here no image is stored or sent.", "הוראות המטלה הרשמיות (לא חובה: הדרישות כבר בחבילה)": "Official assignment instructions (optional: the pack already has the requirements)", "הוראות המטלה (חובה בתרגיל שאין לו חבילה)": "Assignment instructions (required for an exercise without a pack)", "ההנחיה הועתקה. בצ'אט שנפתח: הדביקו (Ctrl+V) ושלחו.": "Prompt copied. In the chat that opened: paste (Ctrl+V) and send.", "ההנחיה הועתקה. הדביקו אותה בצ'אט חדש ושלחו.": "Prompt copied. Paste it into a new chat and send.", "העתיקו את ההנחיה": "Copy the prompt", "הדפדפן לא איפשר העתקה אוטומטית. סמנו את כל הטקסט (Ctrl+A), העתיקו (Ctrl+C), והדביקו בצ'אט חדש.": "The browser blocked automatic copying. Select all the text (Ctrl+A), copy it (Ctrl+C) and paste it into a new chat.", "סגירה": "Close", "פתיחת הצ'אט": "Open the chat", "סיימתם. עכשיו הסוכן בודק": "Done. Now your agent grades it", "לחצו": "Click", "העתק תשובות": "Copy answers", "חזרו לצ'אט של הסוכן (Antigravity / Codex / Claude Code), הדביקו ושלחו.": "Go back to your agent's chat (Antigravity / Codex / Claude Code), paste and send.", "כשהסוכן כותב שהבדיקה מוכנה, רעננו את הדף הזה (F5). הציון והמשוב יופיעו כאן.": "When the agent says grading is done, refresh this page (F5). Your grade and feedback appear here.", "התשובות שמורות בדפדפן. אם הדף נסגר, פותחים אותו שוב ומעתיקים מחדש.": "Your answers are saved in the browser. If the page closes, open it again and copy them again.", "הסוכן שלך (Antigravity / Codex / Claude Code)": "Your agent (Antigravity / Codex / Claude Code)", "הסוכן הכין את השאלות ויבדוק את התשובות. אין צורך במפתח.": "Your agent prepared the questions and will grade the answers. No key needed.", "במצב סוכן ה-AI הוא הסוכן שלך. חזרו לצ'אט שלו.": "In agent mode your agent is the AI. Go back to its chat.", "הועתק. עכשיו הדביקו בצ'אט של הסוכן.": "Copied. Now paste it into your agent's chat.", "סמנו את הטקסט והעתיקו (Ctrl+C).": "Select the text and copy it (Ctrl+C).", "הסוכן שלך הכין את השאלות ויבדוק את התשובות": "Your agent prepared the questions and will grade the answers", "לבחינה חדשה כתבו לסוכן: \"עוד בחינה\".": "For a new exam, tell your agent: \"another exam\".", "תרגול לבחינת ה-AI על הקוד שהגשתם, עם ה-AI שכבר יש לכם": "Practice the AI oral exam on the code you submitted, with the AI you already have", "בלי מפתח API": "No API key", "על המנוי שכבר יש לכם": "On the subscription you already have", "3 שאלות · 20 דקות": "3 questions · 20 minutes", "ציון, משוב ותשובה לדוגמה": "Grade, feedback and a model answer", "איך תתרגלו?": "How will you practice?", "מומלץ": "Recommended", "בסוכן שלכם": "In your agent", "על המנוי שכבר יש לכם. מסך בחינה עם טיימר, והסוכן קורא את הקוד ישירות מהתיקייה.": "On the subscription you already have. An exam screen with a timer, and the agent reads your code straight from the folder.", "בצ'אט שלכם": "In your chat", "במחשב או בטלפון, גם בחשבון חינמי. מעלים קוד, לוחצים, מדביקים ושולחים.": "On a computer or a phone, free accounts work. Upload your code, click, paste and send.", "מסך מלא באתר": "Full screen on this site", "עם מפתח API": "With an API key", "טיימר, קוד מסומן וציון אוטומטי. יש מפתח Gemini חינמי.": "Timer, highlighted code and automatic grading. A free Gemini key works.", "מפעילים בסוכן": "Run it in your agent", "הסוכן שלכם": "Your agent", "מנוי Google": "Google subscription", "מנוי ChatGPT": "ChatGPT subscription", "מנוי Claude": "Claude subscription", "פותחים את הסוכן על התיקייה של התרגיל": "Open your agent on the exercise folder", "פעם ראשונה בלבד: מדביקים לסוכן את משפט ההתקנה": "First time only: paste the install sentence to your agent", "העתק": "Copy", "אם הסוכן מבקש אישור לגשת לרשת או להריץ פקודה, מאשרים.": "If the agent asks for permission to use the network or run a command, approve it.", "כותבים לסוכן": "Tell your agent", "תבחן אותי בעל-פה": "Give me an oral exam", "הסוכן מזהה את התרגיל, שואל אילו קבצים הגשתם, וכותב 3 שאלות על הקוד שלכם. אחר כך הוא פותח מסך בחינה בדפדפן.": "The agent recognizes the exercise, asks which files you submitted and writes 3 questions on your code. Then it opens an exam screen in your browser.", "בסוף הבחינה": "At the end of the exam", "לוחצים \"העתק תשובות\", מדביקים לסוכן ומרעננים את הדף. הציון והמשוב מופיעים במסך.": "Click \"Copy answers\", paste them to the agent and refresh the page. Your grade and feedback appear on the screen.", "בטלפון? סוכני קוד רצים במחשב. בטלפון בחרו \"בצ'אט שלכם\".": "On a phone? Coding agents run on a computer. On a phone, choose \"In your chat\".", "איזה תרגיל?": "Which exercise?", "הקוד שהגשתם": "The code you submitted", "פותחים את הצ'אט": "Open your chat", "לחיצה מעתיקה הנחיה אחת עם הבוחן, התרגיל והקוד שלכם, ופותחת את הצ'אט בלשונית חדשה. שם מדביקים (Ctrl+V) ושולחים.": "One click copies a single prompt with the examiner, the exercise and your code, and opens the chat in a new tab. Paste (Ctrl+V) there and send.", "חיבור ל-AI והתחלה": "Connect an AI and start", "הועתק ✓": "Copied ✓", "סמנו והעתיקו": "Select and copy", "מומלץ בטלפון": "Best on a phone"};
+const HEB = /[֐-׿]/;
+/** Translate one UI string; keeps the surrounding whitespace, falls back to Hebrew when missing. */
+function L(s) {
+  if (typeof s !== "string" || UILANG === "he" || !HEB.test(s)) return s;
+  const k = s.trim(); const v = EN[k];
+  return v == null ? s : s.replace(k, () => v);
+}
+/** Translate the text runs of a trusted HTML snippet (provider hints). */
+function Lh(html) { return UILANG === "he" ? html : String(html).replace(/(^|>)([^<]+)/g, (m, a, t) => a + L(t)); }
+function LOC() { return UILANG === "he" ? "he-IL" : "en-GB"; }
+/** Static markup: remember the Hebrew originals once, then swap on every language change. */
+const STATIC = [];
+function collectStatic() {
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => HEB.test(n.nodeValue) && !n.parentElement.closest("script,textarea,.notr") ? 1 : 2 });
+  for (let n; (n = tw.nextNode());) STATIC.push({ node: n, he: n.nodeValue });
+  for (const el of document.querySelectorAll("[placeholder],[title],[aria-label]"))
+    for (const a of ["placeholder", "title", "aria-label"]) { const v = el.getAttribute(a); if (v && HEB.test(v)) STATIC.push({ el, attr: a, he: v }); }
+}
+function applyLang(lang) {
+  UILANG = lang === "en" ? "en" : "he";
+  document.documentElement.lang = UILANG; document.documentElement.dir = UILANG === "he" ? "rtl" : "ltr";
+  document.title = L("סימולטור הגנה בעל-פה");
+  for (const s of STATIC) s.node ? (s.node.nodeValue = L(s.he)) : s.el.setAttribute(s.attr, L(s.he));
+  $("#langBtn").textContent = UILANG === "he" ? "🌐 EN" : L("🌐 עב");
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   State
+   ══════════════════════════════════════════════════════════════════ */
+const S = {
+  assign: [],   // [{name, text}]
+  code: [],     // [{path, text}]
+  student: { name: "", id: "" },
+  run: null,    // current exam / drill session
+  sample: null,    // claude.ai "sample" capability when hosted as an Artifact
+  downloads: null  // claude.ai "downloads" capability when hosted as an Artifact
+};
+const T = {
+  he: { exam: "מבחן", drill: "תרגול" },
+  type: { TRACE: "מעקב ריצה", MECHANISM: "מנגנון", MUTATION: "מה אם נשנה", DELETION: "מה אם נמחק", WHY: "למה ככה", DESIGN: "החלטת תכנון" }
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   File intake
+   ══════════════════════════════════════════════════════════════════ */
+const SKIP_DIRS = /(^|\/)(\.git|node_modules|__pycache__|\.idea|\.vscode|venv|\.venv|build|dist|target|out|cmake-build-[^/]*|\.gradle)(\/|$)/i;
+const BIN_EXT = /\.(png|jpe?g|gif|bmp|ico|webp|pdf|zip|gz|tar|7z|rar|exe|dll|so|o|a|class|jar|pyc|bin|dat|mp[34]|wav|mov|avi|woff2?|ttf|docx?|xlsx?|pptx?)$/i;
+const LANG = { sh: "bash", bash: "bash", zsh: "bash", c: "c", h: "c", cpp: "cpp", cc: "cpp", hpp: "cpp", cxx: "cpp", java: "java", py: "python", js: "javascript", mjs: "javascript", ts: "typescript", go: "go", rs: "rust", rb: "ruby", php: "php", cs: "csharp", kt: "kotlin", swift: "swift", s: "x86asm", asm: "x86asm", sql: "sql", json: "json", yml: "yaml", yaml: "yaml", xml: "xml", html: "xml", css: "css", md: "markdown", mk: "makefile" };
+function langOf(path) { const b = path.split("/").pop(); if (/^makefile$/i.test(b)) return "makefile"; const e = (b.split(".").pop() || "").toLowerCase(); return LANG[e] || "plaintext"; }
+function looksBinary(text) { return /\u0000/.test(text.slice(0, 4000)); }
+function readText(file) { return new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => bad(r.error); r.readAsText(file); }); }
+function readBuf(file) { return new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(r.error); r.readAsArrayBuffer(file); }); }
+
+async function pdfText(buf) {
+  if (!window.pdfjsLib) {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+  const doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+  const out = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const tc = await (await doc.getPage(p)).getTextContent();
+    out.push(tc.items.map(i => i.str + (i.hasEOL ? "\n" : " ")).join(""));
+  }
+  return out.join("\n\n");
+}
+async function unzip(buf) {
+  if (!window.JSZip) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+  const z = await window.JSZip.loadAsync(buf), out = [];
+  for (const [path, f] of Object.entries(z.files)) {
+    if (f.dir || SKIP_DIRS.test(path) || /(^|\/)__MACOSX\//.test(path) || /(^|\/)\./.test(path.split("/").pop())) continue;
+    if (/\.pdf$/i.test(path)) { out.push({ path, pdf: await f.async("arraybuffer") }); continue; }
+    if (BIN_EXT.test(path)) continue;
+    const text = await f.async("string");
+    if (!looksBinary(text)) out.push({ path, text });
+  }
+  return out;
+}
+/** Turn dropped/picked files into [{path, text}] (expanding zips and PDFs). */
+async function ingest(files, kind) {
+  const out = [], skipped = [];
+  for (const f of files) {
+    const path = f.webkitRelativePath || f.name;
+    if (SKIP_DIRS.test(path)) continue;
+    try {
+      if (/\.zip$/i.test(path)) {
+        for (const e of await unzip(await readBuf(f))) out.push(e.pdf ? { path: e.path, text: await pdfText(e.pdf) } : e);
+      } else if (/\.pdf$/i.test(path)) {
+        out.push({ path, text: await pdfText(await readBuf(f)) });
+      } else if (BIN_EXT.test(path) || f.size > 1.5e6) { skipped.push(path); }
+      else { const text = await readText(f); looksBinary(text) ? skipped.push(path) : out.push({ path, text }); }
+    } catch (e) { skipped.push(path + " (" + e.message + ")"); }
+  }
+  // strip a common leading folder ("submission/grades.sh" -> "grades.sh")
+  if (kind === "code" && out.length > 1) {
+    const first = out[0].path.split("/")[0];
+    if (out.every(o => o.path.includes("/") && o.path.split("/")[0] === first)) out.forEach(o => o.path = o.path.slice(first.length + 1));
+  }
+  out.forEach(o => o.text = o.text.replace(/\r\n?/g, "\n"));
+  if (skipped.length) toast(L("דילגתי על ") + skipped.length + L(" קבצים בינאריים/גדולים"));
+  return out;
+}
+function addFiles(kind, list) {
+  const arr = kind === "code" ? S.code : S.assign;
+  for (const f of list) {
+    const key = kind === "code" ? "path" : "name";
+    const name = f.path;
+    const i = arr.findIndex(x => x[key] === name);
+    const item = kind === "code" ? { path: name, text: f.text } : { name, text: f.text };
+    i >= 0 ? arr[i] = item : arr.push(item);
+  }
+  if (kind === "code") arr.sort((a, b) => a.path.localeCompare(b.path));
+  renderFileLists(); persistFiles();
+}
+function renderFileLists() {
+  const li = (name, size, kind, i) => `<li><span class="mono" dir="ltr">${esc(name)}</span><span class="row" style="gap:6px"><span class="muted">${size}</span><button class="x" data-kind="${kind}" data-i="${i}${L("\" title=\"הסר\">✕")}</button></span></li>`;
+  $("#listAssign").innerHTML = S.assign.map((f, i) => li(f.name, (f.text.length / 1000).toFixed(1) + "K", "assign", i)).join("");
+  renderExpected(); if (typeof updateSteps === "function" && $("#scr-setup")) updateSteps();
+  $("#listCode").innerHTML = S.code.map((f, i) => li(f.path, f.text.split("\n").length + L(" שורות"), "code", i)).join("");
+}
+function persistFiles() {
+  const ok = store.set("files", { assign: S.assign, code: S.code });
+  if (!ok) store.del("files");
+}
+function wireDrop(zone, input, kind) {
+  zone.onclick = () => input.click();
+  zone.ondragover = e => { e.preventDefault(); zone.classList.add("over"); };
+  zone.ondragleave = () => zone.classList.remove("over");
+  zone.ondrop = async e => {
+    e.preventDefault(); zone.classList.remove("over");
+    const files = await filesFromDrop(e.dataTransfer);
+    addFiles(kind, await ingest(files, kind));
+  };
+  input.onchange = async () => { addFiles(kind, await ingest([...input.files], kind)); input.value = ""; };
+}
+/** Supports dropping whole folders (Chrome/Edge/Firefox via webkitGetAsEntry). */
+async function filesFromDrop(dt) {
+  const items = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!items.length) return [...dt.files];
+  const out = [];
+  const walk = async (entry, prefix) => {
+    if (entry.isFile) {
+      const f = await new Promise((ok, bad) => entry.file(ok, bad));
+      Object.defineProperty(f, "webkitRelativePath", { value: prefix + f.name });
+      out.push(f);
+    } else if (entry.isDirectory) {
+      const reader = entry.createReader();
+      let batch;
+      do {
+        batch = await new Promise((ok, bad) => reader.readEntries(ok, bad));
+        for (const e of batch) await walk(e, prefix + entry.name + "/");
+      } while (batch.length);
+    }
+  };
+  for (const e of items) await walk(e, "");
+  return out;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   AI providers - every provider exposes the same thing: prompt in, text out
+   ══════════════════════════════════════════════════════════════════ */
+const PROVIDERS = {
+  "claude-app": { label: "Claude דרך החשבון שלך ב-claude.ai (בלי מפתח)", key: false, model: false, hint: "משתמש במנוי ה-Claude שלך. בפעם הראשונה claude.ai יבקש אישור." },
+  anthropic: { label: "Claude · Anthropic API", key: true, models: ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"], def: "claude-opus-5-5", hint: 'מפתח מ-<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Sonnet זול יותר ומספיק טוב לרוב המטלות.' },
+  openai: { label: "ChatGPT · OpenAI API", key: true, models: ["gpt-5", "gpt-5-mini", "gpt-4.1"], def: "gpt-5", hint: 'מפתח מ-<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>.' },
+  gemini: { label: "Gemini · Google AI Studio (יש מסלול חינמי)", key: true, models: ["gemini-2.5-pro", "gemini-2.5-flash"], def: "gemini-2.5-flash", hint: 'מפתח חינמי מ-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>. הדרך הזולה ביותר להתחיל.' },
+  openrouter: { label: "OpenRouter · מפתח אחד לכל המודלים (יש מודלים חינמיים)", key: true, models: ["openrouter/auto", "google/gemini-2.5-flash", "openai/gpt-5-mini"], def: "openrouter/auto", hint: 'מפתח מ-<a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai</a>. מודלים חינמיים: חפשו ב-<a href="https://openrouter.ai/models?max_price=0" target="_blank" rel="noopener">openrouter.ai/models</a> מודל שמסתיים ב-<span class="mono">:free</span> והדביקו את השם שלו בשדה המודל.' },
+  compat: { label: "OpenAI-compatible (Groq · Mistral · Ollama ועוד)", key: true, models: [], def: "", base: true, hint: "כל שרת שמדבר בפורמט של OpenAI. ב-Ollama מקומי אין צורך במפתח." },
+  manual: { label: "העתק-הדבק לכל צ'אט או סוכן AI: ChatGPT · Gemini · Codex · Antigravity (בלי מפתח)", key: false, model: false, hint: "משתמש בחשבון שכבר יש לך. הכלי מכין הנחיה, אתה מדביק אותה בצ'אט או בסוכן ומחזיר את התשובה (הדבקה או קובץ). 2-4 סבבים לבחינה." },
+  agent: { label: "הסוכן שלך (Antigravity / Codex / Claude Code)", key: false, model: false, hint: "הסוכן הכין את השאלות ויבדוק את התשובות. אין צורך במפתח.", hidden: true },
+  mock: { label: "דמו (בלי AI, שאלות לדוגמה כדי לראות את המסך)", key: false, model: false, hint: "שאלות גנריות שנבנות מהקבצים שלך בלי AI. רק כדי להכיר את הממשק." }
+};
+function settings() {
+  return {
+    provider: $("#provider").value, apiKey: $("#apiKey").value.trim(), model: $("#model").value.trim(), baseUrl: $("#baseUrl").value.trim().replace(/\/+$/, ""),
+    duration: clamp(+$("#duration").value || 20, 5, 90), numQ: clamp(+$("#numQ").value || 3, 1, 6), oralWeight: clamp(+$("#oralWeight").value || 75, 0, 100),
+    pack: $("#pack").value, lang: $("#examLang").value, adaptive: $("#adaptive").checked, allowBack: $("#allowBack").checked, pastFeedback: $("#pastFeedback").value.trim()
+  };
+}
+function saveSettings() {
+  const s = settings(), keys = store.get("keys", {});
+  if ($("#rememberKey").checked && s.apiKey) keys[s.provider] = s.apiKey; else delete keys[s.provider];
+  store.set("keys", keys);
+  const models = store.get("models", {}); if (s.model) models[s.provider] = s.model; store.set("models", models);
+  store.set("settings", { ...s, apiKey: undefined, rememberKey: $("#rememberKey").checked });
+}
+function renderProvider() {
+  const p = $("#provider").value, P = PROVIDERS[p];
+  $("#providerHint").innerHTML = Lh(P.hint || "");
+  $("#keyBox").style.display = P.key ? "" : "none";
+  $("#modelBox").style.display = P.model === false ? "none" : "";
+  $("#keyRow").style.display = (P.key || P.model !== false) ? "" : "none";
+  $("#baseUrlBox").style.display = P.base ? "" : "none";
+  $("#modelList").innerHTML = (P.models || []).map(m => `<option value="${esc(m)}">`).join("");
+  $("#model").value = store.get("models", {})[p] || P.def || "";
+  $("#apiKey").value = store.get("keys", {})[p] || "";
+  $("#apiKey").placeholder = p === "gemini" ? "AIza..." : p === "anthropic" ? "sk-ant-..." : "sk-...";
+}
+
+let currentAbort = null;
+class UserCancel extends Error { constructor() { super(L("בוטל")); } }
+
+/**
+ * Send one prompt to the configured provider and return the reply text.
+ * opt.effort: "low" | "medium" | "high"  (maps to provider-specific knobs where they exist)
+ */
+async function callLLM(prompt, opt = {}) {
+  const s = settings(), signal = opt.signal;
+  const fail = async (r, who) => {
+    let detail = ""; try { const j = await r.json(); detail = j.error?.message || j.error?.status || JSON.stringify(j).slice(0, 300); } catch { detail = r.statusText; }
+    const map = { 401: L("מפתח API לא תקין"), 403: L("אין הרשאה (בדוק את המפתח/המודל)"), 404: L("מודל לא נמצא, בדוק את שם המודל"), 429: L("חרגת ממגבלת הקצב/מכסה, נסה שוב בעוד דקה") };
+    throw new Error(`${who}: ${map[r.status] || L("שגיאה ") + r.status} · ${detail}`);
+  };
+  switch (s.provider) {
+    case "mock": return mockLLM(prompt, opt);
+    case "agent": throw new Error(L("במצב סוכן ה-AI הוא הסוכן שלך. חזרו לצ'אט שלו."));
+    case "manual": return manualLLM(prompt, opt);
+    case "claude-app": {
+      if (!S.sample) throw new Error(L("החיבור ל-Claude זמין רק כשהכלי פתוח בתוך claude.ai. בחר ספק אחר."));
+      try {
+        const r = await S.sample(prompt, { signal, cache: false, modelTier: opt.effort === "low" ? "default" : "complex" });
+        if (r.truncated) throw new Error(L("התשובה נחתכה. נסה עם פחות קבצים."));
+        return r.text;
+      } catch (e) {
+        if (e && e.code === "cancelled") throw new UserCancel();
+        const m = { not_granted: L("לא אושרה גישה ל-Claude מהעמוד הזה"), rate_limited: L("הגעת למגבלת השימוש ב-Claude, נסה מאוחר יותר"), prompt_too_large: L("הקוד והמטלה גדולים מדי לבקשה אחת. הסר קבצים לא רלוונטיים.") };
+        throw new Error(e && e.code ? (m[e.code] || "Claude: " + e.code) : String(e?.message || e));
+      }
+    }
+    case "anthropic": {
+      if (!s.apiKey) throw new Error(L("חסר מפתח API"));
+      const model = s.model || PROVIDERS.anthropic.def;
+      const body = { model, max_tokens: 16000, messages: [{ role: "user", content: prompt }] };
+      const headers = { "content-type": "application/json", "x-api-key": s.apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" };
+      if (/^claude-(opus|sonnet|haiku|fable)-5/.test(model)) body.output_config = { effort: opt.effort || "medium" };
+      if (/^claude-(opus-5-5|sonnet-5-5|fable-5)/.test(model)) { body.fallbacks = "default"; headers["anthropic-beta"] = "server-side-fallback-2026-07-01"; }
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers, body: JSON.stringify(body), signal });
+      if (!r.ok) await fail(r, "Anthropic");
+      const j = await r.json();
+      if (j.stop_reason === "refusal") throw new Error(L("המודל סירב לבקשה. נסה מודל אחר."));
+      if (j.stop_reason === "max_tokens") throw new Error(L("התשובה נחתכה (max_tokens). נסה עם פחות קבצים."));
+      return (j.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+    }
+    case "openai": case "compat": case "openrouter": {
+      const base = s.provider === "openai" ? "https://api.openai.com/v1" : s.provider === "openrouter" ? "https://openrouter.ai/api/v1" : s.baseUrl;
+      if (!base) throw new Error(L("חסרה כתובת בסיס"));
+      if (s.provider !== "compat" && !s.apiKey) throw new Error(L("חסר מפתח API"));
+      const body = { model: s.model, messages: [{ role: "system", content: "You reply with one valid JSON object and nothing else." }, { role: "user", content: prompt }] };
+      if (s.provider === "openai") body.response_format = { type: "json_object" };
+      const headers = { "Content-Type": "application/json" };
+      if (s.apiKey) headers.Authorization = "Bearer " + s.apiKey;
+      const r = await fetch(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(body), signal });
+      if (!r.ok) await fail(r, s.provider === "openai" ? "OpenAI" : s.provider === "openrouter" ? "OpenRouter" : "API");
+      const j = await r.json();
+      return j.choices?.[0]?.message?.content || "";
+    }
+    case "gemini": {
+      if (!s.apiKey) throw new Error(L("חסר מפתח API"));
+      const model = s.model || PROVIDERS.gemini.def;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(s.apiKey)}`;
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, signal,
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 32768 } }) });
+      if (!r.ok) await fail(r, "Gemini");
+      const j = await r.json();
+      const c = j.candidates?.[0];
+      if (!c) throw new Error(L("Gemini לא החזיר תשובה") + (j.promptFeedback?.blockReason ? " (" + j.promptFeedback.blockReason + ")" : ""));
+      return (c.content?.parts || []).map(p => p.text || "").join("");
+    }
+  }
+  throw new Error(L("ספק לא מוכר"));
+}
+
+/** Tolerant JSON extraction: fences, leading prose, trailing commas. */
+function parseJSON(text) {
+  let t = String(text || "").trim();
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (fence) t = fence[1].trim();
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b < a) throw new Error(L("לא נמצא JSON בתשובה"));
+  t = t.slice(a, b + 1);
+  try { return JSON.parse(t); } catch {}
+  return JSON.parse(t.replace(/,\s*([}\]])/g, "$1"));
+}
+
+/** Ask for JSON with a loading overlay; one automatic repair round for API providers. */
+async function askJSON(prompt, opt = {}) {
+  const ctl = new AbortController(); currentAbort = ctl;
+  const isManual = settings().provider === "manual";
+  if (!isManual) loading(opt.msg || L("ה-AI עובד..."), opt.sub);
+  try {
+    let text = await callLLM(prompt, { ...opt, signal: ctl.signal });
+    try { return parseJSON(text); }
+    catch (e) {
+      if (isManual) throw e;
+      loading(opt.msg || L("ה-AI עובד..."), L("מתקן פורמט תשובה..."));
+      text = await callLLM(prompt + "\n\nIMPORTANT: your previous reply could not be parsed. Reply with ONLY the JSON object, no prose, no code fences.", { ...opt, signal: ctl.signal });
+      return parseJSON(text);
+    }
+  } catch (e) {
+    if (e.name === "AbortError") throw new UserCancel();
+    if (e instanceof TypeError && /fetch/i.test(e.message)) throw new Error(L("החיבור לספק נחסם (רשת/CORS). אם הכלי פתוח בתוך claude.ai, בחר 'Claude דרך החשבון שלך' או 'העתק-הדבק'."));
+    throw e;
+  } finally { loadingOff(); currentAbort = null; }
+}
+let loadTick = null;
+function loading(msg, sub = "") {
+  $("#loadMsg").textContent = msg; $("#loading").classList.add("on");
+  const t0 = Date.now(); clearInterval(loadTick);
+  const base = sub ? sub + " · " : "";
+  $("#loadSub").textContent = base + L("0 שנ׳");
+  loadTick = setInterval(() => $("#loadSub").textContent = base + Math.round((Date.now() - t0) / 1000) + L(" שנ׳"), 1000);
+}
+function loadingOff() { clearInterval(loadTick); $("#loading").classList.remove("on"); }
+
+/** Copy-paste provider: shows the prompt, waits for the pasted reply. */
+function manualLLM(prompt, opt) {
+  return new Promise((ok, bad) => {
+    $("#manualWhat").textContent = opt.what || "";
+    $("#manualSize").textContent = Math.round(prompt.length / 1000) + L("K תווים");
+    $("#manualIn").value = ""; $("#manualErr").style.display = "none";
+    $("#manual").classList.add("on");
+    $("#manualCopy").onclick = async () => {
+      try { await navigator.clipboard.writeText(prompt); toast(L("ההנחיה הועתקה")); }
+      catch { const ta = document.createElement("textarea"); ta.value = prompt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast(L("ההנחיה הועתקה")); } catch { toast(L("ההעתקה נחסמה, השתמש ב'הורד כקובץ'")); } ta.remove(); }
+    };
+    $("#manualDl").onclick = () => download("exam-prompt.txt", prompt, "text/plain");
+    $("#manualLoad").onclick = () => $("#manualFile").click();
+    $("#manualFile").onchange = async () => { const f = $("#manualFile").files[0]; if (f) $("#manualIn").value = await readText(f); $("#manualFile").value = ""; };
+    $("#manualCancel").onclick = () => { $("#manual").classList.remove("on"); bad(new UserCancel()); };
+    $("#manualOk").onclick = () => {
+      const v = $("#manualIn").value;
+      try { parseJSON(v); $("#manual").classList.remove("on"); ok(v); }
+      catch (e) { $("#manualErr").textContent = L("לא הצלחתי לקרוא JSON מהטקסט: ") + e.message + L(". ודא שהעתקת את כל התשובה."); $("#manualErr").style.display = ""; }
+    };
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Exercise packs: a ready blueprint per known exercise (parts, spec summary,
+   focus areas, edge cases, real-exam patterns, seed questions).
+   Source of truth: exercises/<id>/pack.json, embedded by scripts/build.py.
+   ══════════════════════════════════════════════════════════════════ */
+const PACKS = (() => { try { return JSON.parse($("#packs-data").textContent) || []; } catch { return []; } })();
+/** Pick the UI-language variant of a {he, en} field. */
+function pk(o) { return o && typeof o === "object" ? (o[UILANG] || o.he || o.en || "") : (o || ""); }
+const PACKS_URL = "https://raw.githubusercontent.com/Royc4515/oral-exam-simulator/main/skills/oral-exam/packs/";
+/** Add or replace packs; a pack only wins when its "updated" date is newer, so an old download never overrides a newer page. */
+function mergePacks(list) {
+  let changed = 0;
+  for (const p of list) {
+    if (!p || typeof p.id !== "string" || !p.title || !["ready", "coming_soon"].includes(p.status)) continue;
+    if (p.status === "ready" && !(Array.isArray(p.parts) && p.parts.length && Array.isArray(p.expected_files))) continue;
+    const i = PACKS.findIndex(x => x.id === p.id);
+    if (i < 0) { PACKS.push(p); changed++; }
+    else if (String(p.updated || "") > String(PACKS[i].updated || "")) { PACKS[i] = p; changed++; }
+  }
+  PACKS.sort((a, b) => a.id.localeCompare(b.id));
+  return changed;
+}
+/** Fetch the published pack list and pull in anything new or updated (needs the repo to be public). */
+async function updatePacks() {
+  const btn = $("#packUpdate"); btn.disabled = true;
+  try {
+    const r = await fetch(PACKS_URL + "index.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(String(r.status));
+    const idx = await r.json();
+    const stale = (idx.packs || []).filter(e => { const cur = PACKS.find(p => p.id === e.id); return !cur || String(e.updated) > String(cur.updated || ""); });
+    const got = [];
+    for (const e of stale) {
+      if (!e.file) { got.push({ ...e, parts: [], seed_questions: [], known_patterns: [] }); continue; }
+      const pr = await fetch(PACKS_URL + encodeURIComponent(e.file), { cache: "no-store" });
+      if (pr.ok) got.push(await pr.json());
+    }
+    const n = mergePacks(got);
+    if (n) { const kept = store.get("packs", []).filter(p => !got.some(g => g.id === p.id)); store.set("packs", [...kept, ...got]); }
+    renderPackSelect(); renderPackInfo();
+    toast(n ? L("עודכנו תרגילים:") + " " + n : L("רשימת התרגילים כבר מעודכנת"));
+  } catch {
+    toast(L("העדכון נכשל. בגרסה שבאתר (GitHub Pages) הרשימה תמיד מעודכנת."), 5000);
+  } finally { btn.disabled = false; }
+}
+function currentPack() { return PACKS.find(p => p.id === $("#pack").value && p.status === "ready") || null; }
+function baseName(path) { return path.split("/").pop(); }
+function renderPackSelect() {
+  const sel = $("#pack"), v = sel.value || store.get("settings", {}).pack || "";
+  sel.innerHTML = `<option value="">${esc(L("תרגיל אחר: מעלים את המטלה בעצמכם"))}</option>` +
+    PACKS.map(p => `<option value="${esc(p.id)}"${p.status === "ready" ? "" : " disabled"}>${esc(pk(p.course) + " · " + pk(p.title))}</option>`).join("");
+  sel.value = PACKS.some(p => p.id === v && p.status === "ready") ? v : "";
+}
+function renderPackInfo() {
+  const p = currentPack();
+  $("#packHint").textContent = p ? L("החבילה כוללת את דרישות המטלה, נקודות מיקוד וסוגי שאלות מבחינות קודמות. מעלים רק את הקוד שהגשתם.") : L("בחרו תרגיל מוכן, או העלו את קובצי המטלה בעצמכם.");
+  $("#assignNote").textContent = p ? pk(p.official_assignment) : "";
+  $("#assignBox").open = !p || S.assign.length > 0;
+  $("#assignSummary").textContent = p ? L("הוראות המטלה הרשמיות (לא חובה: הדרישות כבר בחבילה)") : L("הוראות המטלה (חובה בתרגיל שאין לו חבילה)");
+  $("#packInfo").innerHTML = p ? `<div class="small"><b>${esc(L("חלקי המטלה:"))}</b></div><ul class="tight small">${p.parts.map(x => `<li>${esc(pk(x.title))}</li>`).join("")}</ul>` : "";
+  renderExpected();
+}
+/** Show which expected files are uploaded (never blocks: students may have renamed files). */
+function renderExpected() {
+  const p = currentPack(), box = $("#expectedFiles");
+  if (!p) { box.innerHTML = ""; return; }
+  const have = new Set(S.code.map(f => baseName(f.path)));
+  box.innerHTML = `<span class="small muted">${esc(L("קבצים צפויים:"))}</span> ` + p.expected_files.map(f => `<span class="pill ${have.has(f) ? "ok" : "warn"}" dir="ltr">${have.has(f) ? "✓" : "✗"} ${esc(f)}</span>`).join(" ") +
+    (p.optional_files || []).map(f => ` <span class="pill" dir="ltr">${have.has(f) ? "✓ " : ""}${esc(f)} (${esc(L("לא חובה"))})</span>`).join("");
+}
+function missingExpected() { const p = currentPack(); if (!p) return []; const have = new Set(S.code.map(f => baseName(f.path))); return p.expected_files.filter(f => !have.has(f)); }
+/** The pack as plain text for the examiner prompt (always English: the prompt language). */
+function packBlock(p) {
+  const en = o => (o && typeof o === "object") ? (o.en || o.he || "") : (o || "");
+  return `<exercise_pack id="${p.id}">
+This is a KNOWN exercise. Use this blueprint to aim the questions: the parts, the spec summary, the focus areas, the edge cases, the patterns seen in real exams and the seed templates. Every question must still be anchored to the student's ACTUAL code and quote it exactly. Adapt seed templates to the student's implementation and skip any seed that does not apply to their code. If the official assignment text is also provided, it wins over this summary.
+Course: ${en(p.course)} · ${en(p.title)} · ${en(p.term)}
+Language: ${p.language}
+Expected files: ${p.expected_files.join(", ")}${(p.optional_files || []).length ? " (optional: " + p.optional_files.join(", ") + ")" : ""}
+Exam format: ${p.exam_format ? `${p.exam_format.questions} questions, ${p.exam_format.minutes} minutes. ${p.exam_format.notes || ""}` : "unknown"}
+General rules: ${p.global_rules || ""}
+
+${p.parts.map(x => `PART ${x.id} (${x.files.join(", ")}): ${en(x.title)}
+Spec: ${x.spec}
+Focus areas:
+${x.focus.map(f => "- " + f).join("\n")}
+Edge cases from the spec: ${x.edge_cases.join("; ")}`).join("\n\n")}
+
+Patterns from real exams:
+${(p.known_patterns || []).map(k => "- " + k).join("\n") || "- (none collected yet)"}
+
+Seed question templates (adapt, do not copy):
+${(p.seed_questions || []).map(q => `- [${q.part}/${q.type}] ${q.template}`).join("\n")}
+</exercise_pack>`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Prompts
+   ══════════════════════════════════════════════════════════════════ */
+function numbered(f) { return f.text.split("\n").map((l, i) => String(i + 1).padStart(4) + "| " + l).join("\n"); }
+function contextBlock() {
+  const s = settings();
+  const assign = S.assign.map(f => `=== ASSIGNMENT FILE: ${f.name} ===\n${f.text}`).join("\n\n") + ($("#pasteAssign").value.trim() ? "\n\n=== ASSIGNMENT (pasted) ===\n" + $("#pasteAssign").value.trim() : "");
+  const code = S.code.map(f => `=== STUDENT FILE: ${f.path} (${f.text.split("\n").length} lines) ===\n${numbered(f)}`).join("\n\n");
+  return `${$("#tpl-examiner").textContent.trim()}
+
+OUTPUT LANGUAGE: write every human-readable string (questions, answers, feedback) in ${s.lang === "he" ? "Hebrew. Keep code, identifiers, flags, commands and file names in English inside `backticks`" : "English"}.
+
+<assignment>
+${assign.trim() || (currentPack() ? "(The official assignment text was not uploaded. Rely on the exercise pack below.)" : "")}
+</assignment>
+${currentPack() ? "\n" + packBlock(currentPack()) + "\n" : ""}
+
+<student_code>
+${code}
+</student_code>
+${s.pastFeedback ? `\n<previous_exam_feedback>\nFeedback this student received in a previous real oral exam. Use it to target the same kinds of weak spots (not the same questions).\n${s.pastFeedback}\n</previous_exam_feedback>\n` : ""}`;
+}
+const Q_SHAPE = `{"id":"q1","part":"P1","type":"TRACE|MECHANISM|MUTATION|DELETION|WHY|DESIGN","difficulty":1-3,"concept":"2-5 word tag","refs":[{"file":"exact path from the listing","start":12,"end":30,"focus":[25]}],"question":"the question text","expected_points":["each key point a full answer must contain"],"model_answer":"a full-marks answer, 4-10 sentences","common_mistakes":["typical wrong or vague answers"]}`;
+
+function planPrompt(n, avoid) {
+  return `${contextBlock()}
+TASK
+1. Identify the parts of the assignment (usually numbered parts/sections) and which student files implement each.
+2. Build a pool of ${n} oral-exam questions on THIS student's code, following every rule above.
+   - Spread them evenly across the parts. For each part include different types and difficulties.
+   - refs: the block of lines the question is about (start..end, keep it under ~40 lines) and focus = the 1-3 exact lines being asked about. A question may have up to 3 refs (e.g. two places that share a function).
+   - Order the pool so that the first item of each part is a good opening question (difficulty 2).
+${avoid.length ? `   - The student already practiced these questions; do NOT repeat them or ask about the exact same mechanism in the same way:\n${avoid.map(q => "     * " + q.slice(0, 220)).join("\n")}\n` : ""}
+Reply with ONLY this JSON:
+{"parts":[{"id":"P1","title":"short title","files":["path"]}],"pool":[${Q_SHAPE}, ...]}`;
+}
+function nextPrompt(run) {
+  const k = run.asked.length + 1;
+  const pool = run.pool.filter(q => !run.asked.some(a => a.q.id === q.id)).map(({ model_answer, common_mistakes, ...q }) => q);
+  return `${contextBlock()}
+THE EXAM IS IN PROGRESS. Parts: ${JSON.stringify(run.parts)}
+Questions asked so far and the student's answers:
+${run.asked.map((a, i) => `Q${i + 1} [${a.q.part}/${a.q.type}/${a.q.concept}]: ${a.q.question}\nExpected: ${a.q.expected_points.join(" | ")}\nStudent answer: ${a.answer || "(empty)"}`).join("\n\n")}
+
+Unused question pool: ${JSON.stringify(pool)}
+
+TASK: choose question ${k} of ${run.total}.
+- Prefer a part that has not been covered yet.
+- Adapt like a real examiner: if the last answer was vague or wrong about a mechanism, probe a closely related mechanism elsewhere in the code (never repeat the same question); if it was precise, go harder (difficulty 3).
+- You may take a pool question as-is, tweak it, or write a new one in the same shape. refs must point at real lines in the listing.
+Reply with ONLY this JSON:
+{"last_answer_assessment":"one sentence","why_this_question":"one sentence","question":${Q_SHAPE}}`;
+}
+function gradeExamPrompt(run, withCode) {
+  return `${contextBlock()}
+THE EXAM IS OVER. Grade it strictly using the GRADING STANDARD.
+${run.asked.map((a, i) => `--- Q${i + 1} [${a.q.type}] (refs: ${a.q.refs.map(r => r.file + ":" + r.start + "-" + r.end).join(", ")})\nQuestion: ${a.q.question}\nExpected points: ${JSON.stringify(a.q.expected_points)}\nStudent answer: ${a.answer ? a.answer : "(no answer - time ran out or left empty)"}`).join("\n\n")}
+
+${withCode ? `ALSO grade CODE QUALITY (0-100) of the submission against the assignment requirements: correctness of every required behavior and edge case, output format, error handling, structure and readability. Only claim a correctness bug if you can name a concrete input that triggers it; if you find no real bugs, score 90-100 and mention one small optional improvement.` : "Do not grade code quality (set code_quality_score to null)."}
+
+Reply with ONLY this JSON:
+{"per_question":[{"n":1,"score":0,"correct_points":["..."],"missed_points":["..."],"errors":["wrong statements in the answer"],"feedback":"2-4 sentences","model_answer":"full-marks answer"}],
+ "oral_score":0,
+ "oral_feedback":"one paragraph in the voice of the real exam email: start with what the student clearly knew, then for each question what stayed general / was reversed / was wrong, and what to review (name the concept or section)",
+ "code_quality_score":0,
+ "code_quality_feedback":"one paragraph",
+ "code_issues":[{"file":"","line":0,"issue":"","input":""}],
+ "review_topics":["short list of concepts to go over before the real exam"]}
+oral_score = the rounded average of the per-question scores.`;
+}
+function gradeOnePrompt(q, answer) {
+  return `${contextBlock()}
+PRACTICE MODE. Grade one answer strictly using the GRADING STANDARD.
+Question [${q.type}] (refs: ${q.refs.map(r => r.file + ":" + r.start + "-" + r.end).join(", ")}): ${q.question}
+Expected points: ${JSON.stringify(q.expected_points)}
+Student answer: ${answer || "(empty)"}
+
+Reply with ONLY this JSON:
+{"score":0,"correct_points":["..."],"missed_points":["..."],"errors":["..."],"feedback":"2-4 sentences, concrete, include a way to verify (command / line to look at)","follow_up":"one follow-up question the examiner might ask next"}`;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Demo provider (no AI) - builds plausible questions from the uploaded files
+   ══════════════════════════════════════════════════════════════════ */
+async function mockLLM(prompt, opt) {
+  await new Promise(r => setTimeout(r, 700));
+  const pick = (f, re) => { const lines = f.text.split("\n"); const i = lines.findIndex(l => re.test(l)); return i < 0 ? Math.min(5, lines.length) : i + 1; };
+  const mk = (i, f, type) => {
+    const n = f.text.split("\n").length;
+    const at = [pick(f, /sort|if |while|for |case|return|exit/), pick(f, /\$\(\(|printf|echo|read /), pick(f, /function|\(\)\s*\{|def |void |int /)][i % 3];
+    const line = (f.text.split("\n")[at - 1] || "").trim();
+    const q = {
+      TRACE: `${L("ב-`")}${f.path}${L("`, תאר מה הקוד שלך עושה כשמגיעים לשורה")} ${at} ${L("עם קלט ריק או קלט שמכיל רק כותרת. מה יודפס, לאיזה ערוץ, ומה קוד היציאה?")}`,
+      MUTATION: `${L("בשורה")} ${at} ${L("כתבת `")}${line.slice(0, 70)}${L("`. נניח שמוחקים או משנים את החלק הזה. מה ישתנה בפלט, ובאיזה קלט ההבדל יראה?")}`,
+      WHY: `${L("למה בחרת לממש את הקטע המסומן ב-`")}${f.path}${L("` בצורה הזו? מה החלופה, ומה היה נשבר איתה?")}`
+    }[type];
+    return { id: "q" + (i + 1), part: "P" + (1 + (i % Math.max(1, Math.min(3, S.code.length)))), type, difficulty: 2, concept: L("דמו"), refs: [{ file: f.path, start: Math.max(1, at - 4), end: Math.min(n, at + 6), focus: [at] }], question: q, expected_points: [L("(בדמו אין תשובה אמיתית)")], model_answer: L("במצב דמו אין AI, אז אין תשובה לדוגמה. בחר ספק AI כדי לקבל שאלות ומשוב אמיתיים."), common_mistakes: [] };
+  };
+  const types = ["TRACE", "MUTATION", "WHY"];
+  if (opt.purpose === "plan" || opt.purpose === "more") {
+    const files = S.code.length ? S.code : [{ path: "code", text: "" }];
+    const pool = Array.from({ length: opt.n || 9 }, (_, i) => mk(i, files[i % files.length], types[i % 3]));
+    return JSON.stringify({ parts: files.slice(0, 3).map((f, i) => ({ id: "P" + (i + 1), title: f.path, files: [f.path] })), pool });
+  }
+  if (opt.purpose === "next") { const run = S.run; const q = run.pool.find(x => !run.asked.some(a => a.q.id === x.id)); return JSON.stringify({ last_answer_assessment: L("דמו"), why_this_question: L("דמו"), question: q }); }
+  if (opt.purpose === "grade") { const run = S.run; return JSON.stringify({ per_question: run.asked.map((a, i) => ({ n: i + 1, score: a.answer ? 60 : 0, correct_points: [], missed_points: [L("במצב דמו אין בדיקה אמיתית")], errors: [], feedback: L("זה מצב דמו. בחר ספק AI כדי לקבל ציון ומשוב אמיתיים."), model_answer: "-" })), oral_score: 0, oral_feedback: L("מצב דמו: אין ציון אמיתי."), code_quality_score: 0, code_quality_feedback: L("מצב דמו."), code_issues: [], review_topics: [] }); }
+  if (opt.purpose === "one") return JSON.stringify({ score: 50, correct_points: [], missed_points: [L("מצב דמו")], errors: [], feedback: L("מצב דמו: בחר ספק AI כדי לקבל משוב אמיתי."), follow_up: "" });
+  return "{}";
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Normalizing model output (never trust line numbers / file names blindly)
+   ══════════════════════════════════════════════════════════════════ */
+function lineCount(f) { const n = f.text.split("\n").length; return f.text.endsWith("\n") ? n - 1 : n; }
+function findFile(name) {
+  if (!name) return S.code[0];
+  const n = String(name).replace(/^\.?\//, "");
+  return S.code.find(f => f.path === n) || S.code.find(f => f.path.endsWith("/" + n) || n.endsWith("/" + f.path)) || S.code.find(f => f.path.split("/").pop() === n.split("/").pop()) || S.code[0];
+}
+function normQ(q, i) {
+  q = q && typeof q === "object" ? q : {};
+  const refs = (Array.isArray(q.refs) ? q.refs : []).slice(0, 3).map(r => {
+    const f = findFile(r.file), len = f ? lineCount(f) : 1;
+    let start = parseInt(r.start) || 1, end = parseInt(r.end) || start;
+    if (start > len || start < 1) { start = 1; end = Math.min(len, 20); }     // hallucinated range
+    start = clamp(start, 1, len); end = clamp(Math.max(end, start), start, Math.min(len, start + 80));
+    const focus = (Array.isArray(r.focus) ? r.focus : []).map(x => parseInt(x)).filter(x => x >= 1 && x <= len);
+    return { file: f ? f.path : "", start, end, focus };
+  });
+  if (!refs.length && S.code[0]) refs.push({ file: S.code[0].path, start: 1, end: 1, focus: [] });
+  return {
+    id: String(q.id || "q" + (i + 1)) + "_" + Math.random().toString(36).slice(2, 6), part: String(q.part || "P1"), type: String(q.type || "WHY").toUpperCase(), difficulty: +q.difficulty || 2,
+    concept: String(q.concept || ""), refs, question: String(q.question || L("(שאלה ריקה)")),
+    expected_points: Array.isArray(q.expected_points) ? q.expected_points.map(String) : [], model_answer: String(q.model_answer || ""), common_mistakes: Array.isArray(q.common_mistakes) ? q.common_mistakes.map(String) : []
+  };
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Code viewer (tabs + highlighted lines)
+   ══════════════════════════════════════════════════════════════════ */
+class CodeViewer {
+  constructor(root) {
+    this.root = root; this.cache = {}; this.refs = []; this.cur = null;
+    root.innerHTML = `<div class="cv-tabs"></div><div class="cv-tools"><span class="cv-path"></span><button class="btn small ghost cv-back" style="display:none">${L("↩ חזרה לקטע המסומן")}</button></div><div class="cv-body"></div>`;
+    this.tabs = $(".cv-tabs", root); this.body = $(".cv-body", root); this.pathEl = $(".cv-path", root); this.backBtn = $(".cv-back", root);
+    this.backBtn.onclick = () => this.gotoRef(0);
+  }
+  lines(f) {
+    if (this.cache[f.path]) return this.cache[f.path];
+    const lang = langOf(f.path), src = f.text.split("\n");
+    let html = null;
+    try {
+      if (window.hljs && lang !== "plaintext" && hljs.getLanguage(lang)) {
+        // highlight the whole file once, then split per line, closing/reopening spans at each newline
+        const out = hljs.highlight(f.text, { language: lang, ignoreIllegals: true }).value;
+        html = []; let cur = ""; const stack = []; const re = /(<span[^>]*>)|(<\/span>)|(\n)|([^<\n]+)|(<)/g; let m;
+        while ((m = re.exec(out))) {
+          if (m[1]) { stack.push(m[1]); cur += m[1]; }
+          else if (m[2]) { stack.pop(); cur += m[2]; }
+          else if (m[3]) { cur += "</span>".repeat(stack.length); html.push(cur); cur = stack.join(""); }
+          else cur += m[0];
+        }
+        html.push(cur);
+        if (html.length !== src.length) html = null;
+      }
+    } catch { html = null; }
+    if (!html) html = src.map(esc);
+    return this.cache[f.path] = html;
+  }
+  setRefs(refs) { this.refs = refs || []; this.renderTabs(); this.gotoRef(0); }
+  renderTabs() {
+    const withRefs = new Set(this.refs.map(r => r.file));
+    this.tabs.innerHTML = S.code.map(f => `<button data-p="${esc(f.path)}" class="${withRefs.has(f.path) ? "has" : ""} ${this.cur === f.path ? "on" : ""}">${esc(f.path)}</button>`).join("");
+    $$("button", this.tabs).forEach(b => b.onclick = () => this.open(b.dataset.p));
+  }
+  open(path, scrollLine) {
+    const f = S.code.find(x => x.path === path) || S.code[0]; if (!f) return;
+    this.cur = f.path;
+    const hl = new Set(), fo = new Set();
+    this.refs.filter(r => r.file === f.path).forEach(r => { for (let i = r.start; i <= r.end; i++) hl.add(i); r.focus.forEach(x => fo.add(x)); });
+    this.body.innerHTML = this.lines(f).map((h, i) => `<div class="ln${hl.has(i + 1) ? " hl" : ""}${fo.has(i + 1) ? " focus" : ""}" data-n="${i + 1}"><span class="no">${i + 1}</span><span class="tx">${h || " "}</span></div>`).join("");
+    $$("button", this.tabs).forEach(b => b.classList.toggle("on", b.dataset.p === f.path));
+    this.pathEl.textContent = f.path + " · " + lineCount(f) + " lines";
+    this.backBtn.style.display = this.refs.length && !this.refs.some(r => r.file === f.path) ? "" : "none";
+    const target = scrollLine || (this.refs.find(r => r.file === f.path) || {}).start;
+    this.scrollTo(target);
+  }
+  scrollTo(line) {
+    const go = () => {
+      const el = line && this.body.querySelector(`[data-n="${Math.max(1, line - 3)}"]`);
+      this.body.scrollTop = el ? this.body.scrollTop + el.getBoundingClientRect().top - this.body.getBoundingClientRect().top : 0;
+    };
+    go(); requestAnimationFrame(go); // second pass after layout settles (screen just became visible)
+  }
+  gotoRef(i) { const r = this.refs[i]; r ? this.open(r.file, r.start) : this.open(this.cur || (S.code[0] || {}).path); }
+}
+function renderRefChips(el, viewer, refs) {
+  el.innerHTML = refs.map((r, i) => `<button data-i="${i}">${esc(r.file)} : ${r.start}${r.end > r.start ? "–" + r.end : ""}</button>`).join("");
+  $$("button", el).forEach(b => b.onclick = () => viewer.gotoRef(+b.dataset.i));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Pre-flight
+   ══════════════════════════════════════════════════════════════════ */
+function totalChars() { return S.code.reduce((a, f) => a + f.text.length, 0) + S.assign.reduce((a, f) => a + f.text.length, 0) + $("#pasteAssign").value.length; }
+function validateSetup() {
+  const s = settings(), P = PROVIDERS[s.provider], errs = [];
+  if (!S.assign.length && !$("#pasteAssign").value.trim() && !currentPack()) errs.push(L("לא הועלו קובצי מטלה"));
+  if (!S.code.length) errs.push(L("לא הועלה קוד"));
+  if (P.key && !s.apiKey && s.provider !== "compat") errs.push(L("חסר מפתח API"));
+  if (s.provider === "compat" && !s.baseUrl) errs.push(L("חסרה כתובת בסיס"));
+  if ((s.provider === "compat") && !s.model) errs.push(L("חסר שם מודל"));
+  if (s.provider === "claude-app" && !S.sample) errs.push(L("החיבור ל-Claude זמין רק כשהכלי פתוח בתוך claude.ai"));
+  if (totalChars() > 400000) errs.push(L("הקבצים גדולים מדי (") + Math.round(totalChars() / 1000) + L("K תווים). הסר קבצים שלא הגשת."));
+  const e = $("#setupErr"); e.style.display = errs.length ? "" : "none"; e.textContent = errs.join(" · ");
+  return !errs.length;
+}
+function codeKey() { return hash(S.code.map(f => f.path + "\n" + f.text).join("\n")); }
+function avoidList() { return (store.get("asked", {})[codeKey()] || []).slice(-30); }
+function rememberAsked(qs) { const all = store.get("asked", {}), k = codeKey(); all[k] = [...(all[k] || []), ...qs.map(q => q.question)].slice(-60); store.set("asked", all); }
+
+/* ══════════════════════════════════════════════════════════════════
+   Chat path: one paste. Builds the whole exam (examiner + exercise + numbered code)
+   as one prompt, copies it, and the link opens the student's own chat in a new tab.
+   ══════════════════════════════════════════════════════════════════ */
+function validateChat() {
+  const errs = [];
+  if (!S.code.length) errs.push(L("לא הועלה קוד"));
+  if (!S.assign.length && !$("#pasteAssign").value.trim() && !currentPack()) errs.push(L("לא הועלו קובצי מטלה"));
+  if (totalChars() > 400000) errs.push(L("הקבצים גדולים מדי (") + Math.round(totalChars() / 1000) + L("K תווים). הסר קבצים שלא הגשת."));
+  const e = $("#setupErr"); e.style.display = errs.length ? "" : "none"; e.textContent = errs.join(" · ");
+  if (errs.length) e.scrollIntoView({ behavior: "smooth", block: "center" });
+  return !errs.length;
+}
+function chatPrompt() {
+  const he = settings().lang === "he";
+  return contextBlock() + "\n" + $("#tpl-chat").textContent.trim() + `
+
+THIS SESSION: the ${currentPack() ? "exercise pack" : "assignment"} and my submitted code are already included above, with line numbers. Skip step 1 and do not ask me for files. Show the rules in 3 short lines, then ask question 1 right away without waiting for "start". ${he ? "Talk to me in Hebrew." : "Talk to me in English."}`;
+}
+/** Copy synchronously inside the click, before the new tab takes focus (async clipboard can fail once focus moves). */
+function copyNow(text) {
+  const ta = document.createElement("textarea");
+  // don't touch / iOS Safari only copies from an editable, really-selected field
+  ta.value = text; ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}
+function chatClick(e) {
+  const el = e.currentTarget;
+  if (!validateChat()) { e.preventDefault(); return; }
+  saveSettings();
+  const text = chatPrompt();
+  if (!copyNow(text)) {
+    e.preventDefault();
+    $("#copyText").value = text; $("#copyOpen").href = el.href || "https://chatgpt.com/";
+    $("#copyOpen").style.display = el.href ? "" : "none";
+    $("#copyBox").classList.add("on"); $("#copyText").focus(); $("#copyText").select();
+    return;
+  }
+  toast(el.href ? L("ההנחיה הועתקה. בצ'אט שנפתח: הדביקו (Ctrl+V) ושלחו.") : L("ההנחיה הועתקה. הדביקו אותה בצ'אט חדש ושלחו."), 7000);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Agent mode. session.js (written by the agent's skill) carries the code and the
+   questions; the page runs the exam offline, the answers go back to the agent as
+   one paste, and grade.js (written by the agent) is shown as the results.
+   ══════════════════════════════════════════════════════════════════ */
+const AGENT = (() => {
+  const ses = window.ORAL_SESSION;
+  if (!ses || typeof ses !== "object" || !Array.isArray(ses.code) || !Array.isArray(ses.questions) || !ses.questions.length) return null;
+  const gr = window.ORAL_GRADE;
+  return { session: ses, grade: gr && gr.session_id === ses.id ? gr : null };
+})();
+function agentAnswersKey() { return "agentAnswers." + AGENT.session.id; }
+function agentRun(mode) {
+  const ses = AGENT.session, st = ses.settings || {};
+  const s = { ...settings(), provider: "agent", adaptive: false, numQ: ses.questions.length,
+    duration: +st.duration || 20, oralWeight: st.oralWeight != null ? +st.oralWeight : 75, lang: ses.lang || "he" };
+  const pool = (ses.pool && ses.pool.length ? ses.pool : ses.questions).map(normQ);
+  const preset = ses.questions.map(normQ);
+  return { mode, total: preset.length, asked: [], cur: 0, timeLeft: s.duration * 60, paused: true,
+    parts: ses.parts || [], pool: [...preset, ...pool.filter(p => !preset.some(q => q.question === p.question))], preset, startedAt: Date.now(), settings: s };
+}
+/** Reload-safe: a finished exam waits for grade.js instead of restarting. */
+function agentBoot() {
+  const ses = AGENT.session;
+  S.code = ses.code.map(f => ({ path: String(f.path), text: String(f.text).replace(/\r\n?/g, "\n") }));
+  if (ses.lang) $("#examLang").value = ses.lang;
+  const sel = $("#provider");
+  if (!sel.querySelector('option[value="agent"]')) sel.insertAdjacentHTML("afterbegin", `<option value="agent">${esc(L(PROVIDERS.agent.label))}</option>`);
+  sel.value = "agent"; renderProvider();
+  if (ses.pack_id && PACKS.some(p => p.id === ses.pack_id)) { $("#pack").value = ses.pack_id; renderPackInfo(); }
+  const saved = store.get(agentAnswersKey(), null);
+  if (saved && AGENT.grade) {
+    S.run = agentRun("exam"); S.student = store.get("student", { name: L("נבחן/ת") });
+    S.run.asked = S.run.preset.map((q, i) => ({ q, answer: (saved.answers[i] || {}).answer || "" }));
+    S.run.usedSec = saved.used_seconds || 0; S.run.timedOut = !!saved.timed_out;
+    S.run.grade = normalizeGrade(AGENT.grade, S.run, S.run.settings.oralWeight < 100);
+    renderResults(S.run); return;
+  }
+  if (saved) { showHandoff(saved); return; }
+  if (ses.mode === "drill") { S.run = agentRun("drill"); S.run.answers = {}; S.run.results = {}; drViewer = drViewer || new CodeViewer($("#drCode")); show("drill"); renderDrill(); return; }
+  const st = store.get("student", {}); $("#stName").value = st.name || ""; $("#stId").value = st.id || "";
+  renderPreExam(); show("instr");
+  $$("#scr-instr [data-back]").forEach(b => b.style.visibility = "hidden");
+}
+function agentAnswers(run) {
+  return { oral_exam_answers: 1, session_id: AGENT.session.id, used_seconds: run.usedSec, timed_out: !!run.timedOut,
+    answers: run.asked.map((a, i) => ({ n: i + 1, question_id: a.q.id.replace(/_[a-z0-9]{4}$/, ""), question: a.q.question, answer: a.answer })) };
+}
+function showHandoff(payload) {
+  const text = "ORAL EXAM ANSWERS - grade them with the oral-exam skill (write .oral-exam/grade.js):\n" + JSON.stringify(payload, null, 1);
+  $("#hoText").value = text; $("#hoMsg").textContent = "";
+  $("#hoCopy").onclick = () => { $("#hoText").select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} $("#hoMsg").textContent = ok ? L("הועתק. עכשיו הדביקו בצ'אט של הסוכן.") : L("סמנו את הטקסט והעתיקו (Ctrl+C)."); };
+  show("handoff");
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Front door: step 1 picks the way (agent / chat / screen); the steps after it adapt.
+   ══════════════════════════════════════════════════════════════════ */
+const AGENTS = {
+  antigravity: { dir: ".agents/skills/oral-exam",
+    he: { open: "פותחים את Antigravity ובוחרים Open Folder: התיקייה עם הקוד שהגשתם.", get: 'אין לכם? מורידים מ-<a href="https://antigravity.google" target="_blank" rel="noopener">antigravity.google</a> ומתחברים עם חשבון Google.' },
+    en: { open: "Open Antigravity and choose Open Folder: the folder with the code you submitted.", get: 'Not installed? Download it from <a href="https://antigravity.google" target="_blank" rel="noopener">antigravity.google</a> and sign in with your Google account.' } },
+  codex: { dir: ".agents/skills/oral-exam",
+    he: { open: "פותחים את התיקייה ב-VS Code עם התוסף Codex, באפליקציית Codex, או בטרמינל: <code>codex</code> בתוך התיקייה.", get: "אין לכם? מתקינים את התוסף Codex ב-VS Code, או <code>npm i -g @openai/codex</code>, ומתחברים עם חשבון ChatGPT." },
+    en: { open: "Open the folder in VS Code with the Codex extension, in the Codex app, or in a terminal: <code>codex</code> inside the folder.", get: "Not installed? Install the Codex extension in VS Code, or <code>npm i -g @openai/codex</code>, and sign in with your ChatGPT account." } },
+  claude: { dir: ".claude/skills/oral-exam",
+    he: { open: "פותחים את התיקייה ב-VS Code עם התוסף Claude Code, באפליקציית Claude, או בטרמינל: <code>claude</code> בתוך התיקייה.", get: 'אין לכם? מתקינים לפי <a href="https://code.claude.com" target="_blank" rel="noopener">code.claude.com</a> ומתחברים עם חשבון Claude.' },
+    en: { open: "Open the folder in VS Code with the Claude Code extension, in the Claude app, or in a terminal: <code>claude</code> inside the folder.", get: 'Not installed? Install it from <a href="https://code.claude.com" target="_blank" rel="noopener">code.claude.com</a> and sign in with your Claude account.' } },
+};
+let currentAgent = "codex";
+function installSentence(agent) {
+  const dir = AGENTS[agent].dir, repo = "https://github.com/Royc4515/oral-exam-simulator";
+  return UILANG === "en"
+    ? `Install the oral-exam skill from ${repo} : copy the folder skills/oral-exam from that repo to ${dir} in this project. Then read SKILL.md in that folder and give me an oral exam on the exercise in this folder.`
+    : `התקן את הסקיל oral-exam מ-${repo} : העתק את התיקייה skills/oral-exam מהריפו אל ${dir} בפרויקט הזה. אחר כך קרא את SKILL.md שבתיקייה ותבחן אותי בעל-פה על התרגיל שבתיקייה הזו.`;
+}
+function renderAgent() {
+  const a = AGENTS[currentAgent], t = a[UILANG === "en" ? "en" : "he"];
+  $$("[data-agent]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.agent === currentAgent)));
+  $("#agentOpen").innerHTML = t.open; $("#agentGet").innerHTML = t.get;
+  // don't touch / URL and paths are isolated so the Hebrew sentence keeps its order; textContent (what gets copied) stays plain
+  $("#installText").innerHTML = esc(installSentence(currentAgent)).replace(/(https?:\/\/\S+|[.\w-]+\/[\w./-]+|SKILL\.md)/g, '<bdi dir="ltr" class="ltr">$1</bdi>');
+  $("#askText").textContent = L("תבחן אותי בעל-פה");
+}
+function setVia(via, scroll) {
+  const root = $("#scr-setup");
+  root.dataset.via = via || "";
+  $$(".via").forEach(b => b.setAttribute("aria-checked", String(b.dataset.via === via)));
+  $("#setupErr").style.display = "none";
+  try { store.set("via", via || ""); } catch {}
+  updateSteps();
+  if (scroll && via) {
+    const next = $(via === "agent" ? "#stepAgent" : "#packCard");
+    requestAnimationFrame(() => { const r = next.getBoundingClientRect(); if (r.top > innerHeight * .6) next.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  }
+}
+/** Mark finished steps and renumber the visible ones. */
+function updateSteps() {
+  const via = $("#scr-setup").dataset.via;
+  $("#stepVia").classList.toggle("done", !!via);
+  $("#stepAgent").classList.toggle("done", false);
+  $("#packCard").classList.toggle("done", !!currentPack() || S.assign.length > 0 || !!$("#pasteAssign").value.trim());
+  $("#codeCard").classList.toggle("done", S.code.length > 0 && missingExpected().length === 0);
+  let n = 0;
+  $$("#scr-setup .step").forEach(st => { if (getComputedStyle(st).display !== "none") { const num = $("[data-num]", st); if (num) num.textContent = String(++n); } });
+}
+function copyFrom(btn) {
+  const text = $("#" + btn.dataset.copy).textContent;
+  const ok = copyNow(text);
+  const label = btn.textContent;
+  btn.textContent = ok ? L("הועתק ✓") : L("סמנו והעתיקו");
+  btn.classList.toggle("copied", ok);
+  setTimeout(() => { btn.textContent = label; btn.classList.remove("copied"); }, 1600);
+  if (!ok) { const r = document.createRange(); r.selectNodeContents($("#" + btn.dataset.copy)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+}
+function initFrontDoor() {
+  // phones can't run coding agents: lead with the chat path there
+  if (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700) $("#scr-setup").classList.add("phone");
+  $$(".via").forEach(b => b.onclick = () => setVia(b.dataset.via, true));
+  $$("[data-agent]").forEach(b => b.onclick = () => { currentAgent = b.dataset.agent; try { store.set("agent", currentAgent); } catch {} renderAgent(); });
+  $$("[data-copy]").forEach(b => b.onclick = () => copyFrom(b));
+  $("#pasteAssign").addEventListener("input", updateSteps);
+  currentAgent = AGENTS[store.get("agent", "")] ? store.get("agent", "") : "codex";
+  renderAgent();
+  const q = new URLSearchParams(location.search);
+  const via = ["agent", "chat", "screen"].includes(q.get("via")) ? q.get("via") : q.get("ai") ? "screen" : store.get("via", "");
+  setVia(["agent", "chat", "screen"].includes(via) ? via : "", false);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   EXAM flow: identity → check → instructions → questions → grading
+   ══════════════════════════════════════════════════════════════════ */
+let camStream = null;
+function stopCam() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } $("#camWrap").style.display = "none"; $("#camBtn").textContent = L("הפעל מצלמה"); }
+$("#camBtn").onclick = async () => {
+  if (camStream) return stopCam();
+  try { camStream = await navigator.mediaDevices.getUserMedia({ video: true }); $("#cam").srcObject = camStream; $("#camWrap").style.display = ""; $("#camBtn").textContent = L("כבה מצלמה"); }
+  catch { toast(L("המצלמה לא זמינה כאן. אפשר להמשיך בלעדיה.")); }
+};
+$("#goExam").onclick = () => {
+  if (!validateSetup()) return; saveSettings();
+  const st = store.get("student", {}); $("#stName").value = st.name || ""; $("#stId").value = st.id || "";
+  renderPreExam(); show("instr");
+};
+$$("[data-back]").forEach(b => b.onclick = () => { stopCam(); show("setup"); });
+
+/** One screen before the exam: submission check + rules. Start stays disabled if a check fails. */
+function renderPreExam() {
+  const s = settings(), P = PROVIDERS[s.provider];
+  const items = [
+    [L("תרגיל"), currentPack() ? pk(currentPack().course) + " · " + pk(currentPack().title) : L("תרגיל אחר (העלאה ידנית)"), true],
+    [L("קובצי מטלה"), (S.assign.length ? S.assign.map(f => f.name).join(", ") : $("#pasteAssign").value.trim() ? L("טקסט מודבק") : L("מחבילת התרגיל")), true],
+    [L("קוד שהוגש"), S.code.length + L(" קבצים · ") + S.code.reduce((a, f) => a + f.text.split("\n").length, 0) + L(" שורות") + (missingExpected().length ? " · " + L("חסרים:") + " " + missingExpected().join(", ") : ""), true],
+    [L("חיבור ל-AI"), AGENT ? L("הסוכן שלך הכין את השאלות ויבדוק את התשובות") : L(P.label).split(" (")[0] + (P.model !== false && s.model ? " · " + s.model : ""), true],
+    [L("גודל הקשר"), Math.round(totalChars() / 1000) + L("K תווים") + (totalChars() > 200000 ? L(" (גדול, עלול להיות איטי)") : ""), totalChars() <= 400000]
+  ];
+  $("#checklist").innerHTML = items.map(([t, d, ok]) => `<li><span class="ic">${ok ? '<span style="color:var(--ok)">✓</span>' : '<span style="color:var(--bad)">✗</span>'}</span><div><b>${esc(t)}</b><div class="small muted">${esc(d)}</div></div></li>`).join("");
+  $("#startExam").disabled = !items.every(i => i[2]);
+  const rules = [
+    `${L("הבחינה כוללת")} <b>${s.numQ} ${L("שאלות")}</b> ${L("על הקוד שהגשת. משך כולל:")} <b>${s.duration} ${L("דקות")}</b>.`,
+    `${L("השאלות מוצגות אחת-אחת.")}${s.allowBack ? L(" אפשר לחזור לשאלה קודמת.") : L(" <b>אחרי מעבר לשאלה הבאה אי אפשר לחזור.</b>")}`,
+    L("בצד אחד מוצג הקוד שלך, והשורות שעליהן שואלים מסומנות בצהוב. אפשר לעבור בין הקבצים בלשוניות."),
+    L("כתוב את התשובה בתיבה. ענה במשפטים מלאים, עם שמות הפונקציות, המשתנים והדגלים מהקוד שלך."),
+    L("כשהזמן נגמר, התשובה הנוכחית נשמרת והבחינה מסתיימת. שאלות שלא נענו מקבלות 0."),
+    s.oralWeight < 100 ? `${L("הציון:")} ${s.oralWeight}${L("% הגנה בעל-פה +")} ${100 - s.oralWeight}${L("% איכות הקוד.")}` : L("הציון: 100% הגנה בעל-פה."),
+    s.adaptive ? L("השאלה הבאה נבחרת לפי התשובה הקודמת. בזמן שה-AI מכין אותה הטיימר עוצר.") : L("השאלות נבחרות מראש, אחת לכל חלק של המטלה.")
+  ];
+  $("#rules").innerHTML = rules.map(r => `<li>${r}</li>`).join("");
+}
+
+let exViewer = null, timerH = null;
+$("#startExam").onclick = () => {
+  S.student = { name: $("#stName").value.trim() || L("נבחן/ת"), id: $("#stId").value.trim() };
+  store.set("student", S.student); stopCam(); startExam();
+};
+async function startExam() {
+  if (AGENT) {
+    S.run = agentRun("exam");
+    exViewer = exViewer || new CodeViewer($("#exCode"));
+    $("#exWho").textContent = S.student.name; show("exam");
+    addQuestion(S.run.preset[0]); renderExamQ(); resumeTimer(); return;
+  }
+  const s = settings();
+  S.run = { mode: "exam", total: s.numQ, asked: [], cur: 0, timeLeft: s.duration * 60, paused: true, parts: [], pool: [], startedAt: Date.now(), settings: s };
+  try {
+    const plan = await askJSON(planPrompt(Math.max(9, s.numQ * 3), avoidList()), { purpose: "plan", n: Math.max(9, s.numQ * 3), effort: "medium", msg: L("המערכת קוראת את הקוד ומכינה שאלות..."), sub: L("בדרך כלל 30-90 שניות"), what: L("שלב 1: הכנת מאגר שאלות על הקוד שלך.") });
+    S.run.parts = Array.isArray(plan.parts) && plan.parts.length ? plan.parts : [{ id: "P1", title: "", files: S.code.map(f => f.path) }];
+    S.run.pool = (plan.pool || []).map(normQ);
+    if (!S.run.pool.length) throw new Error(L("ה-AI לא החזיר שאלות"));
+  } catch (e) { return handleErr(e, "setup"); }
+  exViewer = exViewer || new CodeViewer($("#exCode"));
+  $("#exWho").textContent = S.student.name;
+  show("exam");
+  addQuestion(pickLocal(S.run, 0));
+  renderExamQ(); resumeTimer();
+}
+/** Pick a pool question for slot k without calling the AI: rotate parts, prefer difficulty 2. */
+function pickLocal(run, k) {
+  if (run.preset && run.preset[k]) return run.preset[k];   // agent mode: the agent already chose the order
+  const used = new Set(run.asked.map(a => a.q.id));
+  const free = run.pool.filter(q => !used.has(q.id));
+  const coveredParts = new Set(run.asked.map(a => a.q.part));
+  const partOrder = run.parts.map(p => p.id);
+  const targetPart = partOrder.find(p => !coveredParts.has(p)) || partOrder[k % partOrder.length];
+  const inPart = free.filter(q => q.part === targetPart);
+  const cands = inPart.length ? inPart : free;
+  const usedTypes = new Set(run.asked.map(a => a.q.type));
+  cands.sort((a, b) => (usedTypes.has(a.type) - usedTypes.has(b.type)) || (Math.abs(a.difficulty - 2) - Math.abs(b.difficulty - 2)));
+  return cands[0] || run.pool[0];
+}
+function addQuestion(q, why) { S.run.asked.push({ q, answer: "", why: why || "", t0: Date.now() }); S.run.cur = S.run.asked.length - 1; }
+function renderExamQ() {
+  const run = S.run, a = run.asked[run.cur], s = run.settings;
+  $("#exQTitle").textContent = `${L("שאלה")} ${run.cur + 1} ${L("מתוך")} ${run.total}`;
+  $("#exQType").textContent = L(T.type[a.q.type]) || a.q.type;
+  const qt = $("#exQText"); qt.innerHTML = md(a.q.question); qt.classList.remove("flash"); void qt.offsetWidth; qt.classList.add("flash");
+  $("#exAnswer").value = a.answer; updateCount();
+  $("#exDots").innerHTML = Array.from({ length: run.total }, (_, i) => `<span class="${i === run.cur ? "cur" : i < run.asked.length && run.asked[i].answer ? "done" : ""}">${i + 1}</span>`).join("");
+  $("#exNext").textContent = run.cur + 1 >= run.total ? L("סיים והגש") : L("לשאלה הבאה");
+  $("#exPrev").style.visibility = s.allowBack && run.cur > 0 ? "visible" : "hidden";
+  exViewer.setRefs(a.q.refs);
+  renderRefChips($("#exRefs"), exViewer, a.q.refs);
+  $("#exAnswer").focus();
+}
+function updateCount() { $("#exCount").textContent = words($("#exAnswer").value) + L(" מילים"); }
+$("#exAnswer").oninput = () => { if (S.run) S.run.asked[S.run.cur].answer = $("#exAnswer").value; updateCount(); };
+function tick() {
+  const run = S.run; if (!run || run.paused) return;
+  run.timeLeft -= 1;
+  const el = $("#exTimer"); el.textContent = fmtTime(run.timeLeft); el.classList.toggle("low", run.timeLeft <= 180);
+  if (run.timeLeft <= 0) { pauseTimer(); toast(L("הזמן נגמר")); finishExam(true); }
+}
+function resumeTimer() { S.run.paused = false; $("#exTimer").classList.remove("paused"); $("#exPausedNote").style.display = "none"; clearInterval(timerH); timerH = setInterval(tick, 1000); $("#exTimer").textContent = fmtTime(S.run.timeLeft); }
+function pauseTimer() { if (!S.run) return; S.run.paused = true; $("#exTimer").classList.add("paused"); clearInterval(timerH); }
+$("#exPrev").onclick = () => { if (S.run.cur > 0) { S.run.cur--; renderExamQ(); } };
+$("#exNext").onclick = async () => {
+  const run = S.run, a = run.asked[run.cur];
+  a.answer = $("#exAnswer").value;
+  if (run.cur < run.asked.length - 1) { run.cur++; return renderExamQ(); }      // was revisiting
+  if (!a.answer.trim() && !(await confirmModal(L("לא כתבת תשובה. להמשיך בכל זאת?"), L("המשך"), L("חזור לשאלה")))) return;
+  if (run.cur + 1 >= run.total) {
+    if (!(await confirmModal(L("להגיש את הבחינה? אחרי ההגשה אי אפשר לשנות תשובות."), L("הגש"), L("עוד לא")))) return;
+    return finishExam(false);
+  }
+  if (!run.settings.allowBack && !(await confirmModal(L("לעבור לשאלה הבאה? לא תוכל לחזור לשאלה הזו."), L("המשך"), L("ביטול")))) return;
+  if (run.settings.adaptive && !AGENT && settings().provider !== "mock") {
+    pauseTimer(); $("#exPausedNote").style.display = "";
+    try {
+      const r = await askJSON(nextPrompt(run), { purpose: "next", effort: "low", msg: L("ה-AI בוחר את השאלה הבאה לפי התשובה שלך..."), sub: L("הטיימר עוצר"), what: `${L("שלב")} ${run.asked.length + 1}${L(": בחירת שאלה")} ${run.asked.length + 1} ${L("לפי התשובה הקודמת. אל תקרא את התשובה של ה-AI, רק העתק.")}` });
+      addQuestion(normQ(r.question, run.asked.length), r.why_this_question);
+    } catch (e) {
+      if (e instanceof UserCancel) { resumeTimer(); return; }
+      toast(L("בחירה דינמית נכשלה, ממשיך עם שאלה מהמאגר")); addQuestion(pickLocal(run, run.asked.length));
+    }
+  } else addQuestion(pickLocal(run, run.asked.length));
+  renderExamQ(); resumeTimer();
+};
+
+async function finishExam(timedOut) {
+  const run = S.run; pauseTimer();
+  run.asked[run.cur].answer = $("#exAnswer").value;
+  while (run.asked.length < run.total) addQuestion(pickLocal(run, run.asked.length)); // unanswered slots
+  run.usedSec = run.settings.duration * 60 - run.timeLeft; run.timedOut = timedOut;
+  rememberAsked(run.asked.map(a => a.q));
+  if (AGENT) { const payload = agentAnswers(run); store.set(agentAnswersKey(), payload); showHandoff(payload); return; }
+  const withCode = run.settings.oralWeight < 100;
+  let g;
+  for (;;) {
+    try { g = await askJSON(gradeExamPrompt(run, withCode), { purpose: "grade", effort: "high", msg: L("בודק את התשובות") + (withCode ? L(" ואת איכות הקוד") : "") + "...", sub: L("בדרך כלל 30-90 שניות"), what: L("שלב אחרון: בדיקת התשובות וציון.") }); break; }
+    catch (e) {
+      if (!(await confirmModal(L("הבדיקה נכשלה: ") + (e.message || e) + L("\nלנסות שוב? (התשובות שלך שמורות)"), L("נסה שוב"), L("הצג בלי ציון")))) { g = null; break; }
+    }
+  }
+  run.grade = normalizeGrade(g, run, withCode);
+  saveHistory(run);
+  renderResults(run);
+}
+function normalizeGrade(g, run, withCode) {
+  g = g || {};
+  const per = run.asked.map((a, i) => {
+    const p = (Array.isArray(g.per_question) ? g.per_question : []).find(x => +x.n === i + 1) || (g.per_question || [])[i] || {};
+    const score = a.answer.trim() ? clamp(Math.round(+p.score || 0), 0, 100) : 0;
+    return { score, correct: p.correct_points || [], missed: p.missed_points || [], errors: p.errors || [], feedback: p.feedback || "", model: p.model_answer || a.q.model_answer || "" };
+  });
+  const oral = per.length ? Math.round(per.reduce((s, p) => s + p.score, 0) / per.length) : 0;
+  const code = withCode && g.code_quality_score != null ? clamp(Math.round(+g.code_quality_score), 0, 100) : null;
+  const w = run.settings.oralWeight / 100;
+  const final = code == null ? oral : Math.round(w * oral + (1 - w) * code);
+  return { ok: !!g.per_question, per, oral, code, final, oralFb: g.oral_feedback || "", codeFb: g.code_quality_feedback || "", issues: Array.isArray(g.code_issues) ? g.code_issues : [], topics: Array.isArray(g.review_topics) ? g.review_topics : [] };
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Results
+   ══════════════════════════════════════════════════════════════════ */
+function list(items, cls) { return items && items.length ? `<ul class="tight ${cls}">${items.map(x => `<li>${md(x)}</li>`).join("")}</ul>` : ""; }
+function renderResults(run) {
+  const g = run.grade, s = run.settings, w = s.oralWeight;
+  const color = n => n >= 85 ? "var(--ok)" : n >= 65 ? "var(--warn)" : "var(--bad)";
+  $("#resWrap").innerHTML = `
+  <header class="top noprint"><div class="brand"><div class="logo">AI</div><h1 style="margin:0">${L("תוצאות הבחינה")}</h1></div>
+    <div class="row"><button class="btn" id="rDl">${L("הורד דוח")}</button><button class="btn" onclick="print()">${L("הדפס")}</button></div></header>
+  <div class="card stack">
+    <div class="muted small">${esc(S.student.name)} · ${new Date().toLocaleString(LOC())} ${L("· זמן:")} ${fmtTime(run.usedSec)}${run.timedOut ? L(" (נגמר הזמן)") : ""}</div>
+    ${g.ok ? "" : `<div class="err">${L("הבדיקה האוטומטית לא הושלמה. השאלות והתשובות שלך מוצגות למטה עם תשובות לדוגמה.")}</div>`}
+    <div class="scorebox">
+      <div class="score"><div class="small muted">${L("הגנה בעל-פה (")}${g.code == null ? 100 : w}%)</div><div class="n" style="color:${color(g.oral)}">${g.oral}</div></div>
+      <div class="score"><div class="small muted">${L("איכות קוד (")}${g.code == null ? 0 : 100 - w}%)</div><div class="n" style="color:${g.code == null ? "var(--muted)" : color(g.code)}">${g.code == null ? "-" : g.code}</div></div>
+      <div class="score final"><div class="small muted">${L("ציון סופי")}</div><div class="n">${g.final}</div><div class="small muted" dir="ltr">${g.code == null ? "" : `(${w / 100} × ${g.oral}) + (${(100 - w) / 100} × ${g.code}) = ${g.final}`}</div></div>
+    </div>
+  </div>
+  ${g.oralFb ? `<div class="card"><h2>${L("משוב על ההגנה בעל-פה")}</h2><div class="md">${md(g.oralFb)}</div></div>` : ""}
+  ${g.topics.length ? `<div class="card"><h2>${L("מה לחזור עליו לפני הבחינה האמיתית")}</h2>${list(g.topics, "")}</div>` : ""}
+  <div class="card"><h2>${L("השאלות והתשובות שלך")}</h2>
+    ${run.asked.map((a, i) => { const p = g.per[i]; return `<div class="qres stack">
+      <div class="row" style="justify-content:space-between"><b>${L("שאלה")} ${i + 1} · <span class="muted">${esc(L(T.type[a.q.type]) || a.q.type)}</span></b><span class="pill ${p.score >= 85 ? "ok" : p.score >= 60 ? "warn" : "bad"}">${p.score}/100</span></div>
+      <div class="md">${md(a.q.question)}</div>
+      <div class="small muted" dir="ltr" style="text-align:right">${a.q.refs.map(r => esc(r.file + ":" + r.start + "-" + r.end)).join(" · ")}</div>
+      <div><div class="small muted">${L("התשובה שלך:")}</div><div class="ans">${a.answer.trim() ? esc(a.answer) : L('<i class="muted">(לא נענתה)</i>')}</div></div>
+      ${p.feedback ? `<div class="md">${md(p.feedback)}</div>` : ""}
+      <div class="grid2">${p.correct.length ? `<div><b class="small">${L("מה היה נכון")}</b>${list(p.correct, "good")}</div>` : ""}${(p.missed.length || p.errors.length) ? `<div><b class="small">${L("מה חסר / שגוי")}</b>${list([...p.errors, ...p.missed], "miss")}</div>` : ""}</div>
+      ${p.model ? `<details><summary>${L("תשובה לדוגמה (ציון מלא)")}</summary><div class="md" style="margin-top:6px">${md(p.model)}</div></details>` : ""}
+      ${a.why ? `<div class="small muted">${L("למה נבחרה השאלה:")} ${esc(a.why)}</div>` : ""}
+    </div>`; }).join("")}
+  </div>
+  ${g.code != null ? `<div class="card"><h2>${L("משוב על איכות הקוד")}</h2><div class="md">${md(g.codeFb)}</div>${g.issues.length ? `<ul class="tight">${g.issues.map(x => `<li><span class="mono" dir="ltr">${esc((x.file || "") + (x.line ? ":" + x.line : ""))}</span> ${md(x.issue || "")}${x.input ? ` <span class="muted">${L("· קלט:")} <code>${esc(x.input)}</code></span>` : ""}</li>`).join("")}</ul>` : ""}</div>` : ""}
+  <div class="row noprint" style="justify-content:center;gap:12px">
+    <button class="btn primary big" id="rAgain">${L("מבחן חדש על אותו קוד")}</button>
+    <button class="btn big" id="rDrill">${L("תרגול על הנקודות החלשות")}</button>
+    <button class="btn big ghost" id="rHome">${L("חזרה להגדרות")}</button>
+  </div>`;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $$("#resWrap .score .n").forEach(el => {
+    const target = parseInt(el.textContent, 10); if (!(target > 0)) return;
+    const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = String(Math.round(target * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = "0"; requestAnimationFrame(step);
+  });
+  $("#rDl").onclick = () => download("oral-exam-report.md", reportMd(run));
+  $("#rAgain").onclick = () => { if (AGENT) return toast(L("לבחינה חדשה כתבו לסוכן: \"עוד בחינה\"."), 6000); show("instr"); };
+  $("#rHome").onclick = () => { renderHistory(); show("setup"); };
+  $("#rDrill").onclick = () => {
+    const weak = run.asked.map((a, i) => ({ a, p: g.per[i] })).filter(x => x.p.score < 85).map(x => `- ${x.a.q.concept || x.a.q.question.slice(0, 80)}: ${[...x.p.errors, ...x.p.missed].join("; ")}`).join("\n");
+    if (weak) $("#pastFeedback").value = ($("#pastFeedback").value ? $("#pastFeedback").value + "\n" : "") + L("נקודות חלשות מסימולציה:\n") + weak;
+    startDrill();
+  };
+  show("results");
+}
+function reportMd(run) {
+  const g = run.grade;
+  return `${L("# דוח סימולציית הגנה בעל-פה")}\n\n${S.student.name} · ${new Date().toLocaleString(LOC())}\n\n${L("- הגנה בעל-פה: **")}${g.oral}/100**\n${L("- איכות קוד: **")}${g.code ?? "-"}**\n${L("- ציון סופי: **")}${g.final}/100**\n\n${L("## משוב")}\n\n${g.oralFb}\n\n${g.topics.length ? L("## לחזור על\n\n") + g.topics.map(t => "- " + t).join("\n") + "\n\n" : ""}${L("## שאלות")}\n\n` +
+    run.asked.map((a, i) => { const p = g.per[i]; return `${L("### שאלה")} ${i + 1} (${p.score}/100)\n\n${a.q.question}\n\n\`${a.q.refs.map(r => r.file + ":" + r.start + "-" + r.end).join(", ")}\`\n\n${L("**התשובה שלי:**")}\n\n${a.answer || L("(לא נענתה)")}\n\n${L("**משוב:**")} ${p.feedback}\n\n${p.missed.length ? L("**חסר:**\n") + p.missed.map(x => "- " + x).join("\n") + "\n\n" : ""}${L("**תשובה לדוגמה:**")}\n\n${p.model}\n`; }).join("\n") +
+    (g.code != null ? `\n${L("## איכות קוד")}\n\n${g.codeFb}\n` : "");
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   History
+   ══════════════════════════════════════════════════════════════════ */
+function saveHistory(run) {
+  const h = store.get("history", []);
+  h.unshift({ at: Date.now(), title: (currentPack() && pk(currentPack().title)) || (S.assign[0] && S.assign[0].name) || S.code.map(f => f.path).join(", ").slice(0, 60), oral: run.grade.oral, code: run.grade.code, final: run.grade.final, report: reportMd(run) });
+  store.set("history", h.slice(0, 30)); renderHistory();
+}
+function renderHistory() {
+  const h = store.get("history", []);
+  $("#histCard").style.display = h.length ? "" : "none";
+  $("#histList").innerHTML = h.map((r, i) => `<div class="histrow"><span>${new Date(r.at).toLocaleDateString(LOC())} · <span class="muted">${esc(r.title)}</span></span><span class="row" style="gap:8px"><span class="pill ${r.final >= 85 ? "ok" : r.final >= 65 ? "warn" : "bad"}">${r.final}</span><button class="btn small ghost" data-h="${i}${L("\">דוח")}</button></span></div>`).join("");
+  $$("[data-h]").forEach(b => b.onclick = () => download("oral-exam-report.md", h[+b.dataset.h].report));
+}
+$("#clearHist").onclick = async () => { if (await confirmModal(L("למחוק את כל ההיסטוריה?"), L("מחק"))) { store.del("history"); store.del("asked"); renderHistory(); } };
+
+/* ══════════════════════════════════════════════════════════════════
+   DRILL mode: many questions, instant feedback after each
+   ══════════════════════════════════════════════════════════════════ */
+let drViewer = null, drClockH = null;
+$("#goDrill").onclick = () => { if (!validateSetup()) return; saveSettings(); startDrill(); };
+async function startDrill() {
+  const s = settings();
+  S.run = { mode: "drill", parts: [], pool: [], results: {}, answers: {}, cur: 0, settings: s };
+  try {
+    const plan = await askJSON(planPrompt(12, avoidList()), { purpose: "plan", n: 12, effort: "medium", msg: L("בונה מאגר שאלות תרגול על הקוד שלך..."), sub: L("בדרך כלל 30-90 שניות"), what: L("הכנת 12 שאלות תרגול. כאן מותר לקרוא, זה תרגול.") });
+    S.run.parts = plan.parts || []; S.run.pool = (plan.pool || []).map(normQ);
+    if (!S.run.pool.length) throw new Error(L("ה-AI לא החזיר שאלות"));
+  } catch (e) { return handleErr(e, "setup"); }
+  drViewer = drViewer || new CodeViewer($("#drCode"));
+  show("drill"); renderDrill();
+}
+function partTitle(id) { const p = (S.run.parts || []).find(x => x.id === id); return p ? (p.title || id) : id; }
+function renderDrill() {
+  const run = S.run, q = run.pool[run.cur];
+  $("#drList").innerHTML = run.pool.map((x, i) => { const r = run.results[x.id]; const c = r ? (r.score >= 85 ? "s-ok" : r.score >= 60 ? "s-mid" : "s-bad") : ""; return `<button class="${c} ${i === run.cur ? "cur" : ""}" data-i="${i}">${i + 1}</button>`; }).join("");
+  $$("#drList button").forEach(b => b.onclick = () => { saveDrillAnswer(); run.cur = +b.dataset.i; renderDrill(); });
+  $("#drQTitle").textContent = `${L("שאלה")} ${run.cur + 1} ${L("מתוך")} ${run.pool.length}`;
+  $("#drQPart").textContent = partTitle(q.part); $("#drQType").textContent = L(T.type[q.type]) || q.type;
+  $("#drQText").innerHTML = md(q.question);
+  $("#drAnswer").value = run.answers[q.id] || "";
+  drViewer.setRefs(q.refs); renderRefChips($("#drRefs"), drViewer, q.refs);
+  renderDrillFeedback(q, run.results[q.id], false);
+  const t0 = Date.now(); clearInterval(drClockH);
+  drClockH = setInterval(() => { const sec = (Date.now() - t0) / 1000, target = run.settings.duration * 60 / run.settings.numQ; $("#drClock").textContent = fmtTime(sec) + L(" / יעד ") + fmtTime(target); $("#drClock").style.color = sec > target ? "var(--bad)" : ""; }, 1000);
+}
+function saveDrillAnswer() { const q = S.run.pool[S.run.cur]; if (q) S.run.answers[q.id] = $("#drAnswer").value; }
+function renderDrillFeedback(q, r, reveal) {
+  const box = $("#drFeedback");
+  if (!r && !reveal) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="fb stack">
+    ${r ? `<div class="row" style="justify-content:space-between"><b>${L("משוב")}</b><span class="pill ${r.score >= 85 ? "ok" : r.score >= 60 ? "warn" : "bad"}">${r.score}/100</span></div>
+      <div class="md">${md(r.feedback || "")}</div>
+      <div class="grid2">${(r.correct_points || []).length ? `<div><b class="small">${L("נכון")}</b>${list(r.correct_points, "good")}</div>` : ""}${([...(r.errors || []), ...(r.missed_points || [])]).length ? `<div><b class="small">${L("חסר / שגוי")}</b>${list([...(r.errors || []), ...(r.missed_points || [])], "miss")}</div>` : ""}</div>
+      ${r.follow_up ? `<div class="small"><b>${L("שאלת המשך אפשרית:")}</b> ${md(r.follow_up)}</div>` : ""}` : ""}
+    <details ${reveal ? "open" : ""}><summary>${L("תשובה לדוגמה")}</summary><div class="md" style="margin-top:6px">${md(q.model_answer)}</div>
+      ${q.expected_points.length ? `<div style="margin-top:8px"><b class="small">${L("נקודות שהבוחן מחפש:")}</b>${list(q.expected_points, "")}</div>` : ""}
+      ${q.common_mistakes.length ? `<div><b class="small">${L("טעויות נפוצות:")}</b>${list(q.common_mistakes, "miss")}</div>` : ""}</details>
+  </div>`;
+}
+$("#drCheck").onclick = async () => {
+  if (AGENT) { saveDrillAnswer(); const q = S.run.pool[S.run.cur]; renderDrillFeedback(q, null, true); return; }
+  const run = S.run, q = run.pool[run.cur]; saveDrillAnswer();
+  const ans = run.answers[q.id] || "";
+  if (!ans.trim()) return toast(L("כתוב תשובה קודם"));
+  try {
+    const r = await askJSON(gradeOnePrompt(q, ans), { purpose: "one", effort: "low", msg: L("בודק את התשובה..."), what: L("בדיקת תשובה אחת.") });
+    r.score = clamp(Math.round(+r.score || 0), 0, 100);
+    run.results[q.id] = r; renderDrill();
+  } catch (e) { handleErr(e); }
+};
+$("#drReveal").onclick = () => { const q = S.run.pool[S.run.cur]; renderDrillFeedback(q, S.run.results[q.id], true); };
+$("#drPrev").onclick = () => { saveDrillAnswer(); if (S.run.cur > 0) { S.run.cur--; renderDrill(); } };
+$("#drNextQ").onclick = () => { saveDrillAnswer(); if (S.run.cur < S.run.pool.length - 1) { S.run.cur++; renderDrill(); } else toast(L("זו השאלה האחרונה. לחץ '+ עוד שאלות'")); };
+$("#drMore").onclick = async () => {
+  saveDrillAnswer();
+  const run = S.run, avoid = [...avoidList(), ...run.pool.map(q => q.question)];
+  try {
+    const plan = await askJSON(planPrompt(6, avoid), { purpose: "more", n: 6, effort: "medium", msg: L("מכין עוד שאלות..."), what: L("6 שאלות תרגול נוספות.") });
+    const add = (plan.pool || []).map(normQ); if (!add.length) throw new Error(L("לא התקבלו שאלות"));
+    run.pool.push(...add); run.cur = run.pool.length - add.length; renderDrill(); toast(L("נוספו ") + add.length + L(" שאלות"));
+  } catch (e) { handleErr(e); }
+};
+$("#drExport").onclick = () => {
+  const run = S.run;
+  download("oral-exam-prep.md", `${L("# דף הכנה לבחינה בעל-פה")}\n\n` + run.pool.map((q, i) => `## ${i + 1}. ${L(T.type[q.type]) || q.type} · ${partTitle(q.part)}\n\n${q.question}\n\n\`${q.refs.map(r => r.file + ":" + r.start + "-" + r.end).join(", ")}\`\n\n${L("**נקודות שהבוחן מחפש:**")}\n${q.expected_points.map(p => "- " + p).join("\n")}\n\n${L("**תשובה לדוגמה:**")} ${q.model_answer}\n${q.common_mistakes.length ? L("\n**טעויות נפוצות:**\n") + q.common_mistakes.map(p => "- " + p).join("\n") + "\n" : ""}${run.answers[q.id] ? `\n${L("**התשובה שלי:**")} ${run.answers[q.id]}\n` : ""}${run.results[q.id] ? `\n${L("**ציון:**")} ${run.results[q.id].score} · ${run.results[q.id].feedback}\n` : ""}`).join("\n---\n\n"));
+};
+$("#drExit").onclick = async () => { saveDrillAnswer(); if (await confirmModal(L("לצאת ממצב תרגול?"), L("צא"))) { clearInterval(drClockH); rememberAsked(S.run.pool.filter(q => S.run.results[q.id])); renderHistory(); show("setup"); } };
+
+/* ══════════════════════════════════════════════════════════════════
+   Errors, boot
+   ══════════════════════════════════════════════════════════════════ */
+function handleErr(e, backTo) {
+  loadingOff();
+  if (e instanceof UserCancel) { if (backTo) show(backTo); return; }
+  console.error(e);
+  if (backTo) { show(backTo); const box = $("#setupErr"); box.textContent = e.message || String(e); box.style.display = ""; box.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  else toast(e.message || String(e), 5000);
+}
+$("#loadCancel").onclick = () => currentAbort && currentAbort.abort();
+
+function initLang() {
+  collectStatic();
+  applyLang(store.get("uiLang", "he"));
+  $("#langBtn").onclick = () => {
+    applyLang(UILANG === "he" ? "en" : "he"); store.set("uiLang", UILANG);
+    $("#examLang").value = UILANG;               // the exam itself follows the UI language; can still be changed
+    // re-render whatever dynamic screen is showing
+    const sel = $("#provider"), v = sel.value;
+    sel.innerHTML = Object.entries(PROVIDERS).filter(([k, p]) => !p.hidden || (AGENT && k === "agent")).map(([k, p]) => `<option value="${k}">${esc(L(p.label))}</option>`).join(""); sel.value = v;
+    $("#providerHint").innerHTML = Lh(PROVIDERS[v].hint || "");   // don't touch key/model fields: an unsaved key would be wiped
+    renderPackSelect(); renderPackInfo(); renderFileLists(); renderHistory(); renderAgent(); updateSteps();
+    const on = id => $("#scr-" + id).classList.contains("on");
+    if (S.run && on("exam")) renderExamQ();
+    else if (S.run && on("drill")) renderDrill();
+    else if (S.run && S.run.grade && on("results")) renderResults(S.run);
+    else if (on("instr")) renderPreExam();
+  };
+}
+/** Dark by default; the viewer's choice is remembered per browser. */
+function initTheme() {
+  const apply = t => { document.documentElement.dataset.theme = t; $("#themeBtn").textContent = t === "dark" ? "☀️" : "🌙"; };
+  apply(store.get("theme", "dark") === "light" ? "light" : "dark");
+  $("#themeBtn").onclick = () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; apply(next); store.set("theme", next); };
+}
+async function boot() {
+  initTheme();
+  initLang();
+  const sel = $("#provider");
+  sel.innerHTML = Object.entries(PROVIDERS).filter(([, v]) => !v.hidden).map(([k, v]) => `<option value="${k}">${esc(L(v.label))}</option>`).join("");
+  const saved = store.get("settings", {});
+  for (const [id, key] of [["duration", "duration"], ["numQ", "numQ"], ["oralWeight", "oralWeight"], ["examLang", "lang"]]) if (saved[key] != null) $("#" + id).value = saved[key];
+  if (saved.lang == null) $("#examLang").value = UILANG;
+  if (saved.adaptive != null) $("#adaptive").checked = saved.adaptive;
+  if (saved.allowBack != null) $("#allowBack").checked = saved.allowBack;
+  if (saved.baseUrl) $("#baseUrl").value = saved.baseUrl;
+  $("#rememberKey").checked = !!saved.rememberKey;
+  sel.value = saved.provider && PROVIDERS[saved.provider] ? saved.provider : "anthropic";
+  renderProvider();
+  mergePacks(store.get("packs", []));
+  renderPackSelect(); renderPackInfo();
+  $("#packUpdate").onclick = updatePacks;
+  $$("[data-chat]").forEach(el => el.addEventListener("click", chatClick));
+  $("#copyClose").onclick = () => $("#copyBox").classList.remove("on");
+  $("#copyOpen").onclick = () => $("#copyBox").classList.remove("on");
+  $("#pack").onchange = () => { renderPackInfo(); updateSteps(); $("#setupErr").style.display = "none"; store.set("settings", { ...store.get("settings", {}), pack: $("#pack").value }); };
+  sel.onchange = () => { renderProvider(); $("#setupErr").style.display = "none"; if (sel.value === "manual") $("#adaptive").checked = false; };
+
+  const files = store.get("files", null);
+  if (files) { S.assign = files.assign || []; S.code = files.code || []; renderFileLists(); }
+  wireDrop($("#dropAssign"), $("#fileAssign"), "assign");
+  wireDrop($("#dropCode"), $("#fileCode"), "code");
+  $("#pickCode").onclick = () => $("#fileCode").click();
+  $("#pickFolder").onclick = () => $("#folderCode").click();
+  $("#folderCode").onchange = async () => { addFiles("code", await ingest([...$("#folderCode").files], "code")); $("#folderCode").value = ""; };
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".filelist .x"); if (!b) return;
+    (b.dataset.kind === "code" ? S.code : S.assign).splice(+b.dataset.i, 1); renderFileLists(); persistFiles();
+  });
+  // deep links: ?ex=2 or #ex2 picks the exercise, ?ai=gemini picks the provider
+  const q = new URLSearchParams(location.search), hashEx = (location.hash.match(/^#ex([\w-]+)$/) || [])[1];
+  const exArg = q.get("ex") || hashEx;
+  if (exArg) {
+    const m = PACKS.find(p => p.status === "ready" && (p.id === exArg || p.id.endsWith("-ex" + exArg)));
+    if (m) { $("#pack").value = m.id; renderPackInfo(); }
+  }
+  if (q.get("ai") && PROVIDERS[q.get("ai")]) { sel.value = q.get("ai"); renderProvider(); }
+  renderHistory();
+  initFrontDoor();
+  if (AGENT) agentBoot();
+  window.addEventListener("beforeunload", e => { if (S.run && S.run.mode === "exam" && !S.run.grade && $("#scr-exam").classList.contains("on")) { e.preventDefault(); e.returnValue = ""; } });
+
+  // Inside claude.ai the page can use the viewer's own Claude account.
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("downloads").then(d => { S.downloads = d || null; }).catch(() => {});
+    try {
+      const sample = await window.claude.use("sample");
+      if (sample) {
+        S.sample = sample;
+        if (!saved.provider) { sel.value = "claude-app"; renderProvider(); }
+      }
+    } catch {}
+  }
+}
+boot();
+</script>
+</body>
+</html>

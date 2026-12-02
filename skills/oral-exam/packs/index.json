@@ -1,0 +1,62 @@
+{
+  "repo": "Royc4515/oral-exam-simulator",
+  "packs": [
+    {
+      "id": "biu-os-5787-ex1",
+      "status": "ready",
+      "updated": "2026-12-03",
+      "course": {
+        "he": "מערכות הפעלה (89231), בר-אילן",
+        "en": "Operating Systems (89231), Bar-Ilan"
+      },
+      "title": {
+        "he": "תרגיל 1: סקריפטים ב-Bash",
+        "en": "Exercise 1: Bash scripting"
+      },
+      "expected_files": [
+        "grades.sh",
+        "users.sh",
+        "perms.sh"
+      ],
+      "file": "biu-os-5787-ex1.json"
+    },
+    {
+      "id": "biu-os-5787-ex2",
+      "status": "ready",
+      "updated": "2026-12-02",
+      "course": {
+        "he": "מערכות הפעלה (89231), בר-אילן",
+        "en": "Operating Systems (89231), Bar-Ilan"
+      },
+      "title": {
+        "he": "תרגיל 2: סנכרון ו-I/O מותאם",
+        "en": "Exercise 2: synchronization & custom I/O"
+      },
+      "expected_files": [
+        "part1.c",
+        "part2.c",
+        "part3.c"
+      ],
+      "file": "biu-os-5787-ex2.json"
+    },
+    {
+      "id": "biu-os-5787-ex3",
+      "status": "ready",
+      "updated": "2026-12-03",
+      "course": {
+        "he": "מערכות הפעלה (89231), בר-אילן",
+        "en": "Operating Systems (89231), Bar-Ilan"
+      },
+      "title": {
+        "he": "תרגיל 3: סיגנלים ותזמון מעבד",
+        "en": "Exercise 3: signals & CPU scheduling"
+      },
+      "expected_files": [
+        "ex3.c",
+        "Focus-Mode.c",
+        "CPU-Scheduler.c"
+      ],
+      "file": "biu-os-5787-ex3.json"
+    }
+  ]
+}

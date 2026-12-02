@@ -1,0 +1,168 @@
+{
+  "id": "biu-os-5787-ex1",
+  "updated": "2026-12-03",
+  "status": "ready",
+  "course": {
+    "he": "מערכות הפעלה (89231), בר-אילן",
+    "en": "Operating Systems (89231), Bar-Ilan"
+  },
+  "term": {
+    "he": "סמסטר א' תשפ\"ז",
+    "en": "Fall 2026 (5787)"
+  },
+  "title": {
+    "he": "תרגיל 1: סקריפטים ב-Bash",
+    "en": "Exercise 1: Bash scripting"
+  },
+  "language": "bash",
+  "expected_files": [
+    "grades.sh",
+    "users.sh",
+    "perms.sh"
+  ],
+  "official_assignment": {
+    "he": "ההוראות הרשמיות (README.md, Part1-3.md) נמצאות בלמדה. אפשר להעלות אותן לדיוק מרבי, אבל זה לא חובה.",
+    "en": "The official instructions (README.md, Part1-3.md) are on Moodle. Uploading them adds precision but is optional."
+  },
+  "exam_format": {
+    "questions": 3,
+    "minutes": 20,
+    "oral_weight": 75,
+    "notes": "Typed answers. One question per part (grades / users / perms). Grade = 75% oral defense + 25% code quality."
+  },
+  "global_rules": "Bash only, each script starts with #!/bin/bash. Exact output format (character by character). Errors go to stderr with exit code 1; success exits 0. Only the allowed toolbox commands (no awk/sed/python-style shortcuts). Debug output on stdout breaks correctness.",
+  "parts": [
+    {
+      "id": "P1",
+      "files": [
+        "grades.sh"
+      ],
+      "title": {
+        "he": "grades.sh: מחשבון ציונים",
+        "en": "grades.sh: gradebook calculator"
+      },
+      "spec": "`./grades.sh [-o out.csv] <file.csv> [pass_threshold]`. Threshold defaults to 56 and must be an integer 0-100. The CSV header is `id,name,hw1,hw2,hw3,hw4,exam`; an empty homework field counts as 0; exam is never empty. final = round(0.4 x average(hw1..hw4) + 0.6 x exam), where .5 rounds up and nothing may be rounded or truncated in the middle, so with integer-only Bash arithmetic the whole formula must be multiplied out and divided once. PASS if final >= threshold (equal is a pass). Rows are sorted by final grade descending, ties by id ascending (numerically). After the rows comes a statistics block (count, average, pass rate...). With `-o` the results go to a CSV file. A file with no students prints `No students found.` and exits 0. Usage errors, an unreadable file and an invalid threshold go to stderr with exit 1.",
+      "focus": [
+        "integer-only arithmetic: how the 0.4/0.6 weights and the /4 average are folded into one expression with a single division, and how +something before the division implements round-half-up",
+        "why dividing in the middle (e.g. computing the homework average first) gives wrong results",
+        "sort keys: `-t`, `-kN,N` vs `-kN`, the `n` and `r` flags per key, and what happens to ties like ids 999 vs 1000 without `n` (text comparison: '1' < '9')",
+        "variables lost when a `while read` loop runs after a pipe (subshell), and how the student avoided it (temp file, redirect, counting afterwards)",
+        "`tail -n +2` to skip the header; `IFS=, read -r` field splitting; `${var:-0}` defaults for empty fields",
+        "`getopts` with `o:`, `OPTARG`, `shift $((OPTIND - 1))`, then counting the remaining positional arguments",
+        "the order of validation and processing steps, and where the no-students check sits (before sorting/output/statistics: no output file is created, division by zero in the average and pass rate is avoided)",
+        "how blank lines are skipped so they are not counted as students",
+        "stdout vs stderr, exit codes, temp files and `trap ... EXIT` cleanup"
+      ],
+      "edge_cases": [
+        "a file with only the header",
+        "header followed by blank lines",
+        "empty homework fields",
+        "final exactly equal to the threshold",
+        "a raw grade ending in exactly .5",
+        "tied finals with ids of different digit counts (999 vs 1000)",
+        "threshold that is not an integer, negative, or above 100",
+        "unreadable or missing file",
+        "`-o` given with and without students"
+      ]
+    },
+    {
+      "id": "P2",
+      "files": [
+        "users.sh"
+      ],
+      "title": {
+        "he": "users.sh: מי יכול להתחבר",
+        "en": "users.sh: who can log in"
+      },
+      "spec": "`./users.sh [-f passwd_file] [-s shell]`, default file `/etc/passwd`, no other arguments allowed. Print only users with UID >= 1000 (1000 included), whose shell does not end with `/nologin` or `/false`, and, when `-s` is given, whose shell is exactly that string. Sort by UID numerically ascending. Every row, including the header `USERNAME UID HOME SHELL`, uses `printf '%-16s%-8s%-24s%s\\n'`; then `Total: N users` (always the word users). Exit 0 even with no matches. Unknown option, option without a value, extra argument or unreadable file: message on stderr, nothing on stdout, exit 1.",
+      "focus": [
+        "the UID boundary (>= 1000) and the `nobody` trap (UID 65534 filtered by its shell, not by name or by capping the UID)",
+        "how the shell suffix is matched (`case` patterns like `*/nologin|*/false`, or an equivalent) and why a substring match would be wrong",
+        "exact matching for `-s` (`/bin/zsh` vs `/usr/bin/zsh`)",
+        "`IFS=: read -r` over 7 fields when the GECOS field contains spaces and commas",
+        "numeric sort by UID: `-k3,3n` vs `-k3` (10000 before 1001 as text)",
+        "`getopts \"f:s:\"`, the error paths, and checking `$#` after `shift`",
+        "the fixed-width `printf` format and what changes if the width or order is altered"
+      ],
+      "edge_cases": [
+        "UID exactly 1000 and exactly 999",
+        "nobody with UID 65534",
+        "/usr/bin/false and /sbin/nologin variants",
+        "no matching users (header + Total: 0 users)",
+        "`-s` with a path that differs only by prefix",
+        "option without value",
+        "an extra positional argument"
+      ]
+    },
+    {
+      "id": "P3",
+      "files": [
+        "perms.sh"
+      ],
+      "title": {
+        "he": "perms.sh: מחשבון הרשאות",
+        "en": "perms.sh: permission calculator"
+      },
+      "spec": "Three forms, decided with `case \"$1\"` (not getopts, because a symbolic mode such as `-w--w--w-` starts with '-'): Mode A `./perms.sh <mode>` converts octal (3 or 4 digits, leading 0 such as 0644 allowed) to symbolic and back, including setuid/setgid/sticky shown as s/S/t/T; Mode B `./perms.sh -u <umask>` shows the permissions new files (from 666) and new directories (from 777) get, applied bit by bit; Mode C `./perms.sh -l <listing_file>` reads a saved `ls -l` listing, ignores the file-type character, converts the 9 permission characters to octal (4 digits only when special bits are set, otherwise 3) and flags setuid, setgid and world-writable entries, then prints `Flagged: N of M entries`. Errors: stderr, exit 1.",
+      "focus": [
+        "why `getopts` cannot be used and how `case` on `$1` chooses the mode",
+        "per-digit arithmetic (d/4, d/2%2, d%2) and why digits are taken one character at a time (Bash treats a leading 0 as octal: `$((08))` fails, `$((022))` is 18)",
+        "umask applied bitwise (umask 033 gives 644 for files, not 633): what subtraction would get wrong",
+        "s vs S and t vs T (special bit with or without the execute bit) and where each may appear",
+        "when the octal output has 4 digits vs 3",
+        "which conversion functions are shared between Mode A and Mode C",
+        "validating the symbolic form with a regex that only allows s/S/t/T in the right positions"
+      ],
+      "edge_cases": [
+        "000 and `---------`",
+        "an argument that starts with '-' such as `-w--w--w-`",
+        "input 0644 with a leading zero",
+        "umask 033 and 077",
+        "7777 / rwsrwsrwt",
+        "S or T without the execute bit",
+        "digits 8 or 9",
+        "`-u` or `-l` without a value",
+        "a listing line with setuid and world-writable together"
+      ]
+    }
+  ],
+  "known_patterns": [
+    "Real exam questions come from a pool and are adapted to each student's code. The patterns below describe the TYPE of question only; build each one from the student's own scripts.",
+    "TRACE on the no-students edge case: a grades.sh run with the output option on a CSV that has only the header (and possibly blank lines). Ask what the student's script does from the reading loop until it exits, and the significance of where THEIR no-students check sits. A full answer covers how blank lines are skipped in their code, the message and exit code, and what the placement prevents (an output file being created, a division by zero in the statistics).",
+    "MECHANISM + REUSE in perms.sh: a listing line with special bits (setuid/setgid/sticky) arrives in -l mode. Ask how THEIR code gets from the permission field to the printed octal value and which of THEIR functions are shared with the conversion mode. A full answer gives the steps in order, the exact rule for when 4 digits are printed instead of 3, and the shared function by name.",
+    "MUTATION on a sort key: quote the student's own sort command for the report and remove the numeric flag from a key that compares ids (or another numeric field), with tied primary values and ids of different digit counts. A full answer predicts the textual order and explains character-by-character comparison.",
+    "Grading signals from that exam: a correct but general answer that skipped the exact mechanism lost about half the credit; reversing a rule cost heavily; a wrong prediction on a what-if question lost that question."
+  ],
+  "seed_questions": [
+    {
+      "part": "P1",
+      "type": "MUTATION",
+      "template": "Quote the student's final-grade expression. Ask what changes if the rounding constant is removed (or the division moves earlier), with a concrete row whose result changes."
+    },
+    {
+      "part": "P1",
+      "type": "DESIGN",
+      "template": "Ask why the student's loop writes to a temp file / redirects instead of keeping counters in a piped while loop, and what would print if it were changed to `cat file | while ...`."
+    },
+    {
+      "part": "P2",
+      "type": "WHY",
+      "template": "Ask why the shell filter matches a suffix (e.g. `*/nologin`) and what passwd line would wrongly pass with a substring or exact-name check."
+    },
+    {
+      "part": "P2",
+      "type": "TRACE",
+      "template": "Give a 3-line passwd file containing nobody (65534), a UID-1000 user and a UID-999 user, run with `-s /bin/bash`, and ask for the exact output and why."
+    },
+    {
+      "part": "P3",
+      "type": "MUTATION",
+      "template": "Ask what happens if the umask is applied by subtraction instead of bit by bit, with umask 033 as the example."
+    },
+    {
+      "part": "P3",
+      "type": "WHY",
+      "template": "Ask why the script decides the mode with `case` on `$1` rather than getopts, using `./perms.sh -w--w--w-`."
+    }
+  ]
+}
