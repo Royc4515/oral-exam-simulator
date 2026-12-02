@@ -116,9 +116,15 @@ If the network is blocked, tell the student to run `npx skills update` or to ask
    python3 SKILL_DIR/scripts/oral_exam.py session --questions .oral-exam/questions.json --code <the submitted files> --open
    ```
    or `node SKILL_DIR/scripts/oral_exam.mjs session ...` with the same arguments. On Windows the Python command may be `python` or `py`. If the helper prints `fix questions.json`, fix the listed problems and run it again.
-4. The page opens in the default browser. If your environment has its own browser (Antigravity), you may open the printed path there instead. If nothing opened, give the student the printed path and tell them to open it by double-click or by dragging it into Chrome.
-5. Tell the student, in their language, in three short lines: answer in the browser, when you finish click "copy answers" and paste them here, then refresh the page to see the grade. Then wait.
-6. When the student pastes a block that starts with `ORAL EXAM ANSWERS`, grade it with the GRADING STANDARD. Write `.oral-exam/grade.json`:
+   The helper starts a small local server (127.0.0.1 only, random token, stops by itself) and opens the page through it, so the answers come back to you without copy-paste. If your shell asks to allow a local server or network access, allow it. If it prints `no local server`, the page opened as a file: use the copy-paste path in step 5.
+4. The page opens in the default browser. If your environment has its own browser (Antigravity), you may open the printed URL there instead. If nothing opened, give the student the printed URL or path to open in Chrome.
+5. Tell the student, in their language, in two short lines: answer in the browser and click "finish and submit"; the grade appears on the same page by itself. Then wait for the answers:
+   ```bash
+   python3 SKILL_DIR/scripts/oral_exam.py wait
+   ```
+   It returns as soon as the student submits, printing a block that starts with `ORAL EXAM ANSWERS`. If it prints `still waiting`, run it again right away, without messaging the student, until the answers arrive (an exam takes about 20 minutes). The default `--timeout 110` fits a 2-minute shell limit; if your shell tool allows longer (Claude Code: up to 10 minutes), pass `--timeout 540` and a matching tool timeout.
+   Without a server (`no local server`, or `wait` says so): tell the student to click "copy answers" at the end and paste them here, then refresh the page after you grade.
+6. When the answers arrive (from `wait`, or pasted by the student as a block that starts with `ORAL EXAM ANSWERS`), grade them with the GRADING STANDARD. Write `.oral-exam/grade.json`:
    ```json
    {"per_question": [{"n": 1, "score": 0, "correct_points": [], "missed_points": [], "errors": [], "feedback": "2-4 sentences", "model_answer": "..."}],
     "oral_score": 0,
@@ -129,7 +135,7 @@ If the network is blocked, tell the student to run `npx skills update` or to ask
     "review_topics": ["short list of concepts to review"]}
    ```
    `oral_score` is the rounded average of the per-question scores; an empty answer scores 0.
-7. Run `... oral_exam.py grade --grade .oral-exam/grade.json` (or the `.mjs`). Tell the student to refresh the page, and give a 3-line summary in the chat: oral score, code score, final = 0.75 x oral + 0.25 x code, and the top review topic.
+7. Run `... oral_exam.py grade --grade .oral-exam/grade.json` (or the `.mjs`). With the server the page shows the results within a few seconds; without it, tell the student to refresh the page. Give a 3-line summary in the chat: oral score, code score, final = 0.75 x oral + 0.25 x code, and the top review topic.
 8. Offer: another exam on the same code (new questions, no repeats), or practice on the weak spots.
 
 ## B. Exam in this chat
