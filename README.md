@@ -56,7 +56,7 @@
 | [צ'אט רגיל](GUIDE.md#chat) (ChatGPT / Gemini / Claude) | חשבון, גם חינמי | חינם |
 | [האתר + העתק-הדבק](GUIDE.md#copy-paste) | חשבון צ'אט | חינם |
 | [האתר + מפתח Gemini](GUIDE.md#byok-gemini) | חשבון Google | חינם |
-| [האתר + מפתח API משלכם](GUIDE.md#byok) (Claude, OpenAI, OpenRouter, Groq, Ollama) | מפתח | חינם או לפי שימוש |
+| [האתר + מפתח API משלכם](GUIDE.md#byok) (Gemini, Claude, OpenAI, OpenRouter, Groq, Mistral, DeepSeek ועוד 11, מודל מקומי, או כל API) | מפתח | חינם או לפי שימוש |
 | [Claude in Chrome](GUIDE.md#chrome) | התוסף | לפי המנוי |
 | [Claude Code / Codex / Antigravity / Cursor](GUIDE.md#agents) | `npx skills add Royc4515/oral-exam-simulator` | לפי המנוי |
 
@@ -155,7 +155,7 @@ Want to add an exercise, or improve a pack after your exam? See [CONTRIBUTING.md
 | [Plain chat](GUIDE.md#chat) (ChatGPT / Gemini / Claude) | an account, free works | free |
 | [Website + copy-paste](GUIDE.md#copy-paste) | a chat account | free |
 | [Website + Gemini key](GUIDE.md#byok-gemini) | a Google account | free tier |
-| [Website + your own API key](GUIDE.md#byok) (Claude, OpenAI, OpenRouter, Groq, Ollama) | a key | free or pay-per-use |
+| [Website + your own API key](GUIDE.md#byok) (Gemini, Claude, OpenAI, OpenRouter, Groq, Mistral, DeepSeek and 11 more, a local model, or any API) | a key | free or pay-per-use |
 | [Claude in Chrome](GUIDE.md#chrome) | the extension | your plan |
 | [Claude Code / Codex / Antigravity / Cursor](GUIDE.md#agents) | `npx skills add Royc4515/oral-exam-simulator` | your plan |
 

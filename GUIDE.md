@@ -59,7 +59,7 @@
 
 1. נכנסים ל-[aistudio.google.com/apikey](https://aistudio.google.com/apikey) עם חשבון Google.
 2. לוחצים **Create API key** ומעתיקים.
-3. באתר: ספק **Gemini**, מדביקים את המפתח. מודל: `gemini-2.5-flash` (מהיר וחינמי) או `gemini-2.5-pro` (חזק יותר, מגבלות נמוכות יותר בחינם).
+3. באתר: ספק **Gemini**, מדביקים את המפתח. המודל המוצע `gemini-flash-latest` תמיד מצביע על ה-Flash העדכני (מהיר וחינמי). לרשימה המלאה לוחצים **טען מודלים**.
 
 > אם מופיעה שגיאת 429, נגמרה המכסה החינמית לדקה או ליום. מחכים קצת או עוברים ל-flash.
 
@@ -68,7 +68,7 @@
 1. נרשמים ב-[openrouter.ai](https://openrouter.ai), ואז **Settings → Keys → Create Key**.
 2. **חינם:** ב-[רשימת המודלים](https://openrouter.ai/models?max_price=0) בוחרים מודל ששמו מסתיים ב-`:free` ומעתיקים את השם המלא. למודלים חינמיים יש מגבלה יומית.
 3. **בתשלום:** מוסיפים קרדיט (Credits) ובוחרים כל מודל, כולל Claude, GPT ו-Gemini.
-4. באתר: ספק **OpenRouter**, מדביקים את המפתח, ואת שם המודל בשדה המודל.
+4. באתר: ספק **OpenRouter**, מדביקים את המפתח, לוחצים **טען מודלים** ובוחרים מהרשימה (או מקלידים שם).
 
 ### Claude (Anthropic API) - בתשלום
 
@@ -86,20 +86,50 @@
 
 > מנוי ChatGPT Plus **לא** כולל גישת API. עם מנוי משתמשים ב-[צ'אט](#chat) או ב-[Codex](#agents).
 
-### Groq ושרתים תואמי OpenAI - יש שכבות חינמיות
+### עוד ספקים מוכנים באתר
 
-1. מפתח מ-[console.groq.com/keys](https://console.groq.com/keys).
-2. באתר: ספק **OpenAI-compatible**, כתובת בסיס `https://api.groq.com/openai/v1`, ושם מודל מהרשימה שלהם.
+לכל אחד מהם: יוצרים מפתח בקישור, בוחרים את הספק ברשימה באתר, ומדביקים. הכתובת והפורמט כבר מוגדרים. שמות מודלים משתנים מהר, לכן אחרי שמדביקים מפתח כדאי ללחוץ **טען מודלים**: האתר מביא את הרשימה העדכנית ישירות מהספק.
 
-> חלק מהשרתים חוסמים בקשות ישירות מדפדפן (CORS). אם מופיעה השגיאה "החיבור לספק נחסם", בחרו ספק אחר.
+| ספק | מפתח | חינם? | הערות |
+|---|---|---|---|
+| Groq | [console.groq.com/keys](https://console.groq.com/keys) | כן | מהיר מאוד. בחינם יש מגבלת טוקנים לדקה, וקוד ארוך יכול להחזיר 413 או 429 |
+| Cerebras | [cloud.cerebras.ai](https://cloud.cerebras.ai) | כן | מהיר מאוד, מגבלת אורך בחינם |
+| Mistral | [console.mistral.ai/api-keys](https://console.mistral.ai/api-keys) | כן (Experiment) | |
+| Hugging Face | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) | קרדיט קטן | טוקן עם ההרשאה "Make calls to Inference Providers" |
+| Cohere | [dashboard.cohere.com/api-keys](https://dashboard.cohere.com/api-keys) | מפתח ניסיון | |
+| GLM (Z.ai) | [z.ai](https://z.ai/manage-apikey/apikey-list) | מודל Flash חינמי | |
+| DeepSeek | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys) | בתשלום, זול מאוד | |
+| Grok (xAI) | [console.x.ai](https://console.x.ai) | בתשלום | |
+| Qwen (Alibaba) | [Model Studio](https://www.alibabacloud.com/help/en/model-studio/get-api-key) | בתשלום | |
+| Kimi (Moonshot) | [platform.moonshot.ai](https://platform.moonshot.ai/console/api-keys) | בתשלום | |
+| Together AI | [api.together.ai](https://api.together.ai/settings/api-keys) | בתשלום | מודלים פתוחים |
+| Fireworks AI | [fireworks.ai](https://fireworks.ai/account/api-keys) | בתשלום | מודלים פתוחים |
+| DeepInfra | [deepinfra.com](https://deepinfra.com/dash/api_keys) | בתשלום | מודלים פתוחים |
+| Perplexity | [perplexity.ai/settings/api](https://www.perplexity.ai/settings/api) | בתשלום | מכוון לחיפוש, פחות מתאים לבחינה על קוד |
 
-### Ollama - חינם, רץ אצלכם במחשב
+> כל הספקים ברשימה נבדקו (12/2026) ומאפשרים קריאה ישירה מהדפדפן (CORS). GitHub Models, SambaNova ו-NVIDIA לא מאפשרים, ולכן הם לא ברשימה ולא יעבדו גם דרך "אחר".
 
-1. מתקינים את [Ollama](https://ollama.com) ומורידים מודל, למשל `ollama pull qwen2.5-coder`.
-2. מריצים עם הרשאה לדפדפן: `OLLAMA_ORIGINS=* ollama serve`.
-3. באתר: ספק **OpenAI-compatible**, כתובת `http://localhost:11434/v1`, ושם המודל. אין צורך במפתח.
+### Ollama או LM Studio - חינם, רץ אצלכם במחשב
+
+**Ollama:**
+1. מתקינים את [Ollama](https://ollama.com) ומורידים מודל, למשל `ollama pull qwen3-coder:30b` (או `gpt-oss:20b` למחשב חלש יותר).
+2. מריצים עם הרשאה לדפדפן ועם חלון הקשר גדול: `OLLAMA_ORIGINS=* OLLAMA_CONTEXT_LENGTH=32768 ollama serve`. בלי ההגדלה Ollama חותך בשקט קוד ארוך.
+3. באתר: ספק **Ollama**, לוחצים **טען מודלים** ובוחרים. אין צורך במפתח.
+
+**LM Studio:** ב-Developer מפעילים את השרת ומסמנים **Enable CORS**, טוענים מודל עם Context Length של 16K לפחות, ובאתר בוחרים **LM Studio**.
 
 > מודלים מקומיים חלשים יותר. הם מספיקים לתרגול, אבל השאלות והציון פחות מדויקים.
+
+<a id="byok-other"></a>
+### אחר: כל API
+
+לספק שלא ברשימה (Novita, Hyperbolic, Chutes, Azure OpenAI, שרת vLLM או LiteLLM משלכם) בוחרים **אחר** וממלאים:
+1. **פורמט ה-API:** OpenAI-compatible (`/chat/completions`, הנפוץ ביותר), Anthropic-compatible (`/messages`) או Gemini-compatible (`generateContent`).
+2. **כתובת ה-API:** הבסיס, למשל `https://api.novita.ai/openai/v1`. האתר מוסיף את סוף הנתיב. כתובת מלאה שכבר מסתיימת ב-`/chat/completions` נשלחת כמו שהיא (כך עובדים עם Azure, כולל `?api-version=`).
+3. **איך לשלוח את המפתח:** `Authorization: Bearer` (ברירת המחדל), `x-api-key`, `api-key` (Azure), `x-goog-api-key`, `?key=` בכתובת, או בלי מפתח.
+4. מפתח ומודל, ואז **טען מודלים** כדי לוודא שהחיבור עובד.
+
+> מאתר https הדפדפן חוסם כתובות `http://` חוץ מ-`localhost`. אם מופיעה השגיאה "הדפדפן לא הצליח להגיע לשרת", השרת כנראה לא מאפשר CORS.
 
 ---
 
