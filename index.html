@@ -158,7 +158,7 @@ ul.tight{margin:4px 0;padding-inline-start:20px} ul.tight li{margin:2px 0}
 .overlay{position:fixed;inset:0;background:rgba(10,14,22,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .overlay.on{display:flex}
 .modal{background:var(--panel);border-radius:14px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-.skillbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:10px 16px;background:var(--accent-soft);border-bottom:1px solid var(--line);font-size:14px;animation:rise .35s ease both}
+.skillbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:10px 16px;background:var(--accent-soft);border-bottom:1px solid var(--border);font-size:14px;animation:barIn .35s ease both}
 body:has(#scr-exam.on) .skillbar{display:none!important}
 .skillbar{flex-wrap:nowrap}.skillbar>span{flex:0 1 auto;min-width:0}.skillbar .btn{flex:none}.skillbar .x{flex:none;background:none;border:0;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:6px}
 .ho-auto{text-align:center;padding:18px 0 6px}.ho-manual>summary{cursor:pointer;color:var(--muted);font-size:14px}.ho-manual[open]>summary{margin-bottom:2px}
@@ -247,6 +247,94 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
 @keyframes screenIn{from{transform:translateY(6px)}to{transform:none}}
 .qtext.flash{animation:flash .5s ease-out}
 @keyframes flash{from{box-shadow:0 0 0 3px var(--accent-soft)}to{box-shadow:0 0 0 0 transparent}}
+/* ═══ motion + buttons + waiting ═══ */
+:root{--ease-out:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.3,1.35,.5,1)}
+.btn{position:relative;min-height:38px;padding:8px 15px;border-radius:10px;font-weight:500;
+  transition:border-color .16s,background-color .16s,color .16s,box-shadow .2s,transform .16s var(--ease-out),filter .16s}
+.btn:hover:not(:disabled){border-color:var(--accent);background:var(--panel-2);transform:translateY(-1px);box-shadow:0 4px 12px -6px rgba(20,30,60,.35)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.97);box-shadow:none;transition-duration:.06s}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.btn.small{min-height:32px;padding:5px 12px;font-size:14px;border-radius:9px}
+.btn.big{min-height:48px;padding:12px 22px;font-size:16px;border-radius:12px}
+.btn.primary{background:var(--accent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent));
+  border-color:transparent;color:var(--accent-ink);font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px -8px color-mix(in srgb,var(--accent) 80%,transparent);overflow:hidden}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent));filter:brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 22px -10px color-mix(in srgb,var(--accent) 90%,transparent)}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.btn.primary:hover:not(:disabled)::after{transform:translateX(120%);transition:transform .7s var(--ease-out)}
+.btn.ghost:hover:not(:disabled){background:var(--panel-2);border-color:transparent;box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+/* busy: the label stays, a small spinner joins it */
+.btn.busy,.btn.busy:disabled{opacity:.9;cursor:progress}
+.btn.busy::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent;animation:spin .7s linear infinite}
+.btn.copied{border-color:var(--ok);color:var(--ok);animation:pop .3s var(--ease-spring)}
+/* icons */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease-out)}
+.btn.big .ic{width:1.2em;height:1.2em}
+[dir=rtl] .ic.dir{transform:scaleX(-1)}
+.btn.busy .ic{display:none}
+.btn:hover:not(:disabled) .ic.nudge{transform:translateX(2px)}
+[dir=rtl] .btn:hover:not(:disabled) .ic.nudge{transform:scaleX(-1) translateX(2px)}
+.btn:hover:not(:disabled) .ic.spinhover{transform:rotate(-90deg)}
+.btn.icon{width:34px;min-height:34px;padding:0;justify-content:center;border-radius:9px}
+.btn.icon .ic{width:17px;height:17px}
+.btn.icon.copied .ic{animation:icPop .35s var(--ease-spring)}
+@keyframes icPop{from{transform:scale(.4) rotate(-20deg);opacity:0}}
+.btn.icon[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--bg);font-size:12px;font-weight:500;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;animation:tipIn .2s var(--ease-out)}
+@keyframes tipIn{from{opacity:0;transform:translate(-50%,4px)}}
+.themefab .ic{width:20px;height:20px}.langfab .ic{width:16px;height:16px}
+.themefab:hover .ic{transform:rotate(18deg)}
+.x{border-radius:8px;transition:background-color .15s,color .15s}.x:hover{background:var(--panel-2);color:var(--text)}
+input[type=text],input[type=password],input[type=number],select,textarea{transition:border-color .15s,box-shadow .15s,background-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select:disabled{opacity:.6}
+.flash{animation:flash .6s ease-out}
+/* overlays, toast, bars */
+.overlay.on{animation:fadeIn .18s ease-out}
+.overlay.on>.modal{animation:modalIn .26s var(--ease-spring)}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes barIn{from{opacity:0;transform:translateY(-100%)}}
+.toast{display:block;opacity:0;pointer-events:none;transform:translate(-50%,14px);transition:opacity .2s,transform .25s var(--ease-spring);box-shadow:0 10px 30px -10px rgba(0,0,0,.45)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* AI loader: rotating arc, breathing core, sliding bar, stage line */
+.loader-card{max-width:440px;text-align:center;padding:28px 24px 18px}
+.orb{position:relative;width:64px;height:64px;margin:0 auto 16px;border-radius:50%;box-shadow:inset 0 0 0 5px var(--accent-soft)}
+.orb::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 30%,color-mix(in srgb,var(--accent) 30%,transparent) 55%,var(--accent) 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 5px));
+  animation:spin 1.1s linear infinite}
+.orb::after{content:"";position:absolute;inset:20px;border-radius:50%;background:var(--accent);animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.62);opacity:.5}50%{transform:scale(1);opacity:1}}
+.orb.sm{width:44px;height:44px;margin-bottom:12px}.orb.sm::after{inset:14px}
+.lbar{position:relative;height:4px;border-radius:99px;background:var(--accent-soft);overflow:hidden;margin:16px auto 8px;max-width:280px}
+.lbar::after{content:"";position:absolute;top:0;bottom:0;width:38%;border-radius:inherit;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:slide 1.5s var(--ease-out) infinite}
+@keyframes slide{from{left:-40%}to{left:100%}}
+.stage{min-height:1.6em;color:var(--muted);font-size:14px}
+.stage.swap{animation:stageIn .35s var(--ease-out)}
+@keyframes stageIn{from{opacity:0;transform:translateY(6px)}}
+.stage-dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.stage-dots i{width:6px;height:6px;border-radius:50%;background:var(--border);transition:background-color .3s,transform .3s}
+.stage-dots i.on{background:var(--accent);transform:scale(1.3)}
+.elapsed{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+/* handoff */
+.delivered{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:3px 12px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font-size:13px;font-weight:600;animation:pop .35s var(--ease-spring)}
+.delivered svg{width:14px;height:14px}
+.delivered path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s .15s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* exam + results */
+.timer{transition:color .3s,border-color .3s,background-color .3s}
+.timer.low{animation:urgent 1.2s ease-in-out infinite}
+@keyframes urgent{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px var(--bad-soft)}}
+.dots span{transition:background-color .25s,color .25s,border-color .25s,transform .25s var(--ease-spring)}
+.dots span.cur{transform:scale(1.12);box-shadow:0 0 0 3px var(--accent-soft)}
+.scorebox .score{animation:rise .45s var(--ease-out) both}
+.scorebox .score:nth-child(2){animation-delay:.08s}.scorebox .score:nth-child(3){animation-delay:.16s}
+.qres{animation:rise .45s var(--ease-out) both}
+.qres:nth-child(2){animation-delay:.05s}.qres:nth-child(3){animation-delay:.1s}.qres:nth-child(4){animation-delay:.15s}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.noprint{display:none!important} body{background:#fff}}
 </style>
@@ -255,7 +343,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
 <div id="skillBar" class="skillbar" style="display:none" role="status" aria-live="polite">
   <span id="skillBarMsg"></span>
   <button class="btn small primary" id="skillBarBtn" type="button"></button>
-  <button class="x" id="skillBarX" type="button" aria-label="סגור">✕</button>
+  <button class="x" id="skillBarX" type="button" aria-label="סגור" title="סגור"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
 </div>
 
 <!-- ═════════════ SETUP ═════════════ -->
@@ -302,13 +390,13 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
     <ol class="agent-steps">
       <li><div><b>פותחים את הסוכן על התיקייה של התרגיל</b><div class="hint" id="agentOpen"></div><div class="hint" id="agentGet"></div></div></li>
       <li><div><b>פעם ראשונה בלבד: מדביקים לסוכן את משפט ההתקנה</b>
-        <div class="copybox"><span id="installText" class="copytext"></span><button class="btn small" data-copy="installText">העתק</button></div>
+        <div class="copybox"><span id="installText" class="copytext"></span><button class="btn small icon" data-copy="installText" title="העתק" aria-label="העתק"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
         <div class="hint">אם הסוכן מבקש אישור לגשת לרשת או להריץ פקודה, מאשרים.</div></div></li>
       <li><div><b>כבר התקנתם בעבר? לעדכון לגרסה האחרונה</b>
-        <div class="copybox"><span id="updText" class="copytext">עדכן את הסקיל oral-exam</span><button class="btn small" data-copy="updText">העתק</button></div>
+        <div class="copybox"><span id="updText" class="copytext">עדכן את הסקיל oral-exam</span><button class="btn small icon" data-copy="updText" title="העתק" aria-label="העתק"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
         <div class="hint">הסוכן מוריד את הגרסה העדכנית מ-GitHub, בודק כל קובץ מול חתימה, ורק אז מחליף. במסך הבחינה של הסוכן מופיע גם כפתור "עדכן עכשיו" כשיש גרסה חדשה.</div></div></li>
       <li><div><b>כותבים לסוכן</b>
-        <div class="copybox"><span id="askText" class="copytext">תבחן אותי בעל-פה</span><button class="btn small" data-copy="askText">העתק</button></div>
+        <div class="copybox"><span id="askText" class="copytext">תבחן אותי בעל-פה</span><button class="btn small icon" data-copy="askText" title="העתק" aria-label="העתק"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
         <div class="hint">הסוכן מזהה את התרגיל, שואל אילו קבצים הגשתם, וכותב 3 שאלות על הקוד שלכם. אחר כך הוא פותח מסך בחינה בדפדפן.</div></div></li>
       <li><div><b>בסוף הבחינה</b><div class="hint">לוחצים "סיים והגש". התשובות עוברות לסוכן לבד, והציון והמשוב מופיעים במסך אחרי שהוא בודק.</div></div></li>
     </ol>
@@ -317,7 +405,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
 
   <section class="step for-chat for-screen" id="packCard">
     <div class="step-h"><span class="num" data-num>2</span><h2>איזה תרגיל?</h2></div>
-    <div class="row" style="flex-wrap:nowrap"><select id="pack" style="flex:1"></select><button class="btn" id="packUpdate" title="עדכן רשימת תרגילים">🔄 עדכן</button></div>
+    <div class="row" style="flex-wrap:nowrap"><select id="pack" style="flex:1"></select><button class="btn" id="packUpdate" title="עדכן רשימת תרגילים"><svg class="ic spinhover" aria-hidden="true"><use href="#i-refresh"/></svg>עדכן</button></div>
     <div class="hint" id="packHint"></div>
     <div id="packInfo"></div>
   </section>
@@ -327,8 +415,8 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
     <div class="step-h"><span class="num" data-num>3</span><h2>הקוד שהגשתם</h2></div>
       <div class="drop" id="dropCode"><div class="drop-ic" aria-hidden="true">⇪</div><b>גרור לכאן את קובצי הקוד</b><div class="small muted">קבצים בודדים · zip · או תיקייה שלמה</div></div>
       <div class="row" style="margin-top:8px">
-        <button class="btn small" id="pickCode">בחר קבצים</button>
-        <button class="btn small" id="pickFolder">בחר תיקייה</button>
+        <button class="btn small" id="pickCode"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>בחר קבצים</button>
+        <button class="btn small" id="pickFolder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>בחר תיקייה</button>
       </div>
       <input type="file" id="fileCode" multiple hidden>
       <input type="file" id="folderCode" webkitdirectory multiple hidden>
@@ -352,10 +440,10 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
     <div class="step-h"><span class="num" data-num>4</span><h2>פותחים את הצ'אט</h2></div>
     <p class="muted" style="margin:0">לחיצה מעתיקה הנחיה אחת עם הבוחן, התרגיל והקוד שלכם, ופותחת את הצ'אט בלשונית חדשה. שם מדביקים (Ctrl+V) ושולחים.</p>
         <div class="row chatbtns">
-          <a class="btn primary" data-chat="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-          <a class="btn primary" data-chat="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
-          <a class="btn primary" data-chat="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
-          <button class="btn" data-chat="copy">רק להעתיק</button>
+          <a class="btn primary" data-chat="chatgpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT<svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <a class="btn primary" data-chat="gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini<svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <a class="btn primary" data-chat="claude" href="https://claude.ai/new" target="_blank" rel="noopener">Claude<svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a>
+          <button class="btn" data-chat="copy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>רק להעתיק</button>
         </div>
   </section>
 
@@ -404,7 +492,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
         <datalist id="modelList"></datalist>
         <div class="row" id="modelTools" style="gap:8px;margin-top:6px;flex-wrap:nowrap">
           <select id="modelPick" dir="ltr" aria-label="רשימת מודלים" style="flex:1;min-width:0"></select>
-          <button class="btn small" type="button" id="loadModels">טען מודלים</button>
+          <button class="btn small" type="button" id="loadModels"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>טען מודלים</button>
         </div>
         <div class="hint" id="modelStatus" aria-live="polite"></div>
       </div>
@@ -412,8 +500,8 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
     <div class="hint">המפתח נשלח רק ישירות מהדפדפן שלך לספק שבחרת. אין שרת באמצע.</div>
     <div class="small">אין לך מפתח? <a href="https://github.com/Royc4515/oral-exam-simulator/blob/main/GUIDE.md#byok" target="_blank" rel="noopener">איך משיגים מפתח (חינם ובתשלום)</a> · <a href="https://github.com/Royc4515/oral-exam-simulator/blob/main/GUIDE.md" target="_blank" rel="noopener">שימוש בלי האתר: ChatGPT, Gemini, Claude, Codex, Antigravity, Claude Code</a></div>
         <div class="row" style="gap:10px">
-          <button class="btn primary" id="goExam">התחל סימולציית מבחן</button>
-          <button class="btn" id="goDrill">מצב תרגול</button>
+          <button class="btn primary" id="goExam"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>התחל סימולציית מבחן</button>
+          <button class="btn" id="goDrill"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>מצב תרגול</button>
         </div>
   </section>
 
@@ -438,7 +526,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
   </details>
   </div>
   <div class="card" id="histCard" style="display:none">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">היסטוריה</h2><button class="btn small ghost danger" id="clearHist">נקה</button></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">היסטוריה</h2><button class="btn small ghost danger" id="clearHist"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>נקה</button></div>
     <div id="histList"></div>
   </div>
   <div class="disclaimer" id="disclaimer"><b>כלי לא רשמי.</b> הכלי אינו קשור לקורס, לסגל או לאוניברסיטה. סטודנט בקורס בנה אותו בעזרת AI כדי להתכונן לבחינות, ושיתף אותו כדי שגם אחרים יוכלו להתכונן. השאלות, התשובות לדוגמה והציון נוצרים על ידי ה-AI שאתם בוחרים ומריצים, ולכן הם עלולים להיות לא נכונים. אין אחריות על התוצאות, על המודלים, או על האופן שבו משתמשים בכלי או מריצים אותו. הקוד פתוח (רישיון MIT).</div>
@@ -456,7 +544,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
       <div><label class="f" for="stId">מספר זהות <span class="muted small">(לא חובה)</span></label><input type="text" id="stId" inputmode="numeric" dir="ltr"></div>
     </div>
     <div class="row">
-      <button class="btn small" id="camBtn">הפעל מצלמה</button>
+      <button class="btn small" id="camBtn"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>הפעל מצלמה</button>
       <span class="hint" style="margin:0">לא חובה. בבחינה האמיתית מזדהים מול מצלמה. כאן שום תמונה לא נשמרת ולא נשלחת.</span>
     </div>
     <div id="camWrap" style="display:none"><div class="idframe"><video id="cam" autoplay playsinline muted></video></div><div class="hint">החזק את התעודה בתוך המסגרת.</div></div>
@@ -466,7 +554,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
     <div class="callout"><b>טיפ מהבחינה האמיתית:</b> תשובה נכונה אבל כללית מקבלת חצי ציון. ציין את המנגנון המדויק: שם הפונקציה, המשתנה או הדגל, מה קורה בשורה, ולמה. בשאלות "מה יקרה אם נשנה" תן תחזית ברורה ונמק אותה.</div>
     <div class="row" style="justify-content:space-between">
       <button class="btn ghost" data-back>חזרה</button>
-      <button class="btn primary big" id="startExam">התחל את הבחינה</button>
+      <button class="btn primary big" id="startExam"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>התחל את הבחינה</button>
     </div>
   </div>
 </div>
@@ -492,7 +580,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
         <div class="hint" id="exCount">0 מילים</div>
       </div>
       <div class="row" style="justify-content:space-between">
-        <button class="btn" id="exPrev" style="visibility:hidden">שאלה קודמת</button>
+        <button class="btn" id="exPrev" style="visibility:hidden"><svg class="ic dir" aria-hidden="true"><use href="#i-prev"/></svg>שאלה קודמת</button>
         <button class="btn primary" id="exNext">לשאלה הבאה</button>
       </div>
     </div>
@@ -506,9 +594,12 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
   <div class="card stack">
     <h2>סיימתם. עכשיו הסוכן בודק</h2>
     <div id="hoAuto" class="ho-auto" style="display:none" aria-live="polite">
-      <div class="spinner" id="hoSpin"></div>
-      <div id="hoAutoMsg" style="font-weight:500"></div>
+      <div class="delivered" id="hoDelivered" style="display:none"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hoDeliveredTxt"></span></div>
+      <div class="orb" id="hoSpin" aria-hidden="true"></div>
+      <div id="hoAutoMsg" style="font-weight:600;font-size:16px"></div>
+      <div class="lbar" id="hoBar" aria-hidden="true"></div>
       <div class="small muted" id="hoAutoSub"></div>
+      <div class="small muted elapsed" id="hoClock" style="margin-top:6px"></div>
     </div>
     <details id="hoManual" class="ho-manual">
       <summary id="hoManualSum">לא מתעדכן? העברה ידנית</summary>
@@ -518,7 +609,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
           <li>חזרו לצ'אט של הסוכן (Antigravity / Codex / Claude Code), הדביקו ושלחו.</li>
           <li>כשהסוכן כותב שהבדיקה מוכנה, רעננו את הדף הזה (F5). הציון והמשוב יופיעו כאן.</li>
         </ol>
-        <div class="row"><button class="btn primary" id="hoCopy">העתק תשובות</button><span class="small muted" id="hoMsg"></span></div>
+        <div class="row"><button class="btn primary" id="hoCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>העתק תשובות</button><span class="small muted" id="hoMsg"></span></div>
         <textarea id="hoText" rows="8" dir="ltr" readonly></textarea>
         <div class="hint">התשובות שמורות בדפדפן. אם הדף נסגר, פותחים אותו שוב ומעתיקים מחדש.</div>
       </div>
@@ -539,9 +630,9 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
     <div class="qlist" id="drList"></div>
     <div class="grow"></div>
     <span class="small muted" id="drClock"></span>
-    <button class="btn small" id="drMore">+ עוד שאלות</button>
-    <button class="btn small" id="drExport">ייצוא דף הכנה</button>
-    <button class="btn small ghost" id="drExit">יציאה</button>
+    <button class="btn small" id="drMore"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>עוד שאלות</button>
+    <button class="btn small" id="drExport"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>ייצוא דף הכנה</button>
+    <button class="btn small ghost" id="drExit"><svg class="ic dir" aria-hidden="true"><use href="#i-exit"/></svg>יציאה</button>
   </div>
   <div class="split">
     <div class="qpane stack">
@@ -553,8 +644,8 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
         <textarea id="drAnswer" class="answer" dir="auto" placeholder="ענה כאילו זו הבחינה. אחר כך לחץ 'בדוק'."></textarea>
       </div>
       <div class="row" style="justify-content:space-between">
-        <div class="row"><button class="btn" id="drPrev">הקודמת</button><button class="btn" id="drNextQ">הבאה</button></div>
-        <div class="row"><button class="btn ghost" id="drReveal">הצג תשובה לדוגמה</button><button class="btn primary" id="drCheck">בדוק תשובה</button></div>
+        <div class="row"><button class="btn" id="drPrev"><svg class="ic dir" aria-hidden="true"><use href="#i-prev"/></svg>הקודמת</button><button class="btn" id="drNextQ">הבאה<svg class="ic dir nudge" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+        <div class="row"><button class="btn ghost" id="drReveal"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>הצג תשובה לדוגמה</button><button class="btn primary" id="drCheck"><svg class="ic" aria-hidden="true"><use href="#i-checkc"/></svg>בדוק תשובה</button></div>
       </div>
       <div id="drFeedback"></div>
     </div>
@@ -563,9 +654,14 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
 </section>
 
 <!-- ═════════════ OVERLAYS ═════════════ -->
-<div class="overlay" id="loading"><div class="modal" style="max-width:420px;text-align:center">
-  <div class="spinner"></div><div id="loadMsg" style="font-weight:500"></div><div class="small muted" id="loadSub"></div>
-  <button class="btn small ghost" id="loadCancel" style="margin-top:10px">ביטול</button>
+<div class="overlay" id="loading"><div class="modal loader-card" role="status" aria-live="polite">
+  <div class="orb" aria-hidden="true"></div>
+  <div id="loadMsg" style="font-weight:600;font-size:16px"></div>
+  <div class="lbar" aria-hidden="true"></div>
+  <div class="stage" id="loadStage"></div>
+  <div class="stage-dots" id="loadDots" aria-hidden="true"></div>
+  <div class="small muted" id="loadSub" style="margin-top:8px"></div>
+  <button class="btn small ghost" id="loadCancel" style="margin-top:12px">ביטול</button>
 </div></div>
 
 <div class="overlay" id="manual"><div class="modal stack">
@@ -576,7 +672,7 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
     <li>הדבק ושלח. אם התשובה מכילה שאלות, אל תקרא אותה. רק העתק אותה.</li>
     <li>הדבק את התשובה (JSON) כאן למטה, או בקש מהסוכן לשמור אותה לקובץ ולחץ "טען תשובה מקובץ". אחר כך המשך.</li>
   </ol>
-  <div class="row"><button class="btn primary" id="manualCopy">העתק הנחיה</button><button class="btn" id="manualDl">הורד כקובץ</button><button class="btn" id="manualLoad">טען תשובה מקובץ</button><input type="file" id="manualFile" accept=".json,.txt,.md" hidden><span class="small muted" id="manualSize"></span></div>
+  <div class="row"><button class="btn primary" id="manualCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>העתק הנחיה</button><button class="btn" id="manualDl"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>הורד כקובץ</button><button class="btn" id="manualLoad"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>טען תשובה מקובץ</button><input type="file" id="manualFile" accept=".json,.txt,.md" hidden><span class="small muted" id="manualSize"></span></div>
   <textarea id="manualIn" rows="8" dir="ltr" placeholder='{ ... }'></textarea>
   <div class="err" id="manualErr" style="display:none"></div>
   <div class="row" style="justify-content:space-between"><button class="btn ghost" id="manualCancel">ביטול</button><button class="btn primary" id="manualOk">המשך</button></div>
@@ -591,9 +687,10 @@ body:has(#scr-setup.on) .themefab{position:absolute;top:calc(env(safe-area-inset
   <h2>העתיקו את ההנחיה</h2>
   <p class="small muted" style="margin:0">הדפדפן לא איפשר העתקה אוטומטית. סמנו את כל הטקסט (Ctrl+A), העתיקו (Ctrl+C), והדביקו בצ'אט חדש.</p>
   <textarea id="copyText" rows="10" dir="ltr" readonly></textarea>
-  <div class="row" style="justify-content:space-between"><button class="btn ghost" id="copyClose">סגירה</button><a class="btn primary" id="copyOpen" href="#" target="_blank" rel="noopener">פתיחת הצ'אט</a></div>
+  <div class="row" style="justify-content:space-between"><button class="btn ghost" id="copyClose">סגירה</button><a class="btn primary" id="copyOpen" href="#" target="_blank" rel="noopener">פתיחת הצ'אט<svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a></div>
 </div></div>
 <div class="toast" id="toast"></div>
+<svg class="sprite" aria-hidden="true" focusable="false"><defs><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-2.5H5a2 2 0 0 0-2 2z"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5 14.5 21l-3.5-8-8-3.5z"/><path d="M21.5 2.5 11 13"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><path d="M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V19a2 2 0 0 1-2 2h-4v-6h-6v6H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".6"/><circle cx="3.5" cy="12" r=".6"/><circle cx="3.5" cy="18" r=".6"/></symbol></defs></svg>
 <button class="themefab langfab noprint" id="langBtn" title="שפה / Language" aria-label="שפה / Language"></button>
 <button class="themefab noprint" id="themeBtn" title="מצב כהה / בהיר" aria-label="מצב כהה / בהיר"></button>
 
@@ -717,7 +814,7 @@ function loadScript(src) { return new Promise((ok, bad) => { const s = document.
    Content (student code, answers, AI output) is never translated.
    ══════════════════════════════════════════════════════════════════ */
 let UILANG = "he";
-const EN = {"\" title=\"הסר\">✕": "\" title=\"Remove\">✕", "\">דוח": "\">Report", "# דוח סימולציית הגנה בעל-פה": "# Oral exam simulation report", "# דף הכנה לבחינה בעל-פה": "# Oral exam prep sheet", "## איכות קוד": "## Code quality", "## לחזור על": "## Review", "## משוב": "## Feedback", "## שאלות": "## Questions", "### שאלה": "### Question", "% איכות הקוד.": "% code quality.", "% הגנה בעל-פה +": "% oral defense +", "(בדמו אין תשובה אמיתית)": "(no real answer in demo mode)", "(גדול, עלול להיות איטי)": "(large, may be slow)", "(לא חובה)": "(optional)", "(לא נענתה)": "(not answered)", "(לא שאלות כלליות), ובוחן אותך בדיוק כמו בבחינה: 3 שאלות, 20 דקות, הקוד מוצג לצד השאלה עם השורות הרלוונטיות מסומנות. בסוף מקבלים ציון מפורט (75% הגנה + 25% איכות קוד), משוב על כל שאלה ותשובה לדוגמה. במצב תרגול אפשר לענות על הרבה שאלות ולקבל משוב מיידי אחרי כל אחת.": "code (not generic questions), and examines you exactly like the real exam: 3 questions, 20 minutes, your code shown next to each question with the relevant lines highlighted. At the end you get a detailed grade (75% oral defense + 25% code quality), feedback on every question and a model answer. In practice mode you can answer many questions and get instant feedback after each one.", "(נגמר הזמן)": "(time ran out)", "(צריך להפעיל עם": "(run it with", "(שאלה ריקה)": "(empty question)", "**התשובה שלי:**": "**My answer:**", "**חסר:**": "**Missing:**", "**טעויות נפוצות:**": "**Common mistakes:**", "**משוב:**": "**Feedback:**", "**נקודות שהבוחן מחפש:**": "**What the examiner looks for:**", "**ציון:**": "**Score:**", "**תשובה לדוגמה:**": "**Model answer:**", "+ עוד שאלות": "+ More questions", "- איכות קוד: **": "- Code quality: **", "- הגנה בעל-פה: **": "- Oral defense: **", "- ציון סופי: **": "- Final grade: **", ". Sonnet זול יותר ומספיק טוב לרוב המטלות.": ". Sonnet is cheaper and good enough for most assignments.", ". הדרך הזולה ביותר להתחיל.": ". The cheapest way to start.", ". ודא שהעתקת את כל התשובה.": ". Make sure you copied the whole reply.", ". מודלים חינמיים: חפשו ב-": ". Free models: look in ", "/ יעד": "/ target", "0 מילים": "0 words", "0 שנ׳": "0 s", "1 · חיבור ל-AI": "1 · Connect your AI", "2 · המטלה": "2 · The assignment", "3 · הקוד שהגשת": "3 · The code you submitted", "4 · הגדרות": "4 · Settings", "6 שאלות תרגול נוספות.": "6 more practice questions.", ": בחירת שאלה": ": choosing question", "<b>אחרי מעבר לשאלה הבאה אי אפשר לחזור.</b>": "<b>Once you move to the next question you can't go back.</b>", "<i class=\"muted\">(לא נענתה)</i>": "<i class=\"muted\">(not answered)</i>", "Claude דרך החשבון שלך ב-claude.ai (בלי מפתח)": "Claude via your claude.ai account (no key)", "Gemini · Google AI Studio (יש מסלול חינמי)": "Gemini · Google AI Studio (free tier)", "Gemini לא החזיר תשובה": "Gemini returned no answer", "K תווים": "K chars", "K תווים). הסר קבצים שלא הגשת.": "K chars). Remove files you didn't submit.", "OpenAI-compatible (Groq · Mistral · Ollama ועוד)": "OpenAI-compatible (Groq · Mistral · Ollama and more)", "OpenRouter · מפתח אחד לכל המודלים (יש מודלים חינמיים)": "OpenRouter · one key for many models (some are free)", "` בצורה הזו? מה החלופה, ומה היה נשבר איתה?": "` this way? What is the alternative, and what would break with it?", "`, תאר מה הקוד שלך עושה כשמגיעים לשורה": "`, describe what your code does when it reaches line", "`. נניח שמוחקים או משנים את החלק הזה. מה ישתנה בפלט, ובאיזה קלט ההבדל יראה?": "`. Suppose this part is deleted or changed. What changes in the output, and for which input does the difference show?", "md · txt · pdf · html · או zip": "md · txt · pdf · html · or zip", "· Ollama מקומי:": "· local Ollama:", "· זמן:": "· Time:", "· קלט:": "· input:", "· ת.ז.": "· ID", "או הדבק את טקסט המטלה": "or paste the assignment text", "איך זה עובד": "How it works", "איך משיגים מפתח (חינם ובתשלום)": "How to get a key (free and paid)", "איכות קוד (": "Code quality (", "אין הרשאה (בדוק את המפתח/המודל)": "Access denied (check the key / model)", "אין לך מפתח?": "No key?", "אישור": "OK", "אסור להשתמש בטלפון, בחומרים או בהרצת קוד. (כאן זה על אחריותך, אבל זו כל הנקודה.)": "No phone, notes or running code. (Here it's on you, but that's the whole point.)", "אפשר לחזור לשאלה קודמת.": "You may go back to a previous question.", "ב-AI שלך: ChatGPT, Gemini, Claude, או סוכן כמו Codex / Antigravity (עם החשבון שלך).": "chat in your AI: ChatGPT, Gemini, Claude, or an agent like Codex / Antigravity (with your own account).", "ב-`": "In `", "בבחינה האמיתית מזדהים מול מצלמה עם תעודה מזהה. כאן זה רק לתחושת הסימולציה: שום תמונה לא נשמרת ולא נשלחת לשום מקום.": "In the real exam you identify yourself to a camera with a photo ID. Here it is only for the feel of the simulation: no image is stored or sent anywhere.", "בדוק תשובה": "Check answer", "בדיקת הגשה": "Submission check", "בדיקת תשובה אחת.": "Grading one answer.", "בדרך כלל 30-90 שניות": "usually 30-90 seconds", "בודק את התשובה...": "Checking the answer...", "בודק את התשובות": "Checking your answers", "בוטל": "Cancelled", "בונה מאגר שאלות תרגול על הקוד שלך...": "Building a practice question pool on your code...", "בחירה דינמית נכשלה, ממשיך עם שאלה מהמאגר": "Adaptive selection failed, continuing with a question from the pool", "בחר קבצים": "Choose files", "בחר תיקייה": "Choose folder", "ביטול": "Cancel", "במצב דמו אין AI, אז אין תשובה לדוגמה. בחר ספק AI כדי לקבל שאלות ומשוב אמיתיים.": "Demo mode has no AI, so there is no model answer. Pick an AI provider for real questions and feedback.", "במצב דמו אין בדיקה אמיתית": "No real grading in demo mode", "בצד אחד מוצג הקוד שלך, והשורות שעליהן שואלים מסומנות בצהוב. אפשר לעבור בין הקבצים בלשוניות.": "Your code is shown on one side, with the lines the question is about highlighted in yellow. Use the tabs to switch between files.", "בשורה": "On line", "גודל הקשר": "Context size", "גרור לכאן את קובצי המטלה": "Drop the assignment files here", "גרור לכאן את קובצי הקוד": "Drop your code files here", "דילגתי על": "Skipped", "דמו": "Demo", "דמו (בלי AI, שאלות לדוגמה כדי לראות את המסך)": "Demo (no AI, sample questions to see the screens)", "דקות": "minutes", "ה-AI בוחר את השאלה הבאה לפי התשובה שלך...": "The AI is choosing the next question based on your answer...", "ה-AI לא החזיר שאלות": "The AI returned no questions", "ה-AI עובד...": "The AI is working...", "הבאה": "Next", "הבדיקה האוטומטית לא הושלמה. השאלות והתשובות שלך מוצגות למטה עם תשובות לדוגמה.": "Automatic grading did not complete. Your questions and answers are shown below with model answers.", "הבדיקה נכשלה:": "Grading failed:", "הבחינה כוללת": "The exam has", "הגנה בעל-פה (": "Oral defense (", "הגעת למגבלת השימוש ב-Claude, נסה מאוחר יותר": "You reached your Claude usage limit, try again later", "הגש": "Submit", "הדבק את התשובה (JSON) כאן למטה, או בקש מהסוכן לשמור אותה לקובץ ולחץ \"טען תשובה מקובץ\". אחר כך המשך.": "Paste the reply (JSON) below, or ask the agent to save it to a file and click \"Load reply from file\". Then continue.", "הדבק ושלח. אם התשובה מכילה שאלות, אל תקרא אותה. רק העתק אותה.": "Paste and send. If the reply contains questions, don't read it. Just copy it.", "הדבק כאן את הוראות המטלה": "Paste the assignment instructions here", "הדבק כאן משוב שקיבלת במייל מבחינה קודמת. ה-AI ישתמש בו כדי לכוון שאלות לנקודות החלשות שלך.": "Paste feedback from a previous exam email here. The AI will use it to target your weak spots.", "הדפס": "Print", "ההנחיה הועתקה": "Prompt copied", "ההעתקה נחסמה, השתמש ב'הורד כקובץ'": "Copy was blocked, use 'Download as file'", "הוראות הבחינה": "Exam instructions", "הורד דוח": "Download report", "הורד כקובץ": "Download as file", "הזדהות": "Identification", "הזמן נגמר": "Time's up", "החזק את התעודה בתוך המסגרת.": "Hold the ID inside the frame.", "החיבור ל-Claude זמין רק כשהכלי פתוח בתוך claude.ai": "The Claude connection works only when the tool is open inside claude.ai", "החיבור ל-Claude זמין רק כשהכלי פתוח בתוך claude.ai. בחר ספק אחר.": "The Claude connection works only when the tool is open inside claude.ai. Pick another provider.", "החיבור לספק נחסם (רשת/CORS). אם הכלי פתוח בתוך claude.ai, בחר 'Claude דרך החשבון שלך' או 'העתק-הדבק'.": "The connection to the provider was blocked (network/CORS). If the tool is open inside claude.ai, pick 'Claude via your account' or 'Copy-paste'.", "החלטת תכנון": "Design choice", "הטיימר עוצר": "timer paused", "הטיימר עוצר בזמן שה-AI עובד": "The timer pauses while the AI works", "היסטוריה": "History", "הכלי אינו קשור לקורס, לסגל או לאוניברסיטה. סטודנט בקורס בנה אותו בעזרת AI כדי להתכונן לבחינות, ושיתף אותו כדי שגם אחרים יוכלו להתכונן. השאלות, התשובות לדוגמה והציון נוצרים על ידי ה-AI שאתם בוחרים ומריצים, ולכן הם עלולים להיות לא נכונים. אין אחריות על התוצאות, על המודלים, או על האופן שבו משתמשים בכלי או מריצים אותו. הקוד פתוח (רישיון MIT).": "It is not affiliated with the course, the course staff or the university. A student in the course built it with the help of AI to prepare for the exams, and shared it so others can prepare too. The questions, model answers and grades are generated by the AI you choose and run, so they may be wrong. No warranty or responsibility is given for the results, the models, or how anyone uses or runs the tool. Open source (MIT license).", "הכנת 12 שאלות תרגול. כאן מותר לקרוא, זה תרגול.": "Preparing 12 practice questions. Reading them is fine here, it's practice.", "המודל סירב לבקשה. נסה מודל אחר.": "The model refused the request. Try another model.", "המערכת קוראת את הקוד ומכינה שאלות...": "Reading your code and preparing questions...", "המפתח נשלח רק ישירות מהדפדפן שלך לספק שבחרת. אין שרת באמצע.": "The key goes only from your browser straight to the provider you chose. No server in between.", "המצלמה לא זמינה כאן. אפשר להמשיך בלעדיה.": "The camera is not available here. You can continue without it.", "המשך": "Continue", "המשך להוראות": "Continue to instructions", "העלה רק את מה שהגשת בפועל. קבצי בדיקה, נתונים ודמו של הסגל לא רלוונטיים לבחינה.": "Upload only what you actually submitted. Staff tests, data and demo files don't matter for the exam.", "העתק את ההנחיה ופתח צ'אט": "Copy the prompt and open a", "העתק הנחיה": "Copy prompt", "העתק-הדבק לכל צ'אט או סוכן AI: ChatGPT · Gemini · Codex · Antigravity (בלי מפתח)": "Copy-paste into any chat or AI agent: ChatGPT · Gemini · Codex · Antigravity (no key)", "הפעל מצלמה": "Turn on camera", "הצג בלי ציון": "Show without grade", "הצג תשובה לדוגמה": "Show model answer", "הציון:": "Grade:", "הציון: 100% הגנה בעל-פה.": "Grade: 100% oral defense.", "הקבצים גדולים מדי (": "The files are too large (", "הקוד והמטלה גדולים מדי לבקשה אחת. הסר קבצים לא רלוונטיים.": "The code and assignment are too large for one request. Remove irrelevant files.", "הקודמת": "Previous", "השאלה הבאה נבחרת לפי התשובה הקודמת. בזמן שה-AI מכין אותה הטיימר עוצר.": "Each next question is chosen based on your previous answer. The timer pauses while the AI prepares it.", "השאלות והתשובות שלך": "Your questions and answers", "השאלות מוצגות אחת-אחת.": "Questions are shown one at a time.", "השאלות נבחרות מראש, אחת לכל חלק של המטלה.": "Questions are chosen in advance, one per assignment part.", "השאר 25% לאיכות הקוד. 100 = בלי ציון קוד.": "The rest (25%) is code quality. 100 = no code grade.", "השמירה נכשלה:": "Saving failed:", "התאמה דינמית: השאלה הבאה נבחרת לפי התשובה הקודמת": "Adaptive: each next question is chosen based on your previous answer", "התחל את הבחינה": "Start the exam", "התחל סימולציית מבחן": "Start exam simulation", "התשובה נחתכה (max_tokens). נסה עם פחות קבצים.": "The reply was cut off (max_tokens). Try with fewer files.", "התשובה נחתכה. נסה עם פחות קבצים.": "The reply was cut off. Try with fewer files.", "התשובה שלך": "Your answer", "התשובה שלך:": "Your answer:", "ואת איכות הקוד": "and the code quality", "והדביקו את השם שלו בשדה המודל.": "and paste its name into the model field.", "זה מצב דמו. בחר ספק AI כדי לקבל ציון ומשוב אמיתיים.": "This is demo mode. Pick an AI provider for a real grade and feedback.", "זו השאלה האחרונה. לחץ '+ עוד שאלות'": "This is the last question. Click '+ More questions'", "זיהוי נבחן": "Student identification", "חדש": "new", "חזור לשאלה": "Back to the question", "חזרה": "Back", "חזרה להגדרות": "Back to settings", "חיבור ל-AI": "AI connection", "חסר / שגוי": "Missing / wrong", "חסר מפתח API": "API key missing", "חסר שם מודל": "Model name missing", "חסרה כתובת בסיס": "Base URL missing", "חרגת ממגבלת הקצב/מכסה, נסה שוב בעוד דקה": "Rate limit or quota exceeded, try again in a minute", "טיפ מהבחינה האמיתית:": "Tip from the real exam:", "טעויות נפוצות:": "Common mistakes:", "טעינת ספרייה נכשלה:": "Failed to load library:", "טען תשובה מקובץ": "Load reply from file", "טקסט מודבק": "pasted text", "ייצוא דף הכנה": "Export prep sheet", "יציאה": "Exit", "כבה מצלמה": "Turn off camera", "כל שרת שמדבר בפורמט של OpenAI. ב-Ollama מקומי אין צורך במפתח.": "Any server that speaks the OpenAI format. Local Ollama needs no key.", "כלי לא רשמי.": "Unofficial tool.", "כשהזמן נגמר, התשובה הנוכחית נשמרת והבחינה מסתיימת. שאלות שלא נענו מקבלות 0.": "When time runs out, the current answer is saved and the exam ends. Unanswered questions get 0.", "כתבת `": "you wrote `", "כתוב את התשובה בתיבה. ענה במשפטים מלאים, עם שמות הפונקציות, המשתנים והדגלים מהקוד שלך.": "Type your answer in the box. Answer in full sentences, using the function, variable and flag names from your code.", "כתוב כאן את התשובה...": "Write your answer here...", "כתוב תשובה קודם": "Write an answer first", "כתובת בסיס (OpenAI-compatible)": "Base URL (OpenAI-compatible)", "לא אושרה גישה ל-Claude מהעמוד הזה": "Access to Claude from this page was not approved", "לא הועלה קוד": "No code uploaded", "לא הועלו קובצי מטלה": "No assignment files uploaded", "לא הצלחתי לקרוא JSON מהטקסט:": "Couldn't read JSON from the text:", "לא התקבלו שאלות": "No questions received", "לא כתבת תשובה. להמשיך בכל זאת?": "You didn't write an answer. Continue anyway?", "לא נמצא JSON בתשובה": "No JSON found in the reply", "לאפשר חזרה לשאלה קודמת (בבחינה האמיתית לא)": "Allow going back to a previous question (not allowed in the real exam)", "להגיש את הבחינה? אחרי ההגשה אי אפשר לשנות תשובות.": "Submit the exam? You can't change answers after submitting.", "לזכור את המפתח בדפדפן הזה בלבד": "Remember the key in this browser only", "למה בחרת לממש את הקטע המסומן ב-`": "Why did you implement the highlighted part of `", "למה ככה": "Why this way", "למה נבחרה השאלה:": "Why this question was chosen:", "למחוק את כל ההיסטוריה?": "Delete all history?", "לנסות שוב? (התשובות שלך שמורות)": "Try again? (your answers are saved)", "לעבור לשאלה הבאה? לא תוכל לחזור לשאלה הזו.": "Move to the next question? You won't be able to come back to this one.", "לפי התשובה הקודמת. אל תקרא את התשובה של ה-AI, רק העתק.": "based on the previous answer. Don't read the AI's reply, just copy it.", "לצאת ממצב תרגול?": "Leave practice mode?", "לשאלה הבאה": "Next question", "מבחן": "Exam", "מבחן חדש על אותו קוד": "New exam on the same code", "מה אם נמחק": "What if deleted", "מה אם נשנה": "What if changed", "מה היה נכון": "What was right", "מה חסר / שגוי": "What was missing / wrong", "מה לחזור עליו לפני הבחינה האמיתית": "What to review before the real exam", "מודל": "Model", "מודל לא נמצא, בדוק את שם המודל": "Model not found, check the model name", "מודל שמסתיים ב-": "for a model ending in ", "מחק": "Delete", "מילים": "words", "מכין עוד שאלות...": "Preparing more questions...", "מנגנון": "Mechanism", "מספר זהות": "ID number", "מספר שאלות": "Number of questions", "מעלים את קובצי המטלה ואת הקוד שהגשת. ה-AI קורא את שניהם, בונה מאגר שאלות שמותאם לקוד": "Upload the assignment files and the code you submitted. The AI reads both, builds a question pool tailored to", "מעקב ריצה": "Trace", "מפתח API": "API key", "מפתח API לא תקין": "Invalid API key", "מפתח חינמי מ-": "Free key from ", "מפתח מ-": "Key from ", "מצב דמו": "Demo mode", "מצב דמו.": "Demo mode.", "מצב דמו: אין ציון אמיתי.": "Demo mode: no real grade.", "מצב דמו: בחר ספק AI כדי לקבל משוב אמיתי.": "Demo mode: pick an AI provider for real feedback.", "מצב העתק-הדבק": "Copy-paste mode", "מצב כהה / בהיר": "Dark / light mode", "מצב תרגול": "Practice mode", "מצב תרגול: הרבה שאלות": "Practice mode: many questions", "משוב": "Feedback", "משוב ממבחן קודם": "Feedback from a previous exam", "משוב על איכות הקוד": "Code quality feedback", "משוב על ההגנה בעל-פה": "Oral defense feedback", "משך הבחינה (דקות)": "Exam length (minutes)", "משקל הגנה בעל-פה (%)": "Oral defense weight (%)", "משתמש בחשבון שכבר יש לך. הכלי מכין הנחיה, אתה מדביק אותה בצ'אט או בסוכן ומחזיר את התשובה (הדבקה או קובץ). 2-4 סבבים לבחינה.": "Uses an account you already have. The tool prepares a prompt, you paste it into the chat or agent and bring back the reply (paste or file). 2-4 rounds per exam.", "משתמש במנוי ה-Claude שלך. בפעם הראשונה claude.ai יבקש אישור.": "Uses your Claude subscription. claude.ai asks for approval the first time.", "מתוך": "of", "מתקן פורמט תשובה...": "Fixing the reply format...", "נבחן/ת": "Student", "נוספו": "Added", "נכון": "Correct", "נסה שוב": "Try again", "נקה": "Clear", "נקודות חלשות מסימולציה:": "Weak spots from the simulation:", "נקודות שהבוחן מחפש:": "What the examiner looks for:", "סיים והגש": "Finish and submit", "סימולטור הגנה בעל-פה": "Oral Exam Simulator", "ספק": "Provider", "ספק לא מוכר": "Unknown provider", "עברית": "Hebrew", "עוד לא": "Not yet", "על הקוד שהגשת. משך כולל:": "about the code you submitted. Total time:", "עם קלט ריק או קלט שמכיל רק כותרת. מה יודפס, לאיזה ערוץ, ומה קוד היציאה?": "with empty input, or input that has only a header row. What is printed, to which stream, and what is the exit code?", "ענה כאילו זו הבחינה. אחר כך לחץ 'בדוק'.": "Answer as if it were the exam. Then click 'Check'.", "צא": "Leave", "ציון סופי": "Final grade", "קבצים ·": "files ·", "קבצים בודדים · zip · או תיקייה שלמה": "single files · zip · or a whole folder", "קבצים בינאריים/גדולים": "binary/large files", "קובצי מטלה": "Assignment files", "קוד ומדריך": "Code and guide", "קוד שהוגש": "Submitted code", "שאלה": "Question", "שאלה 1": "Question 1", "שאלה קודמת": "Previous question", "שאלות": "questions", "שאלות גנריות שנבנות מהקבצים שלך בלי AI. רק כדי להכיר את הממשק.": "Generic questions built from your files without AI. Only to get to know the interface.", "שאלת המשך אפשרית:": "Possible follow-up question:", "שגיאה": "Error", "שורות": "lines", "שימוש בלי האתר: ChatGPT, Gemini, Claude, Codex, Antigravity, Claude Code": "Using it without this site: ChatGPT, Gemini, Claude, Codex, Antigravity, Claude Code", "שלב": "Step", "שלב 1: הכנת מאגר שאלות על הקוד שלך.": "Step 1: preparing a question pool on your code.", "שלב אחרון: בדיקת התשובות וציון.": "Final step: grading your answers.", "שלך": "your", "שם מלא": "Full name", "שנ׳": "s", "שפה / Language": "Language / שפה", "שפת הבחינה": "Exam language", "תוצאות הבחינה": "Exam results", "תרגול": "Practice", "תרגול לבחינת ה-AI על הקוד שהגשת · עובד עם ה-AI שלך": "Practice the AI oral exam on the code you submitted · works with your own AI", "תרגול על הנקודות החלשות": "Practice your weak spots", "תשובה לדוגמה": "Model answer", "תשובה לדוגמה (ציון מלא)": "Model answer (full marks)", "תשובה נכונה אבל כללית מקבלת חצי ציון. ציין את המנגנון המדויק: שם הפונקציה, המשתנה או הדגל, מה קורה בשורה, ולמה. בשאלות \"מה יקרה אם נשנה\" תן תחזית ברורה ונמק אותה.": "A correct but general answer gets half the points. Name the exact mechanism: the function, variable or flag, what happens on the line, and why. For \"what happens if we change\" questions, give a clear prediction and justify it.", "↩ חזרה לקטע המסומן": "↩ Back to the highlighted lines", "0 · איזה תרגיל?": "0 · Which exercise?", "תרגיל אחר: מעלים את המטלה בעצמכם": "Another exercise: upload the assignment yourself", "החבילה כוללת את דרישות המטלה, נקודות מיקוד וסוגי שאלות מבחינות קודמות. מעלים רק את הקוד שהגשתם.": "The pack includes the assignment requirements, focus areas and question patterns from past exams. Upload only the code you submitted.", "בחרו תרגיל מוכן, או העלו את קובצי המטלה בעצמכם.": "Pick a ready exercise, or upload the assignment files yourself.", "חלקי המטלה:": "Assignment parts:", "קבצים צפויים:": "Expected files:", "לא חובה": "optional", "תרגיל": "Exercise", "תרגיל אחר (העלאה ידנית)": "Another exercise (manual upload)", "מחבילת התרגיל": "from the exercise pack", "חסרים:": "missing:", "🔄 עדכן": "🔄 Update", "עדכן רשימת תרגילים": "Update the exercise list", "עודכנו תרגילים:": "Exercises updated:", "רשימת התרגילים כבר מעודכנת": "The exercise list is already up to date", "העדכון נכשל. בגרסה שבאתר (GitHub Pages) הרשימה תמיד מעודכנת.": "Update failed. The website version (GitHub Pages) is always up to date.", "1 · איזה תרגיל?": "1 · Which exercise?", "2 · הקוד שהגשת": "2 · The code you submitted", "הוראות המטלה": "Assignment instructions", "3 · איך מתחילים?": "3 · How do you want to start?", "⚡ בצ'אט שלכם": "⚡ In your own chat", "בלי מפתח ובלי התקנה, גם בחשבון חינמי. לוחצים, הצ'אט נפתח בלשונית חדשה, מדביקים (Ctrl+V) ושולחים.": "No key, no installation, free accounts work. Click, your chat opens in a new tab, paste (Ctrl+V) and send.", "רק להעתיק": "Just copy", "ההנחיה כוללת את הבוחן, את התרגיל ואת הקוד שלכם עם מספרי שורות. הבחינה מתנהלת בתוך הצ'אט, ובסוף מקבלים ציון ומשוב.": "The prompt contains the examiner, the exercise and your code with line numbers. The exam runs inside the chat, and you get a grade and feedback at the end.", "🖥️ מסך בחינה מלא": "🖥️ Full exam screen", "טיימר, הקוד לצד השאלה עם השורות מסומנות, וציון מפורט. צריך חיבור ל-AI.": "Timer, your code next to each question with the lines highlighted, and a detailed grade. Needs an AI connection.", "הגדרות": "Settings", "לפני שמתחילים": "Before you start", "לא חובה. בבחינה האמיתית מזדהים מול מצלמה. כאן שום תמונה לא נשמרת ולא נשלחת.": "Optional. In the real exam you identify yourself to a camera. Here no image is stored or sent.", "הוראות המטלה הרשמיות (לא חובה: הדרישות כבר בחבילה)": "Official assignment instructions (optional: the pack already has the requirements)", "הוראות המטלה (חובה בתרגיל שאין לו חבילה)": "Assignment instructions (required for an exercise without a pack)", "ההנחיה הועתקה. בצ'אט שנפתח: הדביקו (Ctrl+V) ושלחו.": "Prompt copied. In the chat that opened: paste (Ctrl+V) and send.", "ההנחיה הועתקה. הדביקו אותה בצ'אט חדש ושלחו.": "Prompt copied. Paste it into a new chat and send.", "העתיקו את ההנחיה": "Copy the prompt", "הדפדפן לא איפשר העתקה אוטומטית. סמנו את כל הטקסט (Ctrl+A), העתיקו (Ctrl+C), והדביקו בצ'אט חדש.": "The browser blocked automatic copying. Select all the text (Ctrl+A), copy it (Ctrl+C) and paste it into a new chat.", "סגירה": "Close", "פתיחת הצ'אט": "Open the chat", "סיימתם. עכשיו הסוכן בודק": "Done. Now your agent grades it", "לחצו": "Click", "העתק תשובות": "Copy answers", "חזרו לצ'אט של הסוכן (Antigravity / Codex / Claude Code), הדביקו ושלחו.": "Go back to your agent's chat (Antigravity / Codex / Claude Code), paste and send.", "כשהסוכן כותב שהבדיקה מוכנה, רעננו את הדף הזה (F5). הציון והמשוב יופיעו כאן.": "When the agent says grading is done, refresh this page (F5). Your grade and feedback appear here.", "התשובות שמורות בדפדפן. אם הדף נסגר, פותחים אותו שוב ומעתיקים מחדש.": "Your answers are saved in the browser. If the page closes, open it again and copy them again.", "הסוכן שלך (Antigravity / Codex / Claude Code)": "Your agent (Antigravity / Codex / Claude Code)", "הסוכן הכין את השאלות ויבדוק את התשובות. אין צורך במפתח.": "Your agent prepared the questions and will grade the answers. No key needed.", "במצב סוכן ה-AI הוא הסוכן שלך. חזרו לצ'אט שלו.": "In agent mode your agent is the AI. Go back to its chat.", "הועתק. עכשיו הדביקו בצ'אט של הסוכן.": "Copied. Now paste it into your agent's chat.", "סמנו את הטקסט והעתיקו (Ctrl+C).": "Select the text and copy it (Ctrl+C).", "הסוכן שלך הכין את השאלות ויבדוק את התשובות": "Your agent prepared the questions and will grade the answers", "לבחינה חדשה כתבו לסוכן: \"עוד בחינה\".": "For a new exam, tell your agent: \"another exam\".", "תרגול לבחינת ה-AI על הקוד שהגשתם, עם ה-AI שכבר יש לכם": "Practice the AI oral exam on the code you submitted, with the AI you already have", "בלי מפתח API": "No API key", "על המנוי שכבר יש לכם": "On the subscription you already have", "3 שאלות · 20 דקות": "3 questions · 20 minutes", "ציון, משוב ותשובה לדוגמה": "Grade, feedback and a model answer", "איך תתרגלו?": "How will you practice?", "מומלץ": "Recommended", "בסוכן שלכם": "In your agent", "על המנוי שכבר יש לכם. מסך בחינה עם טיימר, והסוכן קורא את הקוד ישירות מהתיקייה.": "On the subscription you already have. An exam screen with a timer, and the agent reads your code straight from the folder.", "בצ'אט שלכם": "In your chat", "במחשב או בטלפון, גם בחשבון חינמי. מעלים קוד, לוחצים, מדביקים ושולחים.": "On a computer or a phone, free accounts work. Upload your code, click, paste and send.", "מסך מלא באתר": "Full screen on this site", "עם מפתח API": "With an API key", "טיימר, קוד מסומן וציון אוטומטי. יש מפתח Gemini חינמי.": "Timer, highlighted code and automatic grading. A free Gemini key works.", "מפעילים בסוכן": "Run it in your agent", "הסוכן שלכם": "Your agent", "מנוי Google": "Google subscription", "מנוי ChatGPT": "ChatGPT subscription", "מנוי Claude": "Claude subscription", "פותחים את הסוכן על התיקייה של התרגיל": "Open your agent on the exercise folder", "פעם ראשונה בלבד: מדביקים לסוכן את משפט ההתקנה": "First time only: paste the install sentence to your agent", "העתק": "Copy", "אם הסוכן מבקש אישור לגשת לרשת או להריץ פקודה, מאשרים.": "If the agent asks for permission to use the network or run a command, approve it.", "כותבים לסוכן": "Tell your agent", "תבחן אותי בעל-פה": "Give me an oral exam", "הסוכן מזהה את התרגיל, שואל אילו קבצים הגשתם, וכותב 3 שאלות על הקוד שלכם. אחר כך הוא פותח מסך בחינה בדפדפן.": "The agent recognizes the exercise, asks which files you submitted and writes 3 questions on your code. Then it opens an exam screen in your browser.", "בסוף הבחינה": "At the end of the exam", "לוחצים \"העתק תשובות\", מדביקים לסוכן ומרעננים את הדף. הציון והמשוב מופיעים במסך.": "Click \"Copy answers\", paste them to the agent and refresh the page. Your grade and feedback appear on the screen.", "בטלפון? סוכני קוד רצים במחשב. בטלפון בחרו \"בצ'אט שלכם\".": "On a phone? Coding agents run on a computer. On a phone, choose \"In your chat\".", "איזה תרגיל?": "Which exercise?", "הקוד שהגשתם": "The code you submitted", "פותחים את הצ'אט": "Open your chat", "לחיצה מעתיקה הנחיה אחת עם הבוחן, התרגיל והקוד שלכם, ופותחת את הצ'אט בלשונית חדשה. שם מדביקים (Ctrl+V) ושולחים.": "One click copies a single prompt with the examiner, the exercise and your code, and opens the chat in a new tab. Paste (Ctrl+V) there and send.", "חיבור ל-AI והתחלה": "Connect an AI and start", "הועתק ✓": "Copied ✓", "סמנו והעתיקו": "Select and copy", "מומלץ בטלפון": "Best on a phone", "פורמט ה-API": "API format", "איך לשלוח את המפתח": "How to send the key", "כתובת ה-API": "API URL", "טען מודלים": "Load models", "רשימת מודלים": "Model list", "לא החזיר תשובה": "returned no answer", "בלי מפתח": "No key", "לא מתעדכן? העברה ידנית": "Not updating? Hand over manually", "לוחצים \"סיים והגש\". התשובות עוברות לסוכן לבד, והציון והמשוב מופיעים במסך אחרי שהוא בודק.": "Click \"Finish and submit\". Your answers go to the agent by themselves, and your grade and feedback appear on the screen once it has graded.", "כבר התקנתם בעבר? לעדכון לגרסה האחרונה": "Installed before? To update to the latest version", "עדכן את הסקיל oral-exam": "Update the oral-exam skill", "הסוכן מוריד את הגרסה העדכנית מ-GitHub, בודק כל קובץ מול חתימה, ורק אז מחליף. במסך הבחינה של הסוכן מופיע גם כפתור \"עדכן עכשיו\" כשיש גרסה חדשה.": "The agent downloads the latest version from GitHub, checks every file against its checksum, and only then replaces the old one. When a new version exists, the agent's exam screen also shows an \"Update now\" button.", "סגור": "Close"};
+const EN = {"\" title=\"הסר\">✕": "\" title=\"Remove\">✕", "\">דוח": "\">Report", "# דוח סימולציית הגנה בעל-פה": "# Oral exam simulation report", "# דף הכנה לבחינה בעל-פה": "# Oral exam prep sheet", "## איכות קוד": "## Code quality", "## לחזור על": "## Review", "## משוב": "## Feedback", "## שאלות": "## Questions", "### שאלה": "### Question", "% איכות הקוד.": "% code quality.", "% הגנה בעל-פה +": "% oral defense +", "(בדמו אין תשובה אמיתית)": "(no real answer in demo mode)", "(גדול, עלול להיות איטי)": "(large, may be slow)", "(לא חובה)": "(optional)", "(לא נענתה)": "(not answered)", "(לא שאלות כלליות), ובוחן אותך בדיוק כמו בבחינה: 3 שאלות, 20 דקות, הקוד מוצג לצד השאלה עם השורות הרלוונטיות מסומנות. בסוף מקבלים ציון מפורט (75% הגנה + 25% איכות קוד), משוב על כל שאלה ותשובה לדוגמה. במצב תרגול אפשר לענות על הרבה שאלות ולקבל משוב מיידי אחרי כל אחת.": "code (not generic questions), and examines you exactly like the real exam: 3 questions, 20 minutes, your code shown next to each question with the relevant lines highlighted. At the end you get a detailed grade (75% oral defense + 25% code quality), feedback on every question and a model answer. In practice mode you can answer many questions and get instant feedback after each one.", "(נגמר הזמן)": "(time ran out)", "(צריך להפעיל עם": "(run it with", "(שאלה ריקה)": "(empty question)", "**התשובה שלי:**": "**My answer:**", "**חסר:**": "**Missing:**", "**טעויות נפוצות:**": "**Common mistakes:**", "**משוב:**": "**Feedback:**", "**נקודות שהבוחן מחפש:**": "**What the examiner looks for:**", "**ציון:**": "**Score:**", "**תשובה לדוגמה:**": "**Model answer:**", "+ עוד שאלות": "+ More questions", "- איכות קוד: **": "- Code quality: **", "- הגנה בעל-פה: **": "- Oral defense: **", "- ציון סופי: **": "- Final grade: **", ". Sonnet זול יותר ומספיק טוב לרוב המטלות.": ". Sonnet is cheaper and good enough for most assignments.", ". הדרך הזולה ביותר להתחיל.": ". The cheapest way to start.", ". ודא שהעתקת את כל התשובה.": ". Make sure you copied the whole reply.", ". מודלים חינמיים: חפשו ב-": ". Free models: look in ", "/ יעד": "/ target", "0 מילים": "0 words", "0 שנ׳": "0 s", "1 · חיבור ל-AI": "1 · Connect your AI", "2 · המטלה": "2 · The assignment", "3 · הקוד שהגשת": "3 · The code you submitted", "4 · הגדרות": "4 · Settings", "6 שאלות תרגול נוספות.": "6 more practice questions.", ": בחירת שאלה": ": choosing question", "<b>אחרי מעבר לשאלה הבאה אי אפשר לחזור.</b>": "<b>Once you move to the next question you can't go back.</b>", "<i class=\"muted\">(לא נענתה)</i>": "<i class=\"muted\">(not answered)</i>", "Claude דרך החשבון שלך ב-claude.ai (בלי מפתח)": "Claude via your claude.ai account (no key)", "Gemini · Google AI Studio (יש מסלול חינמי)": "Gemini · Google AI Studio (free tier)", "Gemini לא החזיר תשובה": "Gemini returned no answer", "K תווים": "K chars", "K תווים). הסר קבצים שלא הגשת.": "K chars). Remove files you didn't submit.", "OpenAI-compatible (Groq · Mistral · Ollama ועוד)": "OpenAI-compatible (Groq · Mistral · Ollama and more)", "OpenRouter · מפתח אחד לכל המודלים (יש מודלים חינמיים)": "OpenRouter · one key for many models (some are free)", "` בצורה הזו? מה החלופה, ומה היה נשבר איתה?": "` this way? What is the alternative, and what would break with it?", "`, תאר מה הקוד שלך עושה כשמגיעים לשורה": "`, describe what your code does when it reaches line", "`. נניח שמוחקים או משנים את החלק הזה. מה ישתנה בפלט, ובאיזה קלט ההבדל יראה?": "`. Suppose this part is deleted or changed. What changes in the output, and for which input does the difference show?", "md · txt · pdf · html · או zip": "md · txt · pdf · html · or zip", "· Ollama מקומי:": "· local Ollama:", "· זמן:": "· Time:", "· קלט:": "· input:", "· ת.ז.": "· ID", "או הדבק את טקסט המטלה": "or paste the assignment text", "איך זה עובד": "How it works", "איך משיגים מפתח (חינם ובתשלום)": "How to get a key (free and paid)", "איכות קוד (": "Code quality (", "אין הרשאה (בדוק את המפתח/המודל)": "Access denied (check the key / model)", "אין לך מפתח?": "No key?", "אישור": "OK", "אסור להשתמש בטלפון, בחומרים או בהרצת קוד. (כאן זה על אחריותך, אבל זו כל הנקודה.)": "No phone, notes or running code. (Here it's on you, but that's the whole point.)", "אפשר לחזור לשאלה קודמת.": "You may go back to a previous question.", "ב-AI שלך: ChatGPT, Gemini, Claude, או סוכן כמו Codex / Antigravity (עם החשבון שלך).": "chat in your AI: ChatGPT, Gemini, Claude, or an agent like Codex / Antigravity (with your own account).", "ב-`": "In `", "בבחינה האמיתית מזדהים מול מצלמה עם תעודה מזהה. כאן זה רק לתחושת הסימולציה: שום תמונה לא נשמרת ולא נשלחת לשום מקום.": "In the real exam you identify yourself to a camera with a photo ID. Here it is only for the feel of the simulation: no image is stored or sent anywhere.", "בדוק תשובה": "Check answer", "בדיקת הגשה": "Submission check", "בדיקת תשובה אחת.": "Grading one answer.", "בדרך כלל 30-90 שניות": "usually 30-90 seconds", "בודק את התשובה...": "Checking the answer...", "בודק את התשובות": "Checking your answers", "בוטל": "Cancelled", "בונה מאגר שאלות תרגול על הקוד שלך...": "Building a practice question pool on your code...", "בחירה דינמית נכשלה, ממשיך עם שאלה מהמאגר": "Adaptive selection failed, continuing with a question from the pool", "בחר קבצים": "Choose files", "בחר תיקייה": "Choose folder", "ביטול": "Cancel", "במצב דמו אין AI, אז אין תשובה לדוגמה. בחר ספק AI כדי לקבל שאלות ומשוב אמיתיים.": "Demo mode has no AI, so there is no model answer. Pick an AI provider for real questions and feedback.", "במצב דמו אין בדיקה אמיתית": "No real grading in demo mode", "בצד אחד מוצג הקוד שלך, והשורות שעליהן שואלים מסומנות בצהוב. אפשר לעבור בין הקבצים בלשוניות.": "Your code is shown on one side, with the lines the question is about highlighted in yellow. Use the tabs to switch between files.", "בשורה": "On line", "גודל הקשר": "Context size", "גרור לכאן את קובצי המטלה": "Drop the assignment files here", "גרור לכאן את קובצי הקוד": "Drop your code files here", "דילגתי על": "Skipped", "דמו": "Demo", "דמו (בלי AI, שאלות לדוגמה כדי לראות את המסך)": "Demo (no AI, sample questions to see the screens)", "דקות": "minutes", "ה-AI בוחר את השאלה הבאה לפי התשובה שלך...": "The AI is choosing the next question based on your answer...", "ה-AI לא החזיר שאלות": "The AI returned no questions", "ה-AI עובד...": "The AI is working...", "הבאה": "Next", "הבדיקה האוטומטית לא הושלמה. השאלות והתשובות שלך מוצגות למטה עם תשובות לדוגמה.": "Automatic grading did not complete. Your questions and answers are shown below with model answers.", "הבדיקה נכשלה:": "Grading failed:", "הבחינה כוללת": "The exam has", "הגנה בעל-פה (": "Oral defense (", "הגעת למגבלת השימוש ב-Claude, נסה מאוחר יותר": "You reached your Claude usage limit, try again later", "הגש": "Submit", "הדבק את התשובה (JSON) כאן למטה, או בקש מהסוכן לשמור אותה לקובץ ולחץ \"טען תשובה מקובץ\". אחר כך המשך.": "Paste the reply (JSON) below, or ask the agent to save it to a file and click \"Load reply from file\". Then continue.", "הדבק ושלח. אם התשובה מכילה שאלות, אל תקרא אותה. רק העתק אותה.": "Paste and send. If the reply contains questions, don't read it. Just copy it.", "הדבק כאן את הוראות המטלה": "Paste the assignment instructions here", "הדבק כאן משוב שקיבלת במייל מבחינה קודמת. ה-AI ישתמש בו כדי לכוון שאלות לנקודות החלשות שלך.": "Paste feedback from a previous exam email here. The AI will use it to target your weak spots.", "הדפס": "Print", "ההנחיה הועתקה": "Prompt copied", "ההעתקה נחסמה, השתמש ב'הורד כקובץ'": "Copy was blocked, use 'Download as file'", "הוראות הבחינה": "Exam instructions", "הורד דוח": "Download report", "הורד כקובץ": "Download as file", "הזדהות": "Identification", "הזמן נגמר": "Time's up", "החזק את התעודה בתוך המסגרת.": "Hold the ID inside the frame.", "החיבור ל-Claude זמין רק כשהכלי פתוח בתוך claude.ai": "The Claude connection works only when the tool is open inside claude.ai", "החיבור ל-Claude זמין רק כשהכלי פתוח בתוך claude.ai. בחר ספק אחר.": "The Claude connection works only when the tool is open inside claude.ai. Pick another provider.", "החיבור לספק נחסם (רשת/CORS). אם הכלי פתוח בתוך claude.ai, בחר 'Claude דרך החשבון שלך' או 'העתק-הדבק'.": "The connection to the provider was blocked (network/CORS). If the tool is open inside claude.ai, pick 'Claude via your account' or 'Copy-paste'.", "החלטת תכנון": "Design choice", "הטיימר עוצר": "timer paused", "הטיימר עוצר בזמן שה-AI עובד": "The timer pauses while the AI works", "היסטוריה": "History", "הכלי אינו קשור לקורס, לסגל או לאוניברסיטה. סטודנט בקורס בנה אותו בעזרת AI כדי להתכונן לבחינות, ושיתף אותו כדי שגם אחרים יוכלו להתכונן. השאלות, התשובות לדוגמה והציון נוצרים על ידי ה-AI שאתם בוחרים ומריצים, ולכן הם עלולים להיות לא נכונים. אין אחריות על התוצאות, על המודלים, או על האופן שבו משתמשים בכלי או מריצים אותו. הקוד פתוח (רישיון MIT).": "It is not affiliated with the course, the course staff or the university. A student in the course built it with the help of AI to prepare for the exams, and shared it so others can prepare too. The questions, model answers and grades are generated by the AI you choose and run, so they may be wrong. No warranty or responsibility is given for the results, the models, or how anyone uses or runs the tool. Open source (MIT license).", "הכנת 12 שאלות תרגול. כאן מותר לקרוא, זה תרגול.": "Preparing 12 practice questions. Reading them is fine here, it's practice.", "המודל סירב לבקשה. נסה מודל אחר.": "The model refused the request. Try another model.", "המערכת קוראת את הקוד ומכינה שאלות...": "Reading your code and preparing questions...", "המפתח נשלח רק ישירות מהדפדפן שלך לספק שבחרת. אין שרת באמצע.": "The key goes only from your browser straight to the provider you chose. No server in between.", "המצלמה לא זמינה כאן. אפשר להמשיך בלעדיה.": "The camera is not available here. You can continue without it.", "המשך": "Continue", "המשך להוראות": "Continue to instructions", "העלה רק את מה שהגשת בפועל. קבצי בדיקה, נתונים ודמו של הסגל לא רלוונטיים לבחינה.": "Upload only what you actually submitted. Staff tests, data and demo files don't matter for the exam.", "העתק את ההנחיה ופתח צ'אט": "Copy the prompt and open a", "העתק הנחיה": "Copy prompt", "העתק-הדבק לכל צ'אט או סוכן AI: ChatGPT · Gemini · Codex · Antigravity (בלי מפתח)": "Copy-paste into any chat or AI agent: ChatGPT · Gemini · Codex · Antigravity (no key)", "הפעל מצלמה": "Turn on camera", "הצג בלי ציון": "Show without grade", "הצג תשובה לדוגמה": "Show model answer", "הציון:": "Grade:", "הציון: 100% הגנה בעל-פה.": "Grade: 100% oral defense.", "הקבצים גדולים מדי (": "The files are too large (", "הקוד והמטלה גדולים מדי לבקשה אחת. הסר קבצים לא רלוונטיים.": "The code and assignment are too large for one request. Remove irrelevant files.", "הקודמת": "Previous", "השאלה הבאה נבחרת לפי התשובה הקודמת. בזמן שה-AI מכין אותה הטיימר עוצר.": "Each next question is chosen based on your previous answer. The timer pauses while the AI prepares it.", "השאלות והתשובות שלך": "Your questions and answers", "השאלות מוצגות אחת-אחת.": "Questions are shown one at a time.", "השאלות נבחרות מראש, אחת לכל חלק של המטלה.": "Questions are chosen in advance, one per assignment part.", "השאר 25% לאיכות הקוד. 100 = בלי ציון קוד.": "The rest (25%) is code quality. 100 = no code grade.", "השמירה נכשלה:": "Saving failed:", "התאמה דינמית: השאלה הבאה נבחרת לפי התשובה הקודמת": "Adaptive: each next question is chosen based on your previous answer", "התחל את הבחינה": "Start the exam", "התחל סימולציית מבחן": "Start exam simulation", "התשובה נחתכה (max_tokens). נסה עם פחות קבצים.": "The reply was cut off (max_tokens). Try with fewer files.", "התשובה נחתכה. נסה עם פחות קבצים.": "The reply was cut off. Try with fewer files.", "התשובה שלך": "Your answer", "התשובה שלך:": "Your answer:", "ואת איכות הקוד": "and the code quality", "והדביקו את השם שלו בשדה המודל.": "and paste its name into the model field.", "זה מצב דמו. בחר ספק AI כדי לקבל ציון ומשוב אמיתיים.": "This is demo mode. Pick an AI provider for a real grade and feedback.", "זו השאלה האחרונה. לחץ '+ עוד שאלות'": "This is the last question. Click '+ More questions'", "זיהוי נבחן": "Student identification", "חדש": "new", "חזור לשאלה": "Back to the question", "חזרה": "Back", "חזרה להגדרות": "Back to settings", "חיבור ל-AI": "AI connection", "חסר / שגוי": "Missing / wrong", "חסר מפתח API": "API key missing", "חסר שם מודל": "Model name missing", "חסרה כתובת בסיס": "Base URL missing", "חרגת ממגבלת הקצב/מכסה, נסה שוב בעוד דקה": "Rate limit or quota exceeded, try again in a minute", "טיפ מהבחינה האמיתית:": "Tip from the real exam:", "טעויות נפוצות:": "Common mistakes:", "טעינת ספרייה נכשלה:": "Failed to load library:", "טען תשובה מקובץ": "Load reply from file", "טקסט מודבק": "pasted text", "ייצוא דף הכנה": "Export prep sheet", "יציאה": "Exit", "כבה מצלמה": "Turn off camera", "כל שרת שמדבר בפורמט של OpenAI. ב-Ollama מקומי אין צורך במפתח.": "Any server that speaks the OpenAI format. Local Ollama needs no key.", "כלי לא רשמי.": "Unofficial tool.", "כשהזמן נגמר, התשובה הנוכחית נשמרת והבחינה מסתיימת. שאלות שלא נענו מקבלות 0.": "When time runs out, the current answer is saved and the exam ends. Unanswered questions get 0.", "כתבת `": "you wrote `", "כתוב את התשובה בתיבה. ענה במשפטים מלאים, עם שמות הפונקציות, המשתנים והדגלים מהקוד שלך.": "Type your answer in the box. Answer in full sentences, using the function, variable and flag names from your code.", "כתוב כאן את התשובה...": "Write your answer here...", "כתוב תשובה קודם": "Write an answer first", "כתובת בסיס (OpenAI-compatible)": "Base URL (OpenAI-compatible)", "לא אושרה גישה ל-Claude מהעמוד הזה": "Access to Claude from this page was not approved", "לא הועלה קוד": "No code uploaded", "לא הועלו קובצי מטלה": "No assignment files uploaded", "לא הצלחתי לקרוא JSON מהטקסט:": "Couldn't read JSON from the text:", "לא התקבלו שאלות": "No questions received", "לא כתבת תשובה. להמשיך בכל זאת?": "You didn't write an answer. Continue anyway?", "לא נמצא JSON בתשובה": "No JSON found in the reply", "לאפשר חזרה לשאלה קודמת (בבחינה האמיתית לא)": "Allow going back to a previous question (not allowed in the real exam)", "להגיש את הבחינה? אחרי ההגשה אי אפשר לשנות תשובות.": "Submit the exam? You can't change answers after submitting.", "לזכור את המפתח בדפדפן הזה בלבד": "Remember the key in this browser only", "למה בחרת לממש את הקטע המסומן ב-`": "Why did you implement the highlighted part of `", "למה ככה": "Why this way", "למה נבחרה השאלה:": "Why this question was chosen:", "למחוק את כל ההיסטוריה?": "Delete all history?", "לנסות שוב? (התשובות שלך שמורות)": "Try again? (your answers are saved)", "לעבור לשאלה הבאה? לא תוכל לחזור לשאלה הזו.": "Move to the next question? You won't be able to come back to this one.", "לפי התשובה הקודמת. אל תקרא את התשובה של ה-AI, רק העתק.": "based on the previous answer. Don't read the AI's reply, just copy it.", "לצאת ממצב תרגול?": "Leave practice mode?", "לשאלה הבאה": "Next question", "מבחן": "Exam", "מבחן חדש על אותו קוד": "New exam on the same code", "מה אם נמחק": "What if deleted", "מה אם נשנה": "What if changed", "מה היה נכון": "What was right", "מה חסר / שגוי": "What was missing / wrong", "מה לחזור עליו לפני הבחינה האמיתית": "What to review before the real exam", "מודל": "Model", "מודל לא נמצא, בדוק את שם המודל": "Model not found, check the model name", "מודל שמסתיים ב-": "for a model ending in ", "מחק": "Delete", "מילים": "words", "מכין עוד שאלות...": "Preparing more questions...", "מנגנון": "Mechanism", "מספר זהות": "ID number", "מספר שאלות": "Number of questions", "מעלים את קובצי המטלה ואת הקוד שהגשת. ה-AI קורא את שניהם, בונה מאגר שאלות שמותאם לקוד": "Upload the assignment files and the code you submitted. The AI reads both, builds a question pool tailored to", "מעקב ריצה": "Trace", "מפתח API": "API key", "מפתח API לא תקין": "Invalid API key", "מפתח חינמי מ-": "Free key from ", "מפתח מ-": "Key from ", "מצב דמו": "Demo mode", "מצב דמו.": "Demo mode.", "מצב דמו: אין ציון אמיתי.": "Demo mode: no real grade.", "מצב דמו: בחר ספק AI כדי לקבל משוב אמיתי.": "Demo mode: pick an AI provider for real feedback.", "מצב העתק-הדבק": "Copy-paste mode", "מצב כהה / בהיר": "Dark / light mode", "מצב תרגול": "Practice mode", "מצב תרגול: הרבה שאלות": "Practice mode: many questions", "משוב": "Feedback", "משוב ממבחן קודם": "Feedback from a previous exam", "משוב על איכות הקוד": "Code quality feedback", "משוב על ההגנה בעל-פה": "Oral defense feedback", "משך הבחינה (דקות)": "Exam length (minutes)", "משקל הגנה בעל-פה (%)": "Oral defense weight (%)", "משתמש בחשבון שכבר יש לך. הכלי מכין הנחיה, אתה מדביק אותה בצ'אט או בסוכן ומחזיר את התשובה (הדבקה או קובץ). 2-4 סבבים לבחינה.": "Uses an account you already have. The tool prepares a prompt, you paste it into the chat or agent and bring back the reply (paste or file). 2-4 rounds per exam.", "משתמש במנוי ה-Claude שלך. בפעם הראשונה claude.ai יבקש אישור.": "Uses your Claude subscription. claude.ai asks for approval the first time.", "מתוך": "of", "מתקן פורמט תשובה...": "Fixing the reply format...", "נבחן/ת": "Student", "נוספו": "Added", "נכון": "Correct", "נסה שוב": "Try again", "נקה": "Clear", "נקודות חלשות מסימולציה:": "Weak spots from the simulation:", "נקודות שהבוחן מחפש:": "What the examiner looks for:", "סיים והגש": "Finish and submit", "סימולטור הגנה בעל-פה": "Oral Exam Simulator", "ספק": "Provider", "ספק לא מוכר": "Unknown provider", "עברית": "Hebrew", "עוד לא": "Not yet", "על הקוד שהגשת. משך כולל:": "about the code you submitted. Total time:", "עם קלט ריק או קלט שמכיל רק כותרת. מה יודפס, לאיזה ערוץ, ומה קוד היציאה?": "with empty input, or input that has only a header row. What is printed, to which stream, and what is the exit code?", "ענה כאילו זו הבחינה. אחר כך לחץ 'בדוק'.": "Answer as if it were the exam. Then click 'Check'.", "צא": "Leave", "ציון סופי": "Final grade", "קבצים ·": "files ·", "קבצים בודדים · zip · או תיקייה שלמה": "single files · zip · or a whole folder", "קבצים בינאריים/גדולים": "binary/large files", "קובצי מטלה": "Assignment files", "קוד ומדריך": "Code and guide", "קוד שהוגש": "Submitted code", "שאלה": "Question", "שאלה 1": "Question 1", "שאלה קודמת": "Previous question", "שאלות": "questions", "שאלות גנריות שנבנות מהקבצים שלך בלי AI. רק כדי להכיר את הממשק.": "Generic questions built from your files without AI. Only to get to know the interface.", "שאלת המשך אפשרית:": "Possible follow-up question:", "שגיאה": "Error", "שורות": "lines", "שימוש בלי האתר: ChatGPT, Gemini, Claude, Codex, Antigravity, Claude Code": "Using it without this site: ChatGPT, Gemini, Claude, Codex, Antigravity, Claude Code", "שלב": "Step", "שלב 1: הכנת מאגר שאלות על הקוד שלך.": "Step 1: preparing a question pool on your code.", "שלב אחרון: בדיקת התשובות וציון.": "Final step: grading your answers.", "שלך": "your", "שם מלא": "Full name", "שנ׳": "s", "שפה / Language": "Language / שפה", "שפת הבחינה": "Exam language", "תוצאות הבחינה": "Exam results", "תרגול": "Practice", "תרגול לבחינת ה-AI על הקוד שהגשת · עובד עם ה-AI שלך": "Practice the AI oral exam on the code you submitted · works with your own AI", "תרגול על הנקודות החלשות": "Practice your weak spots", "תשובה לדוגמה": "Model answer", "תשובה לדוגמה (ציון מלא)": "Model answer (full marks)", "תשובה נכונה אבל כללית מקבלת חצי ציון. ציין את המנגנון המדויק: שם הפונקציה, המשתנה או הדגל, מה קורה בשורה, ולמה. בשאלות \"מה יקרה אם נשנה\" תן תחזית ברורה ונמק אותה.": "A correct but general answer gets half the points. Name the exact mechanism: the function, variable or flag, what happens on the line, and why. For \"what happens if we change\" questions, give a clear prediction and justify it.", "↩ חזרה לקטע המסומן": "↩ Back to the highlighted lines", "0 · איזה תרגיל?": "0 · Which exercise?", "תרגיל אחר: מעלים את המטלה בעצמכם": "Another exercise: upload the assignment yourself", "החבילה כוללת את דרישות המטלה, נקודות מיקוד וסוגי שאלות מבחינות קודמות. מעלים רק את הקוד שהגשתם.": "The pack includes the assignment requirements, focus areas and question patterns from past exams. Upload only the code you submitted.", "בחרו תרגיל מוכן, או העלו את קובצי המטלה בעצמכם.": "Pick a ready exercise, or upload the assignment files yourself.", "חלקי המטלה:": "Assignment parts:", "קבצים צפויים:": "Expected files:", "לא חובה": "optional", "תרגיל": "Exercise", "תרגיל אחר (העלאה ידנית)": "Another exercise (manual upload)", "מחבילת התרגיל": "from the exercise pack", "חסרים:": "missing:", "🔄 עדכן": "🔄 Update", "עדכן רשימת תרגילים": "Update the exercise list", "עודכנו תרגילים:": "Exercises updated:", "רשימת התרגילים כבר מעודכנת": "The exercise list is already up to date", "העדכון נכשל. בגרסה שבאתר (GitHub Pages) הרשימה תמיד מעודכנת.": "Update failed. The website version (GitHub Pages) is always up to date.", "1 · איזה תרגיל?": "1 · Which exercise?", "2 · הקוד שהגשת": "2 · The code you submitted", "הוראות המטלה": "Assignment instructions", "3 · איך מתחילים?": "3 · How do you want to start?", "⚡ בצ'אט שלכם": "⚡ In your own chat", "בלי מפתח ובלי התקנה, גם בחשבון חינמי. לוחצים, הצ'אט נפתח בלשונית חדשה, מדביקים (Ctrl+V) ושולחים.": "No key, no installation, free accounts work. Click, your chat opens in a new tab, paste (Ctrl+V) and send.", "רק להעתיק": "Just copy", "ההנחיה כוללת את הבוחן, את התרגיל ואת הקוד שלכם עם מספרי שורות. הבחינה מתנהלת בתוך הצ'אט, ובסוף מקבלים ציון ומשוב.": "The prompt contains the examiner, the exercise and your code with line numbers. The exam runs inside the chat, and you get a grade and feedback at the end.", "🖥️ מסך בחינה מלא": "🖥️ Full exam screen", "טיימר, הקוד לצד השאלה עם השורות מסומנות, וציון מפורט. צריך חיבור ל-AI.": "Timer, your code next to each question with the lines highlighted, and a detailed grade. Needs an AI connection.", "הגדרות": "Settings", "לפני שמתחילים": "Before you start", "לא חובה. בבחינה האמיתית מזדהים מול מצלמה. כאן שום תמונה לא נשמרת ולא נשלחת.": "Optional. In the real exam you identify yourself to a camera. Here no image is stored or sent.", "הוראות המטלה הרשמיות (לא חובה: הדרישות כבר בחבילה)": "Official assignment instructions (optional: the pack already has the requirements)", "הוראות המטלה (חובה בתרגיל שאין לו חבילה)": "Assignment instructions (required for an exercise without a pack)", "ההנחיה הועתקה. בצ'אט שנפתח: הדביקו (Ctrl+V) ושלחו.": "Prompt copied. In the chat that opened: paste (Ctrl+V) and send.", "ההנחיה הועתקה. הדביקו אותה בצ'אט חדש ושלחו.": "Prompt copied. Paste it into a new chat and send.", "העתיקו את ההנחיה": "Copy the prompt", "הדפדפן לא איפשר העתקה אוטומטית. סמנו את כל הטקסט (Ctrl+A), העתיקו (Ctrl+C), והדביקו בצ'אט חדש.": "The browser blocked automatic copying. Select all the text (Ctrl+A), copy it (Ctrl+C) and paste it into a new chat.", "סגירה": "Close", "פתיחת הצ'אט": "Open the chat", "סיימתם. עכשיו הסוכן בודק": "Done. Now your agent grades it", "לחצו": "Click", "העתק תשובות": "Copy answers", "חזרו לצ'אט של הסוכן (Antigravity / Codex / Claude Code), הדביקו ושלחו.": "Go back to your agent's chat (Antigravity / Codex / Claude Code), paste and send.", "כשהסוכן כותב שהבדיקה מוכנה, רעננו את הדף הזה (F5). הציון והמשוב יופיעו כאן.": "When the agent says grading is done, refresh this page (F5). Your grade and feedback appear here.", "התשובות שמורות בדפדפן. אם הדף נסגר, פותחים אותו שוב ומעתיקים מחדש.": "Your answers are saved in the browser. If the page closes, open it again and copy them again.", "הסוכן שלך (Antigravity / Codex / Claude Code)": "Your agent (Antigravity / Codex / Claude Code)", "הסוכן הכין את השאלות ויבדוק את התשובות. אין צורך במפתח.": "Your agent prepared the questions and will grade the answers. No key needed.", "במצב סוכן ה-AI הוא הסוכן שלך. חזרו לצ'אט שלו.": "In agent mode your agent is the AI. Go back to its chat.", "הועתק. עכשיו הדביקו בצ'אט של הסוכן.": "Copied. Now paste it into your agent's chat.", "סמנו את הטקסט והעתיקו (Ctrl+C).": "Select the text and copy it (Ctrl+C).", "הסוכן שלך הכין את השאלות ויבדוק את התשובות": "Your agent prepared the questions and will grade the answers", "לבחינה חדשה כתבו לסוכן: \"עוד בחינה\".": "For a new exam, tell your agent: \"another exam\".", "תרגול לבחינת ה-AI על הקוד שהגשתם, עם ה-AI שכבר יש לכם": "Practice the AI oral exam on the code you submitted, with the AI you already have", "בלי מפתח API": "No API key", "על המנוי שכבר יש לכם": "On the subscription you already have", "3 שאלות · 20 דקות": "3 questions · 20 minutes", "ציון, משוב ותשובה לדוגמה": "Grade, feedback and a model answer", "איך תתרגלו?": "How will you practice?", "מומלץ": "Recommended", "בסוכן שלכם": "In your agent", "על המנוי שכבר יש לכם. מסך בחינה עם טיימר, והסוכן קורא את הקוד ישירות מהתיקייה.": "On the subscription you already have. An exam screen with a timer, and the agent reads your code straight from the folder.", "בצ'אט שלכם": "In your chat", "במחשב או בטלפון, גם בחשבון חינמי. מעלים קוד, לוחצים, מדביקים ושולחים.": "On a computer or a phone, free accounts work. Upload your code, click, paste and send.", "מסך מלא באתר": "Full screen on this site", "עם מפתח API": "With an API key", "טיימר, קוד מסומן וציון אוטומטי. יש מפתח Gemini חינמי.": "Timer, highlighted code and automatic grading. A free Gemini key works.", "מפעילים בסוכן": "Run it in your agent", "הסוכן שלכם": "Your agent", "מנוי Google": "Google subscription", "מנוי ChatGPT": "ChatGPT subscription", "מנוי Claude": "Claude subscription", "פותחים את הסוכן על התיקייה של התרגיל": "Open your agent on the exercise folder", "פעם ראשונה בלבד: מדביקים לסוכן את משפט ההתקנה": "First time only: paste the install sentence to your agent", "העתק": "Copy", "אם הסוכן מבקש אישור לגשת לרשת או להריץ פקודה, מאשרים.": "If the agent asks for permission to use the network or run a command, approve it.", "כותבים לסוכן": "Tell your agent", "תבחן אותי בעל-פה": "Give me an oral exam", "הסוכן מזהה את התרגיל, שואל אילו קבצים הגשתם, וכותב 3 שאלות על הקוד שלכם. אחר כך הוא פותח מסך בחינה בדפדפן.": "The agent recognizes the exercise, asks which files you submitted and writes 3 questions on your code. Then it opens an exam screen in your browser.", "בסוף הבחינה": "At the end of the exam", "לוחצים \"העתק תשובות\", מדביקים לסוכן ומרעננים את הדף. הציון והמשוב מופיעים במסך.": "Click \"Copy answers\", paste them to the agent and refresh the page. Your grade and feedback appear on the screen.", "בטלפון? סוכני קוד רצים במחשב. בטלפון בחרו \"בצ'אט שלכם\".": "On a phone? Coding agents run on a computer. On a phone, choose \"In your chat\".", "איזה תרגיל?": "Which exercise?", "הקוד שהגשתם": "The code you submitted", "פותחים את הצ'אט": "Open your chat", "לחיצה מעתיקה הנחיה אחת עם הבוחן, התרגיל והקוד שלכם, ופותחת את הצ'אט בלשונית חדשה. שם מדביקים (Ctrl+V) ושולחים.": "One click copies a single prompt with the examiner, the exercise and your code, and opens the chat in a new tab. Paste (Ctrl+V) there and send.", "חיבור ל-AI והתחלה": "Connect an AI and start", "הועתק ✓": "Copied ✓", "סמנו והעתיקו": "Select and copy", "מומלץ בטלפון": "Best on a phone", "פורמט ה-API": "API format", "איך לשלוח את המפתח": "How to send the key", "כתובת ה-API": "API URL", "טען מודלים": "Load models", "רשימת מודלים": "Model list", "לא החזיר תשובה": "returned no answer", "בלי מפתח": "No key", "לא מתעדכן? העברה ידנית": "Not updating? Hand over manually", "לוחצים \"סיים והגש\". התשובות עוברות לסוכן לבד, והציון והמשוב מופיעים במסך אחרי שהוא בודק.": "Click \"Finish and submit\". Your answers go to the agent by themselves, and your grade and feedback appear on the screen once it has graded.", "כבר התקנתם בעבר? לעדכון לגרסה האחרונה": "Installed before? To update to the latest version", "עדכן את הסקיל oral-exam": "Update the oral-exam skill", "הסוכן מוריד את הגרסה העדכנית מ-GitHub, בודק כל קובץ מול חתימה, ורק אז מחליף. במסך הבחינה של הסוכן מופיע גם כפתור \"עדכן עכשיו\" כשיש גרסה חדשה.": "The agent downloads the latest version from GitHub, checks every file against its checksum, and only then replaces the old one. When a new version exists, the agent's exam screen also shows an \"Update now\" button.", "סגור": "Close", "עדכן": "Update", "עוד שאלות": "More questions", "הועתק": "Copied"};
 const HEB = /[֐-׿]/;
 /** Translate one UI string; keeps the surrounding whitespace, falls back to Hebrew when missing. */
 function L(s) {
@@ -741,7 +838,7 @@ function applyLang(lang) {
   document.documentElement.lang = UILANG; document.documentElement.dir = UILANG === "he" ? "rtl" : "ltr";
   document.title = L("סימולטור הגנה בעל-פה");
   for (const s of STATIC) s.node ? (s.node.nodeValue = L(s.he)) : s.el.setAttribute(s.attr, L(s.he));
-  $("#langBtn").textContent = UILANG === "he" ? "🌐 EN" : L("🌐 עב");
+  setBtn($("#langBtn"), UILANG === "he" ? "EN" : "עב", "globe");
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -1103,7 +1200,7 @@ async function loadModels() {
   if (!s.apiFormat) return;
   if (P.custom && !s.baseUrl) { st.textContent = pk({ he: "קודם כתובת ה-API.", en: "Enter the API URL first." }); return; }
   if (P.key !== false && !P.keyOptional && !s.apiKey) { st.textContent = pk({ he: "קודם הדביקו מפתח.", en: "Paste a key first." }); $("#apiKey").focus(); return; }
-  st.textContent = pk({ he: "טוען את רשימת המודלים...", en: "Loading the model list..." }); btn.disabled = true;
+  st.textContent = pk({ he: "טוען את רשימת המודלים...", en: "Loading the model list..." }); busy(btn, true);
   try {
     const a = authFor(s), headers = { ...a.headers };
     let url;
@@ -1126,9 +1223,10 @@ async function loadModels() {
     fillModels(ids, true);
     if (!$("#model").value) $("#model").value = ids.includes(P.def) ? P.def : ids[0];
     st.textContent = pk({ he: `נטענו ${ids.length} מודלים. בחרו מהרשימה או הקלידו שם.`, en: `Loaded ${ids.length} models. Pick one or type a name.` });
+    const pk2 = $("#modelPick"); pk2.classList.remove("flash"); void pk2.offsetWidth; pk2.classList.add("flash");
   } catch (e) {
     st.textContent = pk({ he: "לא הצלחתי לטעון את רשימת המודלים", en: "Could not load the model list" }) + " (" + (e.message || e) + "). " + pk({ he: "אפשר להקליד שם מודל ידנית.", en: "You can type a model name by hand." });
-  } finally { btn.disabled = false; }
+  } finally { busy(btn, false); }
 }
 
 let currentAbort = null;
@@ -1237,7 +1335,7 @@ function parseJSON(text) {
 async function askJSON(prompt, opt = {}) {
   const ctl = new AbortController(); currentAbort = ctl;
   const isManual = settings().provider === "manual";
-  if (!isManual) loading(opt.msg || L("ה-AI עובד..."), opt.sub);
+  if (!isManual) loading(opt.msg || L("ה-AI עובד..."), opt.sub, opt.purpose);
   try {
     let text = await callLLM(prompt, { ...opt, signal: ctl.signal });
     try { return parseJSON(text); }
@@ -1254,14 +1352,48 @@ async function askJSON(prompt, opt = {}) {
   } finally { loadingOff(); currentAbort = null; }
 }
 let loadTick = null;
-function loading(msg, sub = "") {
+/* What the model is doing, in order. Shown one at a time while it works; the last one stays. */
+const LOAD_STAGES = {
+  plan: [{ he: "קורא את הקוד שהגשת", en: "Reading your code" }, { he: "ממפה את חלקי המטלה", en: "Mapping the assignment parts" },
+    { he: "בוחר שורות שכדאי לשאול עליהן", en: "Choosing lines worth asking about" }, { he: "מנסח שאלות בסגנון המבחן", en: "Writing questions in the exam's style" },
+    { he: "כותב תשובות לדוגמה ונקודות בדיקה", en: "Writing model answers and grading points" }],
+  grade: [{ he: "קורא את התשובות שלך", en: "Reading your answers" }, { he: "משווה לנקודות שהבוחן מחפש", en: "Comparing with what the examiner looks for" },
+    { he: "בודק את איכות הקוד", en: "Checking code quality" }, { he: "כותב משוב ותשובות לדוגמה", en: "Writing feedback and model answers" }],
+  next: [{ he: "מנתח את התשובה האחרונה", en: "Analysing your last answer" }, { he: "בוחר את השאלה הבאה", en: "Choosing the next question" }],
+  one: [{ he: "קורא את התשובה", en: "Reading the answer" }, { he: "משווה לתשובה לדוגמה", en: "Comparing with the model answer" }]
+};
+LOAD_STAGES.more = LOAD_STAGES.plan;
+function fmtElapsed(sec) { return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+function setStage(el, text) { el.textContent = text; el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
+function loading(msg, sub = "", purpose = "") {
   $("#loadMsg").textContent = msg; $("#loading").classList.add("on");
-  const t0 = Date.now(); clearInterval(loadTick);
-  const base = sub ? sub + " · " : "";
-  $("#loadSub").textContent = base + L("0 שנ׳");
-  loadTick = setInterval(() => $("#loadSub").textContent = base + Math.round((Date.now() - t0) / 1000) + L(" שנ׳"), 1000);
+  const t0 = Date.now(), stages = LOAD_STAGES[purpose] || [];
+  clearInterval(loadTick);
+  $("#loadDots").innerHTML = stages.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
+  $("#loadStage").style.display = stages.length ? "" : "none";
+  if (stages.length) setStage($("#loadStage"), pk(stages[0]) + "...");
+  let shown = 0;
+  const tick = () => {
+    const sec = Math.round((Date.now() - t0) / 1000);
+    $("#loadSub").innerHTML = (sub ? esc(sub) + " · " : "") + `<span class="elapsed">${fmtElapsed(sec)}</span>`;
+    // don't touch / ~7s per stage, and never past the last: these describe the work, they are not a progress meter
+    const want = Math.min(stages.length - 1, Math.floor(sec / 7));
+    if (stages.length && want !== shown) {
+      shown = want; setStage($("#loadStage"), pk(stages[shown]) + "...");
+      $$("#loadDots i").forEach((d, i) => d.classList.toggle("on", i === shown));
+    }
+  };
+  tick(); loadTick = setInterval(tick, 1000);
 }
 function loadingOff() { clearInterval(loadTick); $("#loading").classList.remove("on"); }
+/** A button that is working: keeps its label, adds a spinner, blocks double clicks. */
+const ICON = (name, cls = "") => '<svg class="ic' + (cls ? " " + cls : "") + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+/** Icon + label; the label goes in as text so it is never parsed as HTML. */
+function setBtn(btn, text, icon, after = false, cls = "") {
+  btn.innerHTML = ICON(icon, cls); const t = document.createTextNode(text);
+  after ? btn.prepend(t) : btn.append(t);
+}
+function busy(btn, on) { btn.classList.toggle("busy", on); btn.disabled = on; btn.setAttribute("aria-busy", on ? "true" : "false"); }
 
 /** Copy-paste provider: shows the prompt, waits for the pasted reply. */
 function manualLLM(prompt, opt) {
@@ -1310,7 +1442,7 @@ function mergePacks(list) {
 }
 /** Fetch the published pack list and pull in anything new or updated (needs the repo to be public). */
 async function updatePacks() {
-  const btn = $("#packUpdate"); btn.disabled = true;
+  const btn = $("#packUpdate"); busy(btn, true);
   try {
     const r = await fetch(PACKS_URL + "index.json", { cache: "no-store" });
     if (!r.ok) throw new Error(String(r.status));
@@ -1328,7 +1460,7 @@ async function updatePacks() {
     toast(n ? L("עודכנו תרגילים:") + " " + n : L("רשימת התרגילים כבר מעודכנת"));
   } catch {
     toast(L("העדכון נכשל. בגרסה שבאתר (GitHub Pages) הרשימה תמיד מעודכנת."), 5000);
-  } finally { btn.disabled = false; }
+  } finally { busy(btn, false); }
 }
 function currentPack() { return PACKS.find(p => p.id === $("#pack").value && p.status === "ready") || null; }
 function baseName(path) { return path.split("/").pop(); }
@@ -1716,9 +1848,19 @@ const HO = {
   sent: { he: ["הסוכן בודק את התשובות", "הציון והמשוב יופיעו כאן לבד, בדרך כלל תוך דקה או שתיים. אפשר להשאיר את הדף פתוח."], en: ["Your agent is grading", "Your grade and feedback will appear here by themselves, usually within a minute or two. Keep this page open."] },
   lost: { he: ["הקשר לסוכן נותק", "התשובות שמורות. העבירו אותן ידנית למטה."], en: ["Lost the connection to the agent", "Your answers are saved. Hand them over manually below."] }
 };
+let hoClock = null;
 function hoState(k) {
   const [a, b] = pk(HO[k]); $("#hoAutoMsg").textContent = a; $("#hoAutoSub").textContent = b;
-  $("#hoSpin").style.display = k === "lost" ? "none" : "";
+  const waiting = k !== "lost";
+  $("#hoSpin").style.display = $("#hoBar").style.display = waiting ? "" : "none";
+  $("#hoDelivered").style.display = k === "sent" ? "" : "none";
+  $("#hoDeliveredTxt").textContent = pk({ he: "התשובות נמסרו לסוכן", en: "Answers delivered to your agent" });
+  clearInterval(hoClock); $("#hoClock").textContent = "";
+  if (k === "sent") {
+    const t0 = Date.now();
+    const tick = () => { $("#hoClock").textContent = pk({ he: "ממתין ", en: "Waiting " }) + fmtElapsed(Math.round((Date.now() - t0) / 1000)); };
+    tick(); hoClock = setInterval(tick, 1000);
+  }
   if (k === "lost") $("#hoManual").open = true;
 }
 /* Agent mode: offer the newer skill when GitHub has one. The button runs the update through the
@@ -1732,7 +1874,7 @@ async function checkSkillUpdate() {
   if (!remote || remote === mine) return;
   const bar = $("#skillBar"), msg = $("#skillBarMsg"), btn = $("#skillBarBtn");
   msg.textContent = pk({ he: "יש גרסה חדשה של סקיל הבחינה.", en: "A newer version of the exam skill is available." });
-  btn.textContent = AGENT.served ? pk({ he: "עדכן עכשיו", en: "Update now" }) : pk({ he: "העתק בקשת עדכון לסוכן", en: "Copy the update request" });
+  setBtn(btn, AGENT.served ? pk({ he: "עדכן עכשיו", en: "Update now" }) : pk({ he: "העתק בקשת עדכון לסוכן", en: "Copy the update request" }), AGENT.served ? "download" : "copy");
   btn.disabled = false; bar.style.display = "";
   $("#skillBarX").onclick = () => { bar.style.display = "none"; store.set("skillBarHidden", mine); };
   btn.onclick = async () => {
@@ -1741,15 +1883,15 @@ async function checkSkillUpdate() {
       msg.textContent = ok ? pk({ he: "הועתק. הדביקו לסוכן אחרי הבחינה.", en: "Copied. Paste it to your agent after the exam." }) : pk({ he: 'כתבו לסוכן: "עדכן את הסקיל oral-exam".', en: 'Tell your agent: "Update the oral-exam skill".' });
       return;
     }
-    btn.disabled = true; msg.textContent = pk({ he: "מעדכן...", en: "Updating..." });
+    busy(btn, true); msg.textContent = pk({ he: "מעדכן את הסקיל...", en: "Updating the skill..." });
     try {
       const r = await fetch("update?t=" + AGENT_TOKEN, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || "HTTP " + r.status);
       msg.textContent = pk({ he: "הסקיל עודכן. הגרסה החדשה תפעל מהבחינה הבאה.", en: "Skill updated. The new version runs from your next exam." });
-      btn.style.display = "none"; store.set("skillBarHidden", mine);
+      busy(btn, false); btn.style.display = "none"; store.set("skillBarHidden", mine);
     } catch (e) {
-      btn.disabled = false;
+      busy(btn, false);
       msg.textContent = pk({ he: 'העדכון נכשל (', en: "The update failed (" }) + (e.message || e) + pk({ he: '). כתבו לסוכן: "עדכן את הסקיל oral-exam".', en: '). Tell your agent: "Update the oral-exam skill".' });
     }
   };
@@ -1777,7 +1919,7 @@ function pollGrade(saved) {
       const r = await fetch("grade?t=" + AGENT_TOKEN, { cache: "no-store" });
       if (r.status === 200) {
         const g = await r.json();
-        if (g && g.session_id === AGENT.session.id && Array.isArray(g.per_question)) { clearInterval(gradePoll); AGENT.grade = g; showAgentResults(saved); }
+        if (g && g.session_id === AGENT.session.id && Array.isArray(g.per_question)) { clearInterval(gradePoll); clearInterval(hoClock); AGENT.grade = g; showAgentResults(saved); }
       }
       misses = r.ok ? 0 : misses + 1;
     } catch { misses++; }
@@ -1840,10 +1982,13 @@ function updateSteps() {
 function copyFrom(btn) {
   const text = $("#" + btn.dataset.copy).textContent;
   const ok = copyNow(text);
-  const label = btn.textContent;
-  btn.textContent = ok ? L("הועתק ✓") : L("סמנו והעתיקו");
+  const use = btn.querySelector("use");
+  // icon-only: the check icon and a small tip replace the old text swap
+  if (use) use.setAttribute("href", ok ? "#i-check" : "#i-copy");
+  btn.dataset.tip = ok ? L("הועתק") : L("סמנו והעתיקו");
   btn.classList.toggle("copied", ok);
-  setTimeout(() => { btn.textContent = label; btn.classList.remove("copied"); }, 1600);
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { if (use) use.setAttribute("href", "#i-copy"); delete btn.dataset.tip; btn.classList.remove("copied"); }, 1600);
   if (!ok) { const r = document.createRange(); r.selectNodeContents($("#" + btn.dataset.copy)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
 }
 function initFrontDoor() {
@@ -1864,10 +2009,10 @@ function initFrontDoor() {
    EXAM flow: identity → check → instructions → questions → grading
    ══════════════════════════════════════════════════════════════════ */
 let camStream = null;
-function stopCam() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } $("#camWrap").style.display = "none"; $("#camBtn").textContent = L("הפעל מצלמה"); }
+function stopCam() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } $("#camWrap").style.display = "none"; setBtn($("#camBtn"), L("הפעל מצלמה"), "camera"); }
 $("#camBtn").onclick = async () => {
   if (camStream) return stopCam();
-  try { camStream = await navigator.mediaDevices.getUserMedia({ video: true }); $("#cam").srcObject = camStream; $("#camWrap").style.display = ""; $("#camBtn").textContent = L("כבה מצלמה"); }
+  try { camStream = await navigator.mediaDevices.getUserMedia({ video: true }); $("#cam").srcObject = camStream; $("#camWrap").style.display = ""; setBtn($("#camBtn"), L("כבה מצלמה"), "x"); }
   catch { toast(L("המצלמה לא זמינה כאן. אפשר להמשיך בלעדיה.")); }
 };
 $("#goExam").onclick = () => {
@@ -1949,7 +2094,8 @@ function renderExamQ() {
   const qt = $("#exQText"); qt.innerHTML = md(a.q.question); qt.classList.remove("flash"); void qt.offsetWidth; qt.classList.add("flash");
   $("#exAnswer").value = a.answer; updateCount();
   $("#exDots").innerHTML = Array.from({ length: run.total }, (_, i) => `<span class="${i === run.cur ? "cur" : i < run.asked.length && run.asked[i].answer ? "done" : ""}">${i + 1}</span>`).join("");
-  $("#exNext").textContent = run.cur + 1 >= run.total ? L("סיים והגש") : L("לשאלה הבאה");
+  const last = run.cur + 1 >= run.total;
+  setBtn($("#exNext"), last ? L("סיים והגש") : L("לשאלה הבאה"), last ? "send" : "next", !last, last ? "" : "dir nudge");
   $("#exPrev").style.visibility = s.allowBack && run.cur > 0 ? "visible" : "hidden";
   exViewer.setRefs(a.q.refs);
   renderRefChips($("#exRefs"), exViewer, a.q.refs);
@@ -2031,7 +2177,7 @@ function renderResults(run) {
   const color = n => n >= 85 ? "var(--ok)" : n >= 65 ? "var(--warn)" : "var(--bad)";
   $("#resWrap").innerHTML = `
   <header class="top noprint"><div class="brand"><div class="logo">AI</div><h1 style="margin:0">${L("תוצאות הבחינה")}</h1></div>
-    <div class="row"><button class="btn" id="rDl">${L("הורד דוח")}</button><button class="btn" onclick="print()">${L("הדפס")}</button></div></header>
+    <div class="row"><button class="btn" id="rDl">${ICON("download")}${L("הורד דוח")}</button><button class="btn" onclick="print()">${ICON("printer")}${L("הדפס")}</button></div></header>
   <div class="card stack">
     <div class="muted small">${esc(S.student.name)} · ${new Date().toLocaleString(LOC())} ${L("· זמן:")} ${fmtTime(run.usedSec)}${run.timedOut ? L(" (נגמר הזמן)") : ""}</div>
     ${g.ok ? "" : `<div class="err">${L("הבדיקה האוטומטית לא הושלמה. השאלות והתשובות שלך מוצגות למטה עם תשובות לדוגמה.")}</div>`}
@@ -2057,9 +2203,9 @@ function renderResults(run) {
   </div>
   ${g.code != null ? `<div class="card"><h2>${L("משוב על איכות הקוד")}</h2><div class="md">${md(g.codeFb)}</div>${g.issues.length ? `<ul class="tight">${g.issues.map(x => `<li><span class="mono" dir="ltr">${esc((x.file || "") + (x.line ? ":" + x.line : ""))}</span> ${md(x.issue || "")}${x.input ? ` <span class="muted">${L("· קלט:")} <code>${esc(x.input)}</code></span>` : ""}</li>`).join("")}</ul>` : ""}</div>` : ""}
   <div class="row noprint" style="justify-content:center;gap:12px">
-    <button class="btn primary big" id="rAgain">${L("מבחן חדש על אותו קוד")}</button>
-    <button class="btn big" id="rDrill">${L("תרגול על הנקודות החלשות")}</button>
-    <button class="btn big ghost" id="rHome">${L("חזרה להגדרות")}</button>
+    <button class="btn primary big" id="rAgain">${ICON("refresh", "spinhover")}${L("מבחן חדש על אותו קוד")}</button>
+    <button class="btn big" id="rDrill">${ICON("target")}${L("תרגול על הנקודות החלשות")}</button>
+    <button class="btn big ghost" id="rHome">${ICON("home")}${L("חזרה להגדרות")}</button>
   </div>`;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) $$("#resWrap .score .n").forEach(el => {
     const target = parseInt(el.textContent, 10); if (!(target > 0)) return;
@@ -2206,7 +2352,7 @@ function initLang() {
 }
 /** Dark by default; the viewer's choice is remembered per browser. */
 function initTheme() {
-  const apply = t => { document.documentElement.dataset.theme = t; $("#themeBtn").textContent = t === "dark" ? "☀️" : "🌙"; };
+  const apply = t => { document.documentElement.dataset.theme = t; $("#themeBtn").innerHTML = ICON(t === "dark" ? "sun" : "moon"); };
   apply(store.get("theme", "dark") === "light" ? "light" : "dark");
   $("#themeBtn").onclick = () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; apply(next); store.set("theme", next); };
 }
@@ -2222,7 +2368,8 @@ async function boot() {
   if (saved.adaptive != null) $("#adaptive").checked = saved.adaptive;
   if (saved.allowBack != null) $("#allowBack").checked = saved.allowBack;
   $("#rememberKey").checked = !!saved.rememberKey;
-  sel.value = saved.provider && PROVIDERS[saved.provider] ? saved.provider : "anthropic";
+  // don't touch / Gemini is the default: its free tier lets a student start with no payment at all
+  sel.value = saved.provider && PROVIDERS[saved.provider] ? saved.provider : "gemini";
   renderProvider();
   mergePacks(store.get("packs", []));
   renderPackSelect(); renderPackInfo();
