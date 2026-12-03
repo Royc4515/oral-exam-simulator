@@ -208,6 +208,9 @@ The examiner prompt is modeled on what is known about the real exam ("design cho
 [MIT](LICENSE): free to use, copy, modify and share, provided "as is", without warranty of any kind.
 חופשי לשימוש, העתקה, שינוי ושיתוף, ניתן "כמות שהוא" (AS IS), ללא אחריות מכל סוג.
 
+Provider and model logos come from [lobehub/icons](https://github.com/lobehub/lobe-icons) (MIT). The logos and names are trademarks of their owners and are shown only to identify each service.
+הלוגואים של הספקים והמודלים לקוחים מ-[lobehub/icons](https://github.com/lobehub/lobe-icons) (MIT). הלוגואים והשמות הם סימני מסחר של בעליהם, ומוצגים רק כדי לזהות כל שירות.
+
 Contributions are welcome: open an issue or a pull request. · תרומות יתקבלו בברכה: issue או pull request.
 
 ## Repository layout
