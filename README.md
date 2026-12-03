@@ -45,7 +45,7 @@
 - דפוסי שאלות מבחינות אמיתיות
 - תבניות שאלה, שה-AI מתאים לקוד שלכם
 
-**תרגיל חדש נוסף?** באתר הרשימה מתעדכנת לבד. בעותק שהורדתם לוחצים 🔄 עדכן. בסוכן כותבים "עדכן את הסקיל oral-exam": הוא מוריד את הגרסה העדכנית של כל הסקיל (תרגילים, מסך הבחינה והוראות), בודק כל קובץ מול חתימה ורק אז מחליף. כשיש גרסה חדשה, גם מסך הבחינה של הסוכן מציג כפתור "עדכן עכשיו".
+**תרגיל חדש נוסף?** באתר הרשימה מתעדכנת לבד. בעותק שהורדתם לוחצים **עדכן** ליד רשימת התרגילים. בסוכן כותבים "עדכן את הסקיל oral-exam": הוא מוריד את הגרסה העדכנית של כל הסקיל (תרגילים, מסך הבחינה והוראות), בודק כל קובץ מול חתימה ורק אז מחליף. כשיש גרסה חדשה, גם מסך הבחינה של הסוכן מציג כפתור "עדכן עכשיו".
 
 רוצים להוסיף תרגיל, או לשפר חבילה אחרי שנבחנתם? ראו [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -71,8 +71,13 @@
 - **מצב תרגול:** הרבה שאלות עם משוב מיידי, שאלת המשך אפשרית, וייצוא "דף הכנה".
 - **משוב ממבחן קודם:** אם מדביקים אותו, השאלות מכוונות לאותן נקודות חולשה.
 - **היסטוריה:** הכלי לא חוזר על שאלות שכבר תרגלתם על אותו קוד.
-- **עברית או אנגלית:** מתג 🌐 מחליף את שפת הממשק.
-- **מצב כהה כברירת מחדל**, עם מתג למצב בהיר.
+- **ספקים ומודלים:** Gemini כברירת מחדל (יש מסלול חינמי), ועוד 19 ספקים מוכנים, כל אחד עם הלוגו שלו. רשימת המודלים כוללת חיפוש, קיבוץ לפי חברה, 3 המודלים האחרונים שלכם למעלה, וכפתור "רק חינמיים". [פירוט](GUIDE.md#byok-models)
+- **סוכן בלי העתק-הדבק:** בסוכן, "סיים והגש" מעביר את התשובות לסוכן לבד, והציון מופיע במסך כשהוא מסיים לבדוק.
+- **מסך המתנה ברור:** מה ה-AI עושה עכשיו, כמה זמן עבר, ומתי הסוכן קיבל את התשובות.
+- **עברית או אנגלית:** מתג השפה מחליף את כל הממשק.
+- **מצב כהה כברירת מחדל**, עם מתג למצב בהיר. עובד גם בטלפון.
+
+<img src="docs/models.png" alt="רשימת המודלים: חיפוש, אחרונים, רק חינמיים" width="520">
 
 ### איך ה-AI יודע אילו שאלות ישאלו
 
@@ -144,7 +149,7 @@ For a ready exercise, pick it from the list and upload **only your code**. The p
 - question patterns from real exams
 - question templates that the AI adapts to your code
 
-**New exercise added?** The website updates by itself. In a downloaded copy, click 🔄 Update. In an agent, say "update the oral-exam skill": it downloads the latest version of the whole skill (exercises, exam screen, instructions), checks every file against its checksum, and only then replaces it. When a new version exists, the agent's exam screen also shows an "Update now" button.
+**New exercise added?** The website updates by itself. In a downloaded copy, click **Update** next to the exercise list. In an agent, say "update the oral-exam skill": it downloads the latest version of the whole skill (exercises, exam screen, instructions), checks every file against its checksum, and only then replaces it. When a new version exists, the agent's exam screen also shows an "Update now" button.
 
 Want to add an exercise, or improve a pack after your exam? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -170,8 +175,13 @@ There is no server. The website is a single HTML file, and your API key goes str
 - **Practice mode:** many questions with instant feedback, a likely follow-up question, and an exportable prep sheet.
 - **Feedback from a previous exam:** paste it in and the questions target the same weak spots.
 - **History:** the tool avoids repeating questions you already practiced on the same code.
-- **Hebrew or English:** the 🌐 toggle switches the whole interface, and exams can be held in either language.
-- **Dark mode by default**, with a light-mode toggle.
+- **Providers and models:** Gemini by default (it has a free tier), plus 19 more ready providers, each with its logo. The model list has search, grouping by maker, your last 3 models on top, and a "Free only" button. [Details](GUIDE.md#byok-models)
+- **Agents without copy-paste:** in an agent, "Finish and submit" hands the answers to the agent by itself, and the grade appears on screen once it has graded.
+- **Clear waiting screens:** what the AI is doing now, how long it has taken, and when the agent has received your answers.
+- **Hebrew or English:** the language toggle switches the whole interface, and exams can be held in either language.
+- **Dark mode by default**, with a light-mode toggle. Works on phones too.
+
+<img src="docs/models-en.png" alt="The model list: search, recent models, free only" width="520">
 
 ### How the examiner decides what to ask
 

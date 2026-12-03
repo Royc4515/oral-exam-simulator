@@ -1085,7 +1085,7 @@ const PROVIDERS = {
   openrouter: { group: "free", kind: "openai", name: "OpenRouter", label: { he: "OpenRouter · מפתח אחד למאות מודלים (יש חינמיים)", en: "OpenRouter · one key for hundreds of models (some free)" },
     base: "https://openrouter.ai/api/v1", keyUrl: "https://openrouter.ai/settings/keys", ph: "sk-or-...",
     models: ["openrouter/auto", "google/gemini-2.5-flash", "openai/gpt-5-mini"], def: "openrouter/auto",
-    note: { he: 'מודלים חינמיים: לחצו "טען מודלים" ובחרו מודל שמסתיים ב-<bdi class="mono" dir="ltr">:free</bdi>.', en: 'Free models: press "Load models" and pick one that ends in <bdi class="mono" dir="ltr">:free</bdi>.' } },
+    note: { he: 'מודלים חינמיים: לחצו "טען מודלים", פתחו את הרשימה ולחצו "רק חינמיים".', en: 'Free models: press "Load models", open the list and press "Free only".' } },
   groq: { group: "free", kind: "openai", name: "Groq", label: { he: "Groq · מהיר מאוד (מסלול חינמי)", en: "Groq · very fast (free tier)" },
     base: "https://api.groq.com/openai/v1", keyUrl: "https://console.groq.com/keys", ph: "gsk_...",
     models: ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "moonshotai/kimi-k2-instruct"], def: "openai/gpt-oss-120b",
@@ -1276,9 +1276,15 @@ class LogoPicker {
     sel.after(root);
     this.btn = root.querySelector(".pp-btn"); this.menu = root.querySelector(".pp-menu");
     this.list = root.querySelector(".pp-list"); this.q = root.querySelector(".pp-q"); this.empty = root.querySelector(".pp-empty");
-    this.tog = root.querySelector(".pp-tog"); this.togOn = false;
+    this.tog = root.querySelector(".pp-tog");
+    // togOn is the saved preference; a list with no qualifying options ignores it without forgetting it
+    this.togOn = !!(o.toggle && o.toggle.key && store.get(o.toggle.key, false));
     if (this.tog) {
-      this.tog.onclick = () => { this.togOn = !this.togOn; this.tog.setAttribute("aria-pressed", String(this.togOn)); this.filter(true); };
+      this.tog.onclick = () => {
+        this.togOn = !this.togOn; this.tog.setAttribute("aria-pressed", String(this.togOn));
+        if (o.toggle.key) store.set(o.toggle.key, this.togOn);
+        this.filter(true);
+      };
       // Tab moves between the search box and the chip instead of leaving the open menu
       this.tog.onkeydown = e => {
         if (e.key === "Tab") { e.preventDefault(); this.q.focus(); }
@@ -1351,8 +1357,7 @@ class LogoPicker {
     if (this.q) { this.q.placeholder = o.search(); this.q.setAttribute("aria-label", o.search()); }
     if (this.tog) {
       const any = list.some(e => o.toggle.test(e.v));
-      if (!any) this.togOn = false;
-      this.tog.hidden = !any; this.tog.setAttribute("aria-pressed", String(this.togOn));
+      this.tog.hidden = !any; this.tog.setAttribute("aria-pressed", String(this.togOn && any));
       this.tog.innerHTML = o.toggle.icon + esc(o.toggle.label());
     }
     if (!this.menu.hidden) this.filter();
@@ -1370,7 +1375,7 @@ class LogoPicker {
   /** Search by name; typing moves the highlight to the first match, otherwise it stays on the current value. */
   filter(typing = false) {
     const q = this.q ? this.q.value.trim().toLowerCase() : "";
-    const only = this.togOn ? this.o.toggle.test : null, filtering = !!q || !!only;
+    const only = this.togOn && this.tog && !this.tog.hidden ? this.o.toggle.test : null, filtering = !!q || !!only;
     for (const x of this.list.querySelectorAll(".pp-opt"))
       x.hidden = (!!q && !x.dataset.v.toLowerCase().includes(q) && !x.textContent.toLowerCase().includes(q)) || (!!only && !only(x.dataset.v));
     for (const g of this.list.children) g.hidden = (filtering && g.hasAttribute("data-pin")) || !g.querySelector(".pp-opt:not([hidden])");
@@ -1440,7 +1445,7 @@ function initPicker() {
     search: () => pk({ he: "חיפוש מודל...", en: "Search models..." }),
     groupOf: v => BRAND_NAME[modelBrand(v)] || "",
     pinned: () => ({ label: L("אחרונים"), values: recentModels() }),
-    toggle: { label: () => L("רק חינמיים"), test: isFreeModel, icon: ICON("filter") },
+    toggle: { label: () => L("רק חינמיים"), test: isFreeModel, icon: ICON("filter"), key: "freeOnlyModels" },
     row: (v, t, ctx) => [modelLogo(v), t, "",
       (ctx === "list" && recentModels().includes(v) ? `<span class="pp-recent" title="${esc(L("בשימוש לאחרונה"))}">${ICON("clock")}</span>` : "")
       + (isFreeModel(v) ? `<span class="chip-free">${esc(L("חינם"))}</span>` : "")]
