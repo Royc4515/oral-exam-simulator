@@ -1,4 +1,8 @@
+<p align="center"><img src="docs/logo.svg" width="72" alt=""></p>
+
 # מתחילים: סימולטור הגנה בעל-פה
+
+**האתר:** https://royc4515.github.io/oral-exam-simulator/
 
 <div dir="rtl">
 
@@ -126,3 +130,7 @@
 ### English
 
 Pick by what you have: (A) a coding agent on your existing subscription (Antigravity with Google, Codex with ChatGPT, Claude Code with Claude): paste the install sentence above into the agent, then say "examine me"; (B) only a chat on a computer: use the site's ChatGPT / Gemini / Claude button; (C) only a phone: copy the exercise prompt, attach your code in the app. Or paste prompt (D) into any AI and add `Talk to me in English.`
+
+---
+
+Built by **Roy Carmelli** · נבנה על ידי **רועי כרמלי** · [Portfolio](https://roy-carmelli-portfolio.vercel.app/) · [LinkedIn](https://linkedin.com/in/roy-carmelli) · [GitHub](https://github.com/Royc4515)

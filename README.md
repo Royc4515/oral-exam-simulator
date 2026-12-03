@@ -1,8 +1,14 @@
-# סימולטור הגנה בעל-פה · AI Oral Exam Simulator
+<p align="center"><img src="docs/logo.svg" width="88" alt=""></p>
 
-[עברית](#עברית) · [English](#english)
+<h1 align="center">סימולטור הגנה בעל-פה · AI Oral Exam Simulator</h1>
 
-![מסך הבחינה](docs/exam.png)
+<p align="center">
+  <a href="https://royc4515.github.io/oral-exam-simulator/"><b>פתיחת האתר · Open the site</b></a> ·
+  <a href="#עברית">עברית</a> ·
+  <a href="#english">English</a>
+</p>
+
+<p align="center"><img src="docs/og.jpg" alt="סימולטור הגנה בעל-פה: שאלה על הקוד, טיימר וציון" width="100%"></p>
 
 ---
 
@@ -76,6 +82,12 @@
 - **מסך המתנה ברור:** מה ה-AI עושה עכשיו, כמה זמן עבר, ומתי הסוכן קיבל את התשובות.
 - **עברית או אנגלית:** מתג השפה מחליף את כל הממשק.
 - **מצב כהה כברירת מחדל**, עם מתג למצב בהיר. עובד גם בטלפון.
+- **עיצוב:** רקע aurora עדין שזז לאט (נעצר אם המערכת מוגדרת להפחתת תנועה), כרטיסים בצבע משלהם לכל דרך תרגול, טבעות ציון במסך התוצאות, וכרטיס צבעוני לכל שאלה לפי הציון.
+- **קישור לשיתוף:** קישור לאתר בוואטסאפ, בטלגרם או בלינקדאין מציג לוגו ותמונה מקדימה.
+
+| הגדרות | מבחן | תוצאות |
+|---|---|---|
+| <img src="docs/setup.jpg" alt="מסך ההגדרות"> | <img src="docs/exam.jpg" alt="מסך הבחינה"> | <img src="docs/results.jpg" alt="מסך התוצאות"> |
 
 <img src="docs/models.png" alt="רשימת המודלים: חיפוש, אחרונים, רק חינמיים" width="520">
 
@@ -131,7 +143,6 @@ Upload the assignment and your code, and the AI examines you the way the real ex
 The site is the front door for every way: step one asks how you want to practice, and the next steps adapt to that choice.
 **📖 Guide for every platform:** [GUIDE.md](GUIDE.md) (Hebrew)
 
-![Exam screen](docs/exam-en.png)
 
 ### Ready exercises
 
@@ -180,6 +191,12 @@ There is no server. The website is a single HTML file, and your API key goes str
 - **Clear waiting screens:** what the AI is doing now, how long it has taken, and when the agent has received your answers.
 - **Hebrew or English:** the language toggle switches the whole interface, and exams can be held in either language.
 - **Dark mode by default**, with a light-mode toggle. Works on phones too.
+- **Design:** a soft aurora backdrop that drifts slowly (it stops if your system asks for reduced motion), a color of its own for each way to practice, score rings on the results screen, and a card per question colored by its score.
+- **Share link:** a link to the site in WhatsApp, Telegram or LinkedIn shows the logo and a preview image.
+
+| Setup | Exam | Results |
+|---|---|---|
+| <img src="docs/setup-en.jpg" alt="Setup screen"> | <img src="docs/exam-en.jpg" alt="Exam screen"> | <img src="docs/results-en.jpg" alt="Results screen"> |
 
 <img src="docs/models-en.png" alt="The model list: search, recent models, free only" width="520">
 
@@ -212,6 +229,16 @@ The examiner prompt is modeled on what is known about the real exam ("design cho
 
 ---
 
+<a id="author"></a>
+## Author · יוצר
+
+**Roy Carmelli · רועי כרמלי**, B.Sc. Computer Science and Brain Sciences, Bar-Ilan University.
+סטודנט למדעי המחשב ומדעי המוח בבר-אילן.
+
+[Portfolio · פורטפוליו](https://roy-carmelli-portfolio.vercel.app/) · [LinkedIn](https://linkedin.com/in/roy-carmelli) · [GitHub](https://github.com/Royc4515)
+
+---
+
 <a id="license"></a>
 ## License · רישיון
 
@@ -235,7 +262,7 @@ exercises/<id>/pack.json   exercise packs (blueprints), see CONTRIBUTING.md
 prompts/<id>.md            per-exercise chat prompts (generated)
 scripts/build.py           validates packs and embeds them (python3, no dependencies)
 examples/                  sample assignment
-docs/                      screenshots
+docs/                      screenshots, logo (logo.svg), share image (og.jpg)
 CONTRIBUTING.md            adding exercises and real-exam patterns
 LICENSE                    MIT
 ```
