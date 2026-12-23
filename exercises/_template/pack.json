@@ -21,7 +21,7 @@
       "edge_cases": ["an edge case the spec calls out", "another one"]
     }
   ],
-  "known_patterns": ["An anonymized description of a question that was really asked, and what a full answer had to contain."],
+  "known_patterns": ["[P1/WHY] An anonymized description of a question that was really asked, and what a full answer had to contain."],
   "seed_questions": [
     { "part": "P1", "type": "MUTATION", "template": "A question template the AI adapts to the student's code. Types: TRACE, MECHANISM, MUTATION, DELETION, WHY, DESIGN." }
   ]

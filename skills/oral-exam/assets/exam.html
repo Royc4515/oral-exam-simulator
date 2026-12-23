@@ -1010,7 +1010,7 @@ if (/\/exam\.html$/i.test(location.pathname)) { const t = AGENT_TOKEN ? "?t=" + 
 <script type="text/plain" id="tpl-chat">
 HOW TO RUN THIS SESSION (chat mode)
 1. Wait until I send the assignment instructions and my submitted code. If something is missing, ask for it. Number the lines of each code file in your head; when you cite lines, use real line numbers.
-2. Before the exam, silently plan a pool of ~9 questions spread over the assignment parts. Do not show the pool.
+2. Before the exam, silently plan a pool of ~9 questions spread over the assignment parts. Do not show the pool. If an exercise pack lists REAL EXAM QUESTIONS, base about two thirds of the pool, and at least 2 of the 3 exam questions, on different ones that fit my code; seed templates are only guesses.
 3. Tell me the rules in 3 short lines (3 questions, ~20 minutes total, one at a time, no going back, answer in full sentences with exact function/variable/flag names). Then wait for me to write "start".
 4. Ask question 1. With each question show: the file name, the line range it is about, and the exact lines quoted in a code block (that is the "highlighted code" of the real exam screen). Then STOP and wait for my answer. Do not give hints, do not comment on the answer.
 5. After each answer, choose the next question adaptively (vague/wrong answer: probe a related mechanism elsewhere; precise answer: go harder; prefer an uncovered part). Do not reveal the score yet.
@@ -1975,6 +1975,11 @@ function renderExpected() {
     (p.optional_files || []).map(f => ` <span class="pill" dir="ltr">${have.has(f) ? "✓ " : ""}${esc(f)} (${esc(L("לא חובה"))})</span>`).join("");
 }
 function missingExpected() { const p = currentPack(); if (!p) return []; const have = new Set(S.code.map(f => baseName(f.path))); return p.expected_files.filter(f => !have.has(f)); }
+// don't touch / a leading "[" is what marks a pattern as a question that was really asked (see CONTRIBUTING.md);
+// other entries are notes about the exam. scripts/build.py uses the same rule.
+const realQuestions = p => ((p && p.known_patterns) || []).filter(k => k.startsWith("["));
+/** How many of n questions must come from real exam questions: two thirds. The rest stays open, because the collected list is only a sample of the real pool. */
+const realQuota = n => realQuestions(currentPack()).length ? Math.ceil(n * 2 / 3) : 0;
 /** The pack as plain text for the examiner prompt (always English: the prompt language). */
 function packBlock(p) {
   const en = o => (o && typeof o === "object") ? (o.en || o.he || "") : (o || "");
@@ -1992,12 +1997,19 @@ Focus areas:
 ${x.focus.map(f => "- " + f).join("\n")}
 Edge cases from the spec: ${x.edge_cases.join("; ")}`).join("\n\n")}
 
-Patterns from real exams:
-${(p.known_patterns || []).map(k => "- " + k).join("\n") || "- (none collected yet)"}
+${patternsBlock(p)}
 
-Seed question templates (adapt, do not copy):
+Seed question templates (${realQuestions(p).length ? "UNVERIFIED guesses, lower priority than the real questions; " : ""}adapt, do not copy):
 ${(p.seed_questions || []).map(q => `- [${q.part}/${q.type}] ${q.template}`).join("\n")}
 </exercise_pack>`;
+}
+
+/** Real questions get ids (R1, R2...) so the model can say which one it used and the page can check the quota. */
+function patternsBlock(p) {
+  const real = realQuestions(p), notes = (p.known_patterns || []).filter(k => !real.includes(k));
+  if (!real.length) return "Patterns from real exams:\n" + (notes.map(k => "- " + k).join("\n") || "- (none collected yet)");
+  return "Notes about the real exam:\n" + notes.map(k => "- " + k).join("\n") +
+    "\n\nREAL EXAM QUESTIONS (reported by students or taken from the examiner's feedback; highest priority):\n" + real.map((k, i) => `- R${i + 1} ${k}`).join("\n");
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -2022,7 +2034,7 @@ ${code}
 </student_code>
 ${s.pastFeedback ? `\n<previous_exam_feedback>\nFeedback this student received in a previous real oral exam. Use it to target the same kinds of weak spots (not the same questions).\n${s.pastFeedback}\n</previous_exam_feedback>\n` : ""}`;
 }
-const Q_SHAPE = `{"id":"q1","part":"P1","type":"TRACE|MECHANISM|MUTATION|DELETION|WHY|DESIGN","difficulty":1-3,"concept":"2-5 word tag","refs":[{"file":"exact path from the listing","start":12,"end":30,"focus":[25]}],"question":"the question text","expected_points":["each key point a full answer must contain"],"model_answer":"a full-marks answer, 4-10 sentences","common_mistakes":["typical wrong or vague answers"]}`;
+const Q_SHAPE = `{"id":"q1","part":"P1","type":"TRACE|MECHANISM|MUTATION|DELETION|WHY|DESIGN","difficulty":1-3,"concept":"2-5 word tag","source":"R<number> of the REAL EXAM QUESTION it is based on, or \"seed\" / \"new\"","refs":[{"file":"exact path from the listing","start":12,"end":30,"focus":[25]}],"question":"the question text","expected_points":["each key point a full answer must contain"],"model_answer":"a full-marks answer, 4-10 sentences","common_mistakes":["typical wrong or vague answers"]}`;
 
 function planPrompt(n, avoid) {
   return `${contextBlock()}
@@ -2032,10 +2044,17 @@ TASK
    - Spread them evenly across the parts. For each part include different types and difficulties.
    - refs: the block of lines the question is about (start..end, keep it under ~40 lines) and focus = the 1-3 exact lines being asked about. A question may have up to 3 refs (e.g. two places that share a function).
    - Order the pool so that the first item of each part is a good opening question (difficulty 2).
-${avoid.length ? `   - The student already practiced these questions; do NOT repeat them or ask about the exact same mechanism in the same way:\n${avoid.map(q => "     * " + q.slice(0, 220)).join("\n")}\n` : ""}
+${realQuota(n) ? `   - PRIORITY: at least ${realQuota(n)} of the ${n} questions must be based on the REAL EXAM QUESTIONS (R1, R2...), each on a different one, with at least one in every part. Prefer those marked as repeated or confirmed. Set "source" honestly: use R<number> only if the question really tests that item. Skip an R item that does not fit this code, even if you then miss the number.
+` : ""}${avoid.length ? `   - The student already practiced these questions; do NOT repeat them or ask about the exact same mechanism in the same way:\n${avoid.map(q => "     * " + q.slice(0, 220)).join("\n")}\n` : ""}
 Reply with ONLY this JSON:
 {"parts":[{"id":"P1","title":"short title","files":["path"]}],"pool":[${Q_SHAPE}, ...]}`;
 }
+const isReal = q => /^R\d+$|^REAL$/.test(q.source);
+/** Practice goes through the list in order, so a student who stops early has still seen the real questions. */
+const realFirst = pool => [...pool.filter(isReal), ...pool.filter(q => !isReal(q))];
+const realAsked = run => new Set(run.asked.filter(a => isReal(a.q)).map(a => a.q.source === "REAL" ? a.q.id : a.q.source)).size;
+/** True when every remaining slot is needed to reach the quota. */
+const mustBeReal = run => realQuota(run.total) - realAsked(run) >= run.total - run.asked.length;
 function nextPrompt(run) {
   const k = run.asked.length + 1;
   const pool = run.pool.filter(q => !run.asked.some(a => a.q.id === q.id)).map(({ model_answer, common_mistakes, ...q }) => q);
@@ -2049,7 +2068,8 @@ Unused question pool: ${JSON.stringify(pool)}
 TASK: choose question ${k} of ${run.total}.
 - Prefer a part that has not been covered yet.
 - Adapt like a real examiner: if the last answer was vague or wrong about a mechanism, probe a closely related mechanism elsewhere in the code (never repeat the same question); if it was precise, go harder (difficulty 3).
-- You may take a pool question as-is, tweak it, or write a new one in the same shape. refs must point at real lines in the listing.
+${realQuota(run.total) ? `- PRIORITY: at least ${realQuota(run.total)} of the ${run.total} exam questions must be based on the REAL EXAM QUESTIONS. So far: ${realAsked(run)} (${run.asked.map(a => a.q.source || "new").join(", ")}). ${mustBeReal(run) ? "This question MUST be based on one that was not used yet." : "Prefer one that was not used yet."} Report it in "source".
+` : ""}- You may take a pool question as-is, tweak it, or write a new one in the same shape. refs must point at real lines in the listing.
 Reply with ONLY this JSON:
 {"last_answer_assessment":"one sentence","why_this_question":"one sentence","question":${Q_SHAPE}}`;
 }
@@ -2132,7 +2152,7 @@ function normQ(q, i) {
   if (!refs.length && S.code[0]) refs.push({ file: S.code[0].path, start: 1, end: 1, focus: [] });
   return {
     id: String(q.id || "q" + (i + 1)) + "_" + Math.random().toString(36).slice(2, 6), part: String(q.part || "P1"), type: String(q.type || "WHY").toUpperCase(), difficulty: +q.difficulty || 2,
-    concept: String(q.concept || ""), refs, question: String(q.question || L("(שאלה ריקה)")),
+    concept: String(q.concept || ""), source: String(q.source || "").trim().toUpperCase(), refs, question: String(q.question || L("(שאלה ריקה)")),
     expected_points: Array.isArray(q.expected_points) ? q.expected_points.map(String) : [], model_answer: String(q.model_answer || ""), common_mistakes: Array.isArray(q.common_mistakes) ? q.common_mistakes.map(String) : []
   };
 }
@@ -2567,8 +2587,11 @@ function pickLocal(run, k) {
   const coveredParts = new Set(run.asked.map(a => a.q.part));
   const partOrder = run.parts.map(p => p.id);
   const targetPart = partOrder.find(p => !coveredParts.has(p)) || partOrder[k % partOrder.length];
-  const inPart = free.filter(q => q.part === targetPart);
-  const cands = inPart.length ? inPart : free;
+  // real exam questions first until the quota is met; a repeated R id would be the same question again
+  const usedReal = new Set(run.asked.filter(a => isReal(a.q)).map(a => a.q.source));
+  const real = realAsked(run) < realQuota(run.total) ? free.filter(q => isReal(q) && (q.source === "REAL" || !usedReal.has(q.source))) : [];
+  const inPart = list => list.filter(q => q.part === targetPart);
+  const cands = [inPart(real), mustBeReal(run) ? real : [], inPart(free), free].find(list => list.length) || [];
   const usedTypes = new Set(run.asked.map(a => a.q.type));
   cands.sort((a, b) => (usedTypes.has(a.type) - usedTypes.has(b.type)) || (Math.abs(a.difficulty - 2) - Math.abs(b.difficulty - 2)));
   return cands[0] || run.pool[0];
@@ -2613,7 +2636,9 @@ $("#exNext").onclick = async () => {
     pauseTimer(); $("#exPausedNote").style.display = "";
     try {
       const r = await askJSON(nextPrompt(run), { purpose: "next", effort: "low", msg: L("ה-AI בוחר את השאלה הבאה לפי התשובה שלך..."), sub: L("הטיימר עוצר"), what: `${L("שלב")} ${run.asked.length + 1}${L(": בחירת שאלה")} ${run.asked.length + 1} ${L("לפי התשובה הקודמת. אל תקרא את התשובה של ה-AI, רק העתק.")}` });
-      addQuestion(normQ(r.question, run.asked.length), r.why_this_question);
+      const q = normQ(r.question, run.asked.length), fresh = isReal(q) && !run.asked.some(a => a.q.source === q.source);
+      const swap = mustBeReal(run) && !fresh ? pickLocal(run, run.asked.length) : null;   // the model skipped the quota: use a real one from the pool, if any
+      if (swap && isReal(swap)) addQuestion(swap); else addQuestion(q, r.why_this_question);
     } catch (e) {
       if (e instanceof UserCancel) { resumeTimer(); return; }
       toast(L("בחירה דינמית נכשלה, ממשיך עם שאלה מהמאגר")); addQuestion(pickLocal(run, run.asked.length));
@@ -2742,7 +2767,7 @@ async function startDrill() {
   S.run = { mode: "drill", parts: [], pool: [], results: {}, answers: {}, cur: 0, settings: s };
   try {
     const plan = await askJSON(planPrompt(12, avoidList()), { purpose: "plan", n: 12, effort: "medium", msg: L("בונה מאגר שאלות תרגול על הקוד שלך..."), sub: L("בדרך כלל 30-90 שניות"), what: L("הכנת 12 שאלות תרגול. כאן מותר לקרוא, זה תרגול.") });
-    S.run.parts = plan.parts || []; S.run.pool = (plan.pool || []).map(normQ);
+    S.run.parts = plan.parts || []; S.run.pool = realFirst((plan.pool || []).map(normQ));
     if (!S.run.pool.length) throw new Error(L("ה-AI לא החזיר שאלות"));
   } catch (e) { return handleErr(e, "setup"); }
   drViewer = drViewer || new CodeViewer($("#drCode"));
@@ -2795,7 +2820,7 @@ $("#drMore").onclick = async () => {
   const run = S.run, avoid = [...avoidList(), ...run.pool.map(q => q.question)];
   try {
     const plan = await askJSON(planPrompt(6, avoid), { purpose: "more", n: 6, effort: "medium", msg: L("מכין עוד שאלות..."), what: L("6 שאלות תרגול נוספות.") });
-    const add = (plan.pool || []).map(normQ); if (!add.length) throw new Error(L("לא התקבלו שאלות"));
+    const add = realFirst((plan.pool || []).map(normQ)); if (!add.length) throw new Error(L("לא התקבלו שאלות"));
     run.pool.push(...add); run.cur = run.pool.length - add.length; renderDrill(); toast(L("נוספו ") + add.length + L(" שאלות"));
   } catch (e) { handleErr(e); }
 };

@@ -101,6 +101,21 @@ def load_packs():
     return packs
 
 
+def patterns_text(p):
+    """Keep in sync with patternsBlock() in index.html."""
+    known = p.get("known_patterns", [])
+    # don't touch / a leading "[" marks a question that was really asked; the rest are notes (see CONTRIBUTING.md)
+    real = [k for k in known if k.startswith("[")]
+    notes = [k for k in known if not k.startswith("[")]
+    if not real:
+        return "Patterns from real exams:\n" + ("\n".join(f"- {k}" for k in notes) or "- (none collected yet)")
+    return (
+        "Notes about the real exam:\n" + "\n".join(f"- {k}" for k in notes)
+        + "\n\nREAL EXAM QUESTIONS (reported by students or taken from the examiner's feedback; highest priority):\n"
+        + "\n".join(f"- R{i} {k}" for i, k in enumerate(real, 1))
+    )
+
+
 def pack_text(p):
     """Plain-text blueprint. Keep in sync with packBlock() in index.html."""
     parts = []
@@ -124,8 +139,10 @@ def pack_text(p):
         f"Exam format: " + (f"{fmt['questions']} questions, {fmt['minutes']} minutes. {fmt.get('notes', '')}" if fmt else "unknown") + "\n"
         f"General rules: {p['global_rules']}\n\n"
         + "\n\n".join(parts) + "\n\n"
-        "Patterns from real exams:\n" + ("\n".join(f"- {k}" for k in p.get("known_patterns", [])) or "- (none collected yet)") + "\n\n"
-        "Seed question templates (adapt, do not copy):\n"
+        + patterns_text(p) + "\n\n"
+        "Seed question templates ("
+        + ("UNVERIFIED guesses, lower priority than the real questions; " if any(k.startswith("[") for k in p.get("known_patterns", [])) else "")
+        + "adapt, do not copy):\n"
         + "\n".join(f"- [{q['part']}/{q['type']}] {q['template']}" for q in p.get("seed_questions", []))
         + "\n</exercise_pack>"
     )

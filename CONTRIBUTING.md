@@ -26,6 +26,8 @@
 
 אחרי שנבחנתם, הוסיפו לשדה `known_patterns` של התרגיל תיאור **אנונימי** של השאלה שנשאלה ומה תשובה מלאה הייתה צריכה לכלול. לא שמות, לא ציונים, ולא קוד מלא של אף אחד. כך כל סטודנט שאחריכם מקבל שאלות קרובות יותר לבחינה.
 
+שאלה שבאמת נשאלה מתחילה בסוגריים מרובעים עם החלק והסוג, למשל `[P2/WHY] ...`. לפי הסוגריים הסימולטור מזהה שאלות אמיתיות, ולפחות 2 מתוך 3 שאלות בבחינה נבנות מהן. הערה כללית על הבחינה כותבים בלי סוגריים, וניחושים שייכים ל-`seed_questions`.
+
 </div>
 
 ## English
@@ -49,6 +51,8 @@ A pack is one JSON file that describes an exercise: its parts, the requirements 
 ### After a real exam: improve the pack
 
 Once you've taken the exam, add an **anonymized** description of the question you got, and what a full answer needed, to that exercise's `known_patterns`. No names, no grades, and nobody's full code. Every student after you gets questions closer to the real exam.
+
+Start a question that was really asked with its part and type in square brackets, for example `[P2/WHY] ...`. The simulator uses the brackets to recognize real questions, and builds at least 2 of the 3 exam questions from them. Write general notes about the exam without brackets, and put guesses in `seed_questions`.
 
 ### Code changes
 
