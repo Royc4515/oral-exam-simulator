@@ -88,6 +88,8 @@ Focus areas:
 - dup2 order: why the redirect happens before fork, and why the original fd is closed after dup2
 - error handling for a failed fork after some children already exist, and reaping (zombies)
 - argument parsing: atoi vs strtol and how non-numeric or non-positive input is rejected
+- printf vs fprintf(stderr, ...) after dup2: which stream lands in output.txt, and why usage, errors and the elapsed time must not go to stdout
+- why buffer_pos goes back to 0 after a write, and what the next my_write does if it does not
 Edge cases from the spec: num_workers = 1 (output is clean); a message longer than 64 bytes; argc != 4; "0", "-3" or "abc" as a number; write() returning fewer bytes than requested; fork failing midway
 
 PART P2 (part2.c): part2.c: threads + mutex
@@ -97,7 +99,7 @@ Focus areas:
 - why the lock must cover 'buffer is full' + write() + reset together; what goes wrong with a narrower lock (e.g. only around the buffer_pos increment)
 - how each thread gets its worker id: passing &i of the loop variable is a race; how the student passed it (array of ids, malloc, casting)
 - pthread_* functions return an error number instead of setting errno, so plain perror after them is misleading; how the student checked them
-- what happens on an error path inside the critical section (returning without unlocking = deadlock)
+- what happens on an error path inside the critical section (returning without unlocking = deadlock), and what a thread that ends while holding the mutex does to the other threads and to the join in main
 - where snprintf writes (a local per-thread buffer vs a shared global)
 - why the final flush happens once in main after all joins
 - CHUNK_SIZE trade-off: more/fewer write() syscalls vs time
@@ -118,7 +120,15 @@ Edge cases from the spec: a stale semaphore left by a crashed run; a child crash
 
 Patterns from real exams:
 - The official README describes the questions as: design choices, why you wrote line X in function Y, what happens if line Z is changed or deleted. Expect one question per part.
-- No real exam questions for this exercise have been collected yet. After your exam, add anonymized question patterns here (see CONTRIBUTING.md).
+- The patterns below are anonymized reports from students who took this oral exam in the previous semester (same parts, recalled from memory, so the wording is approximate). The pool is probably reused: when a pattern fits the student's code, build at least two of the three questions from these patterns, and quote the student's own lines.
+- [P3/WHY, reported three times, the most repeated question] Why does part 3 not use a mutex, and why would the global semaphore id idea not work with a pthread mutex? A full answer: after fork each process has its own copy of an ordinary global mutex, so each one locks its own copy and nobody is excluded; the semaphore set lives in the kernel and the id is only an integer, so the inherited copy still names the same object. A process-shared mutex would need shared memory plus the PTHREAD_PROCESS_SHARED attribute. 'The assignment forbids it' is not a mechanism.
+- [P2/WHY] Why does the critical section in part 2 cover more than the +1 on buffer_pos? A full answer: claiming a slot, copying the byte, the full check, write() and the reset keep one invariant together. With only the increment protected, another thread can write out a chunk whose byte was not copied yet, or copy past a position that was just reset, and characters of two messages can mix.
+- [P2/DELETION or TRACE, vaguely recalled] What happens if a thread is killed or ends in the middle? A full answer separates the cases: ending while holding the mutex leaves it locked, so the others block and the join never finishes; ending outside the lock only loses that thread's remaining lines; exit() or a fatal signal ends the whole process, not one thread. A good follow-up is the part 3 version: a child that dies holding the semaphore without SEM_UNDO.
+- [P1-P3/WHY, exact wording uncertain] What is the difference between printf and fprintf in your code? A full answer: printf always goes to stdout, which after dup2 is output.txt, while fprintf(stderr, ...) keeps usage, errors and timing out of the file; plus stdio buffering versus the custom buffer with write().
+- [any part/DELETION] Why is buffer_pos reset after the buffer is flushed? A full answer predicts from the student's own condition: with an exact == CHUNK_SIZE check the next byte lands past the end of the array and the check never matches again; after a partial flush, the same bytes would be written twice.
+- [P1 or P3/MUTATION] Why does the fork loop in main not call waitpid right after each fork? A full answer: the parent would block until that child finished before creating the next, so the workers run one after another: no overlap, clean output that hides the race, and a time close to the sum of all workers.
+- [P2/DESIGN] Why is there an array of worker structs? A full answer: every thread needs its own arguments at an address that stays valid and unchanged until the thread reads it; one shared struct or the address of the loop variable can change before the thread runs, which gives duplicate or missing IDs. Drop this pattern if the student passes the id another way, or ask why their way is safe.
+- Style reported by several students: 'you wrote it like this, explain why', 'which case does this serve', 'how is it different from writing it like that', 'what would happen without this condition'. One student was asked about the comments they had written in the code, so claims in comments (and in REPORT.md) are fair game.
 
 Seed question templates (adapt, do not copy):
 - [P1/MUTATION] Quote the student's fork/wait loops. Ask what output.txt looks like if the waitpid moves inside the fork loop, and why the spec forbids it.
@@ -129,4 +139,10 @@ Seed question templates (adapt, do not copy):
 - [P3/DELETION] Ask what happens if the drain-before-release block in my_write is deleted, with a concrete byte-level interleaving of two processes.
 - [P3/TRACE] A previous run crashed and left the semaphore. Walk through the student's creation code on the next run until the semaphore is usable.
 - [P3/DESIGN] Ask why this part uses a System V semaphore and not the Part 2 mutex, and what would happen if the student put a pthread_mutex_t in a global and locked it in each child.
+- [P2/WHY] Quote the student's critical section in my_write. Ask why the lock covers all of it and not only the line that advances buffer_pos, with a two-thread interleaving at buffer_pos = 63.
+- [P2/TRACE] Ask what the other threads and main do if one thread ends (returns early or calls pthread_exit) between the student's lock and unlock, and how that differs from a thread that ends outside the lock.
+- [P2/DESIGN] Quote how the student stores the arguments of each thread. Ask why every thread gets its own element and what output.txt could show if all threads received a pointer to the same struct.
+- [P1/DELETION] Quote the line that resets buffer_pos. Ask what the next call to the student's my_write does if that line is deleted, using their exact full-buffer condition.
+- [P1/MUTATION] Quote one fprintf(stderr, ...) line. Ask where its text ends up if it becomes printf, given where the student's dup2 is, and what that does to the expected output.
+- [P3/WHY] Quote the global semaphore id. Ask why copying this integer through fork still gives one shared lock, while copying a global pthread_mutex_t through fork does not.
 </exercise_pack>
