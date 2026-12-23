@@ -1,6 +1,6 @@
 {
   "id": "biu-os-5787-ex3",
-  "updated": "2026-12-03",
+  "updated": "2026-12-23",
   "status": "ready",
   "course": {
     "he": "מערכות הפעלה (89231), בר-אילן",
@@ -28,7 +28,7 @@
     "questions": 3,
     "minutes": 20,
     "oral_weight": 75,
-    "notes": "Mandatory AI oral exam: 3 questions on the submitted code (design choices, why line X in function Y, what happens if line Z changes or is deleted). The warmup is 20% of correctness and the scheduler 80%, so expect most questions on CPU-Scheduler.c."
+    "notes": "Mandatory AI oral exam: 3 questions on the submitted code (design choices, why line X in function Y, what happens if line Z changes or is deleted). The warmup is 20% of correctness and the scheduler 80%, but in last semester's reports the questions were split almost evenly between Focus-Mode.c and CPU-Scheduler.c, so cover both: at least one question on signals in Focus-Mode.c and at least one on the scheduler."
   },
   "global_rules": "C on Linux, built with exactly `gcc ex3.c -o ex3`: ex3.c #includes Focus-Mode.c and CPU-Scheduler.c and dispatches on argv[1]. With argc != 4, or a first argument that is neither `Focus-Mode` nor `CPU-Scheduler` (case-sensitive), print the given Usage line and exit; other arguments are assumed valid. No threads. Focus Mode must use all of sigaction, sigprocmask, sigpending and sigismember; the scheduler must use at least one signal-handling function. Time is simulated in real seconds with alarm() and waiting (pause/sigsuspend), and the output must be fully deterministic and match the expected format exactly.",
   "parts": [
@@ -50,6 +50,8 @@
         "where the outcome lines are printed (in the handler vs in the check loop) and the consequences: async-signal-safety of printf, stdout buffering",
         "the sigaction setup: sa_handler, sa_mask, sa_flags; why a handler is needed at all (the default action of the chosen signals, e.g. SIGUSR1 terminates the process)",
         "how the signal is raised (raise / kill(getpid(), ...)) and why it does not interrupt the round",
+        "the choice of the three signals: the default action of each one (terminate vs ignore), who else uses it, and what happens if it arrives before sigaction installed the handler",
+        "releasing the pending signals one at a time vs all at once",
         "input handling: reading one choice per iteration, leftover newlines, `q` ending the round, invalid input counting as an iteration, EOF",
         "ex3.c argument validation: argc, strcmp on the mode, what atoi does with bad input and why the spec allows it"
       ],
@@ -76,6 +78,8 @@
         "the process model: when children are forked, what each child does while it waits, how the parent starts, stops and resumes it, and how children are reaped (no zombies) and cleaned up between algorithms",
         "the alarm + wait pattern: the race when SIGALRM arrives before the parent starts waiting (pause hangs forever), and how blocking the signal and using sigsuspend (or an equivalent) closes it",
         "the SIGALRM handler: what it does, which variables it touches, volatile sig_atomic_t",
+        "pause() returns after any caught signal, not only SIGALRM: what an early wake-up does to the simulated time",
+        "the parent/child handshake: a SIGCONT sent before the child has stopped is lost, and how waiting for the stop (waitpid with WUNTRACED, or an equivalent) prevents it",
         "stdout and fork: a printf buffer that is not flushed before fork() is duplicated in the child; why the hints suggest write() over printf",
         "how idle time is simulated (also with alarm) and why alarm(0) must never be used to mean 'zero seconds'",
         "SIGSTOP vs a catchable signal: what can and cannot be handled, and what a stopped child means for waitpid",
@@ -107,7 +111,7 @@
         "what happens when no process has arrived: jumping to the next arrival and printing Idle",
         "the Round Robin ready queue: the order rule for an arrival at the exact moment a quantum expires, and why a lone process still prints one line per slice",
         "waiting-time arithmetic: integer vs floating division for the average, rounding to two decimals",
-        "state reset between the four algorithms (remaining burst, start times, queues)",
+        "state reset between the four algorithms (remaining burst, start times, queues, the saved child pid): a copy of the array vs a reset function, and which fields it must cover",
         "how total turnaround in Round Robin is measured, including idle gaps"
       ],
       "edge_cases": [
@@ -121,7 +125,24 @@
   ],
   "known_patterns": [
     "The official README describes the questions as: design choices, why you wrote line X in function Y, what happens if line Z is changed or deleted.",
-    "No real exam questions for this exercise have been collected yet. After your exam, add anonymized question patterns here (see CONTRIBUTING.md)."
+    "The patterns below are anonymized reports from students who took this oral exam in the previous semester (same parts, recalled from memory, so the wording is approximate). The pool is probably reused: when a pattern fits the student's code, build at least two of the three questions from these patterns, and quote the student's own lines. Some patterns are also confirmed by the feedback emails of that exam.",
+    "[P1/MECHANISM, one of the most repeated] The same distraction is entered three times in a round (1 1 1) and the handler runs once. Why, and is it the student's code or built in? A full answer: the signal is blocked during the round, and the kernel keeps one pending bit per standard signal, so sending it again changes nothing. It separates what the kernel does from what the code does, and notes that an unblocked signal would run the handler each time.",
+    "[P1/WHY, one of the most repeated] Why these three signals, what are their advantages and what are the risks? A full answer covers the default action of EACH chosen signal (SIGUSR1/SIGUSR2 terminate, others such as SIGURG are ignored) and why it matters in the window before sigaction runs, that SIGKILL/SIGSTOP cannot be caught or blocked, and the risk of a signal that has another job (Ctrl-C, alarm, child exit). Skipping the default actions was marked as a conceptual gap.",
+    "[P1/MUTATION, confirmed by feedback] Why release the pending signals one by one and not all at once, and what would happen otherwise? A full answer: pending signals are only bits, with no record of order or count, and the standard does not promise a delivery order between different signals. Released together, the handlers may run in an unexpected order (and nest, if sa_mask does not block the others), so the required 1, 2, 3 order breaks.",
+    "[P1/DESIGN] Why print the outcome inside the handler and not set a flag that the main code prints from? A full answer weighs both: a flag (volatile sig_atomic_t) keeps the handler minimal and allows printf in main; printing in the handler ties the message to the actual delivery but limits it to async-signal-safe calls such as write().",
+    "[P1 or P2/WHY, confirmed by feedback] Why write() in the handlers and printf() in the main loop, and what if they were swapped? The point that was missing in a real answer is async-signal-safety: printf uses internal buffers and locks that may be mid-update when the signal arrives. A functional description of when each part prints is not enough. A strong answer adds that write() bypasses the stdio buffer, so without a flush the order in a file can differ from the order in the code.",
+    "[P1 or P2/TRACE, vaguely recalled] The parent goes to sleep and a signal arrives: what happens while it sleeps? A full answer: the process is blocked and uses no CPU; a caught, unblocked signal wakes it, the handler runs first, and only then does the waiting call return; a blocked signal stays pending. Aim this at the place where the student's code really waits.",
+    "[P2/TRACE] Describe everything from fork() of a child until the parent ends it. A full answer names what the child does first, how it stops, how the parent knows it stopped, what resumes it, what wakes the parent, and how the child is stopped or ended and reaped so that no zombie stays.",
+    "[P2/MUTATION, confirmed by feedback] What happens if the parent sends SIGCONT right after fork()? A full answer: the child may not have stopped yet, so the SIGCONT has no lasting effect; the child then stops itself and nobody wakes it, and the parent can wait forever. The SIGSTOP + waitpid handshake exists to close this race.",
+    "[P2/TRACE, confirmed by feedback] What if SIGALRM arrives before pause()? Can it happen, and can it happen in YOUR code? A full answer has three parts: the handler runs early and pause() then waits for a signal that already came; in practice the window is tiny because the alarm is always at least one second (burst and quantum are positive), but nothing guarantees it; blocking SIGALRM and waiting with sigsuspend() removes the window completely. Not knowing sigsuspend was the noted gap.",
+    "[P2/MECHANISM, from feedback only] What exactly wakes pause()? A full answer: any signal that is caught by a handler, not only SIGALRM, so an unrelated signal ends the wait early and the simulated time becomes wrong unless the code checks why it woke and waits again.",
+    "[P3/WHY, reported twice and confirmed by feedback] The four algorithms use the same process data: how is it kept from being corrupted between them (a temporary copy or a reset function), and which struct fields does it affect? A full answer names the exact fields in the student's struct and what the next algorithm would do with stale values. Harder follow-up from the feedback: the pid field. A stale pid means signalling a child that already ended (kill fails, or hits an unrelated process if the number was reused), and kill with pid 0 or -1 targets many processes.",
+    "[P3/TRACE, from feedback only] Walk through the SJF selection loop on a small input. A full answer follows each iteration, names the condition that filters to processes that have already arrived (arrival <= current time), applies the tie-break, and continues the whole timeline including idle gaps.",
+    "[P3/TRACE, reported twice] Priority: given processes with priorities such as 2 and 4 (and sometimes different arrival times), who runs first according to the condition you wrote? A full answer reads the student's comparison: the lower number wins, only among processes that have arrived, and a running process is not preempted by a better one that arrives later.",
+    "[P3/TRACE] Non-preemptive run: a process finished and the next one has not arrived yet. What happens? A full answer: no candidate is found, the clock moves to the next arrival, the gap is simulated and printed as Idle, and the gap is not counted as waiting time.",
+    "[P3/WHY] Round Robin: why is an unfinished process put back in the queue only after the processes that arrived in the meantime? A full answer states the rule for an arrival exactly at the quantum expiry, points to the order of the two enqueue steps in the code, and shows how the timeline changes if they are swapped.",
+    "Grading signals from the feedback emails: precise kernel-level wording (pending bit, lost signal, race window) was praised as deep understanding; a small gap in depth cost only a few points; a correct functional explanation without the OS-level reason (async-signal-safety, default action, sigsuspend) was the typical deduction. The feedback names one concrete topic to review.",
+    "Style reported by several students: 'you wrote it like this, explain why', 'which case does this serve', 'what would happen without this condition'. Comments written in the code are fair game."
   ],
   "seed_questions": [
     {
@@ -168,6 +189,56 @@
       "part": "P3",
       "type": "DESIGN",
       "template": "Ask how the student computes the average waiting time and what would print if the division were done in integers, with numbers from a sample input."
+    },
+    {
+      "part": "P1",
+      "type": "WHY",
+      "template": "List the three signals the student chose. Ask for the default action of each one, and what happens if one of them arrives after the program starts but before the student's sigaction calls."
+    },
+    {
+      "part": "P1",
+      "type": "MUTATION",
+      "template": "Quote the student's release code. Ask what is printed if all pending signals are unblocked in one sigprocmask call instead (or one by one, if they release them together), for a round with inputs 3, 1, 2."
+    },
+    {
+      "part": "P1",
+      "type": "DESIGN",
+      "template": "Quote the handler. Ask why the message is printed there and not from a flag checked in the main code (or the opposite, if they use a flag), and what each choice allows inside the handler."
+    },
+    {
+      "part": "P1",
+      "type": "MUTATION",
+      "template": "Quote one output call in a handler and one in the main loop. Ask what could go wrong if the two functions were swapped, and why."
+    },
+    {
+      "part": "P2",
+      "type": "MUTATION",
+      "template": "Quote the code between fork() and the first resume. Ask what happens if the parent resumes the child immediately after fork, with a concrete order of events between the two processes."
+    },
+    {
+      "part": "P2",
+      "type": "TRACE",
+      "template": "Follow one child from the student's fork() call until it is reaped: what stops it, what resumes it, and what the parent is waiting for at each step."
+    },
+    {
+      "part": "P2",
+      "type": "MECHANISM",
+      "template": "Quote the line where the parent waits. Ask what happens to the timeline if a signal other than SIGALRM, one that has a handler, arrives in the middle of a burst."
+    },
+    {
+      "part": "P3",
+      "type": "DELETION",
+      "template": "Quote the copy or reset step between algorithms. Ask which fields it protects and what the next algorithm prints if the step is deleted."
+    },
+    {
+      "part": "P3",
+      "type": "TRACE",
+      "template": "Give three processes with a gap between arrivals. Ask for the SJF timeline, following the student's selection condition at every step, including the idle time."
+    },
+    {
+      "part": "P3",
+      "type": "TRACE",
+      "template": "Give two processes with priorities 4 and 2, once arriving together and once with priority 2 arriving a second later. Ask who runs first in each case according to the student's comparison."
     }
   ]
 }
