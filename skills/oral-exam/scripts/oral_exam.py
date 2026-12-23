@@ -89,6 +89,19 @@ def check_questions(qs, files, where):
     return problems
 
 
+def check_real(questions, pack_id):
+    """Agents tend to skip a rule that is only written in SKILL.md, so the quota of real questions is checked here too."""
+    pack = read_json(SKILL / "packs" / f"{Path(pack_id).name}.json") if pack_id else None
+    # don't touch / a leading "[" marks a really asked question (same rule as realQuestions() in the page)
+    if not pack or not any(k.startswith("[") for k in pack.get("known_patterns", [])):
+        return []
+    need = -(-len(questions) * 2 // 3)
+    have = sum(str(q.get("source", "")).strip().lower() == "real" for q in questions)
+    return [] if have >= need else [
+        f"questions: only {have} of {len(questions)} have \"source\": \"real\", need at least {need}. Base them on different "
+        f"entries of known_patterns in packs/{pack_id}.json that start with '[' and fit the student's code"]
+
+
 def open_page(target):
     try:
         if sys.platform.startswith("darwin"):
@@ -256,7 +269,7 @@ def cmd_session(a):
     questions, pool = spec.get("questions") or [], spec.get("pool") or []
     if not questions:
         die("questions.json needs a non-empty 'questions' list (the exam, in order)")
-    problems = check_questions(questions, files, "questions") + check_questions(pool, files, "pool")
+    problems = check_questions(questions, files, "questions") + check_questions(pool, files, "pool") + check_real(questions, a.pack)
     if problems:
         die("fix questions.json and run again:\n- " + "\n- ".join(problems))
     OUT.mkdir(exist_ok=True)

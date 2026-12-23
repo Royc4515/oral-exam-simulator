@@ -68,6 +68,8 @@ All paths below are relative to the folder that contains this SKILL.md (call it 
 
 Before Step 0, list `packs/`. If the workspace's files match a pack's `expected_files` (for example `grades.sh users.sh perms.sh`, or `part1.c part2.c part3.c`), or the student names the exercise, read that pack and use it to aim your questions. Every question must still quote the student's actual code; adapt the seeds to their implementation and skip seeds that don't apply. With a pack, the official assignment text is optional (it wins over the pack when present).
 
+**Real questions come first.** Entries in the pack's `known_patterns` that start with `[` are questions students were really asked; `seed_questions` are only guesses. In every mode, base about two thirds of the pool, and at least 2 of the 3 exam questions, on different real questions that fit the student's code. Prefer those marked as repeated or confirmed.
+
 ## Updating the skill (and the exercise list)
 
 When the student says "update the skill" / "עדכן את הסקיל" / "update exercises" / "עדכן תרגילים", when `session` prints `a newer version of this skill exists`, or when no pack matches and they name an exercise you don't have, run:
@@ -106,7 +108,7 @@ If the network is blocked, tell the student to ask you to reinstall the skill fr
    where every `Q` is:
    ```json
    {"id": "q1", "part": "P1", "type": "TRACE|MECHANISM|MUTATION|DELETION|WHY|DESIGN", "difficulty": 2,
-    "concept": "2-5 word tag",
+    "concept": "2-5 word tag", "source": "real|seed|new",
     "refs": [{"file": "part1.c", "start": 12, "end": 30, "focus": [25]}],
     "question": "the question, in the exam language; code in `backticks`",
     "expected_points": ["each key point a full answer must contain"],

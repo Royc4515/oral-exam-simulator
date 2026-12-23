@@ -123,6 +123,15 @@ function checkQuestions(qs, files, where) {
   return problems;
 }
 
+/** Agents tend to skip a rule that is only written in SKILL.md, so the quota of real questions is checked here too. */
+function checkReal(questions, packId) {
+  const pack = packId ? readJson(path.join(SKILL, "packs", path.basename(packId) + ".json")) : null;
+  // don't touch / a leading "[" marks a really asked question (same rule as realQuestions() in the page)
+  if (!pack || !(pack.known_patterns || []).some(k => k.startsWith("["))) return [];
+  const need = Math.ceil(questions.length * 2 / 3), have = questions.filter(q => String(q.source || "").trim().toLowerCase() === "real").length;
+  return have >= need ? [] : [`questions: only ${have} of ${questions.length} have "source": "real", need at least ${need}. Base them on different entries of known_patterns in packs/${packId}.json that start with '[' and fit the student's code`];
+}
+
 function openPage(page) {
   try {
     const [cmd, args] = process.platform === "darwin" ? ["open", [page]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", page]] : ["xdg-open", [page]];
@@ -163,7 +172,7 @@ async function session(a) {
   }
   const questions = spec.questions || [], pool = spec.pool || [];
   if (!questions.length) die("questions.json needs a non-empty 'questions' list (the exam, in order)");
-  const problems = [...checkQuestions(questions, files, "questions"), ...checkQuestions(pool, files, "pool")];
+  const problems = [...checkQuestions(questions, files, "questions"), ...checkQuestions(pool, files, "pool"), ...checkReal(questions, a.pack)];
   if (problems.length) die("fix questions.json and run again:\n- " + problems.join("\n- "));
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, ".gitignore"), "*\n");
